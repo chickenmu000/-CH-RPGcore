@@ -24,8 +24,9 @@ health-scale:
   enabled: true
   hearts: 10
 
-# 장비창 제목
+# 장비창 / 스킬창 제목
 gui-title: "&8장비창"
+skill-gui-title: "&8스킬"
 
 # 공격/피격 연출
 effects:

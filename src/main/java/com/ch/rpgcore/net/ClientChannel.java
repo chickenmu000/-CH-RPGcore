@@ -16,12 +16,18 @@ import java.util.UUID;
  * 형식: 마인크래프트 문자열 하나 (VarInt 길이 + UTF-8), 필드는 '|' 로 구분
  *
  * 클라 -> 서버
+ *   hello|<버전>                       모드 접속 알림 -> 스킬 칸 정보 전송
  *   open_equipment                     장비창 열기 (G키)
+ *   open_skills                        스킬창 열기 (Y키)
+ *   cast|<0~3>                         스킬 사용 (스킬 모드에서 1~4)
  *
  * 서버 -> 클라 (모드가 이 채널을 등록한 경우만)
  *   open_gui|equipment|<0:내 장비, 1:보기 전용>|<주인 이름>
  *                                      바로 다음에 열리는 상자를 커스텀 장비창으로 그려 달라는 표시
  *   stats|<이름>~<값>~<RGB 16진수>|...   장비창 오른쪽 스탯 패널 내용
+ *   skills|<칸1>|<칸2>|<칸3>|<칸4>        칸 = 이름~아이템ID, 빈 칸은 '-'
+ *   cd|<칸>|<남은ms>|<전체ms>            쿨타임
+ *   fail|<칸>                            사용 실패 (깜빡임)
  */
 public final class ClientChannel implements PluginMessageListener {
 
@@ -37,7 +43,7 @@ public final class ClientChannel implements PluginMessageListener {
         String text = decode(message);
         if (text == null) return;
 
-        if (!text.startsWith("hello")) {
+        if (!text.startsWith("hello") && !text.startsWith("cast|")) {
             long now = System.currentTimeMillis();
             Long prev = last.get(player.getUniqueId());
             if (prev != null && now - prev < 250) return; // 연타 방지
@@ -48,6 +54,31 @@ public final class ClientChannel implements PluginMessageListener {
         markModded(player);
 
         if (text.startsWith("hello")) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) plugin.skillEngine().sendSlots(player);
+            });
+            return;
+        }
+
+        if (text.startsWith("cast|")) {
+            int slot;
+            try {
+                slot = Integer.parseInt(text.substring(5));
+            } catch (NumberFormatException ex) {
+                return;
+            }
+            Runnable cast = () -> plugin.skillEngine().cast(player, slot);
+            if (Bukkit.isPrimaryThread()) cast.run();
+            else Bukkit.getScheduler().runTask(plugin, cast);
+            return;
+        }
+
+        if (text.equals("open_skills")) {
+            Runnable open = () -> {
+                if (player.isOnline() && !player.isDead()) plugin.openSkills(player);
+            };
+            if (Bukkit.isPrimaryThread()) open.run();
+            else Bukkit.getScheduler().runTask(plugin, open);
             return;
         }
 

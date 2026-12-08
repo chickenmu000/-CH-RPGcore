@@ -1,8 +1,8 @@
 name: CH-RPGcore
-version: '1.1.1'
+version: '1.2.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
-description: RPG 스탯 + 부위별 장비창 (모자/상의/하의/신발/반지2/목걸이/무기)
+description: RPG 스탯 + 부위별 장비창 + 스킬 시스템
 
 commands:
   장비:
@@ -13,6 +13,45 @@ commands:
     description: 내 스탯 보기
     aliases: [stat, stats]
     usage: /스탯 [플레이어]
+  스킬:
+    description: 스킬창 열기 (Y키)
+    aliases: [skill, skills]
+    usage: /스킬
+  스킬사용:
+    description: 스킬 칸 사용 (1~4)
+    usage: /스킬사용 <1~4>
+  스킬생성:
+    description: 스킬 만들기 (이름 띄어쓰기 가능)
+    usage: /스킬생성 <이름>
+    permission: chrpg.admin
+  스킬선택:
+    description: 수정할 스킬 고르기
+    usage: /스킬선택 <이름>
+    permission: chrpg.admin
+  스킬설정:
+    description: 선택한 스킬 설정
+    usage: /스킬설정 <항목> <값>
+    permission: chrpg.admin
+  스킬정보:
+    description: 스킬 정보 보기
+    usage: /스킬정보 [이름]
+    permission: chrpg.admin
+  스킬목록:
+    description: 스킬 목록
+    usage: /스킬목록
+    permission: chrpg.admin
+  스킬삭제:
+    description: 스킬 삭제
+    usage: /스킬삭제 <이름>
+    permission: chrpg.admin
+  스킬지급:
+    description: 스킬 가르치기
+    usage: /스킬지급 <플레이어> <이름>
+    permission: chrpg.admin
+  스킬회수:
+    description: 스킬 회수
+    usage: /스킬회수 <플레이어> <이름>
+    permission: chrpg.admin
   rpg:
     description: CH-RPGcore 관리 명령어
     aliases: [rpgcore]

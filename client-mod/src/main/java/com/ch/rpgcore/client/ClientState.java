@@ -15,6 +15,29 @@ public final class ClientState {
 
     public static volatile List<StatLine> stats = List.of();
 
+    // ── 스킬 칸 4개 ───────────────────────────────────────────────────
+    public static final int SKILL_SLOTS = 4;
+
+    public static final class SkillSlot {
+        public String name;
+        public net.minecraft.world.item.ItemStack icon = net.minecraft.world.item.ItemStack.EMPTY;
+        public long cooldownEnd;
+        public long cooldownTotal;
+        public long flashEnd;
+
+        public boolean empty() { return name == null; }
+    }
+
+    public static final SkillSlot[] skills = new SkillSlot[SKILL_SLOTS];
+    static {
+        for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
+    }
+
+    /** 서버가 스킬 정보를 보냈는지 (= CH-RPGcore 1.2 이상 서버) */
+    public static boolean skillsReady = false;
+    /** 스킬 모드: 켜져 있으면 1~4 키가 스킬 사용 */
+    public static boolean skillMode = false;
+
     private ClientState() {}
 
     public static void handle(String msg) {
@@ -38,6 +61,34 @@ public final class ClientState {
                     }
                     stats = List.copyOf(list);
                 }
+                case "skills" -> {
+                    skillsReady = true;
+                    for (int i = 0; i < SKILL_SLOTS; i++) {
+                        SkillSlot old = skills[i];
+                        SkillSlot n = new SkillSlot();
+                        if (i + 1 < p.length && !p[i + 1].equals("-")) {
+                            String[] f = p[i + 1].split("~", -1);
+                            n.name = f[0];
+                            n.icon = itemOf(f.length > 1 ? f[1] : "");
+                            if (n.name.equals(old.name)) {
+                                n.cooldownEnd = old.cooldownEnd;
+                                n.cooldownTotal = old.cooldownTotal;
+                            }
+                        }
+                        skills[i] = n;
+                    }
+                }
+                case "cd" -> {
+                    int i = Integer.parseInt(p[1]);
+                    if (i < 0 || i >= SKILL_SLOTS) return;
+                    skills[i].cooldownEnd = System.currentTimeMillis() + Long.parseLong(p[2]);
+                    skills[i].cooldownTotal = Math.max(1, Long.parseLong(p[3]));
+                }
+                case "fail" -> {
+                    int i = Integer.parseInt(p[1]);
+                    if (i < 0 || i >= SKILL_SLOTS) return;
+                    skills[i].flashEnd = System.currentTimeMillis() + 350;
+                }
                 default -> { }
             }
         } catch (RuntimeException ignored) {
@@ -55,5 +106,16 @@ public final class ClientState {
     public static void reset() {
         pendingEquipmentUntil = 0;
         stats = List.of();
+        skillsReady = false;
+        skillMode = false;
+        for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
+    }
+
+    private static net.minecraft.world.item.ItemStack itemOf(String id) {
+        net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(id);
+        if (rl == null) return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHER_STAR);
+        net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(rl);
+        if (item == null || item == net.minecraft.world.item.Items.AIR) item = net.minecraft.world.item.Items.NETHER_STAR;
+        return new net.minecraft.world.item.ItemStack(item);
     }
 }

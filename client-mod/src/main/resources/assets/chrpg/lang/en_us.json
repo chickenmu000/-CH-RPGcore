@@ -1,4 +1,6 @@
 {
   "key.category.chrpg.main": "Chickenmoo RPG",
-  "key.chrpg.equipment": "Open Equipment"
+  "key.chrpg.equipment": "Open Equipment",
+  "key.chrpg.skills": "Open Skills",
+  "key.chrpg.skill_mode": "Skill Mode (1-4 = skills)"
 }

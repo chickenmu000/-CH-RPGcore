@@ -35,11 +35,22 @@ jobs:
           # Mixin 대상 메서드를 못 찾으면 실패 처리 (게임 실행 시 튕김 방지)
           if grep -qi "cannot find target" build.log; then echo "Mixin 대상 메서드를 찾지 못함"; exit 1; fi
 
-      - name: Mixin 대상 확인 (MenuScreens.create)
+      - name: Mixin 대상 확인
         run: |
           JAR=$(find ~/.gradle client-mod/.gradle -name "*.jar" -path "*minecraft*" 2>/dev/null | grep -i "1.21.11" | grep -iv sources | head -20 | while read j; do if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/MenuScreens.class"; then echo "$j"; break; fi; done)
           echo "jar: $JAR"
-          if [ -n "$JAR" ]; then javap -cp "$JAR" net.minecraft.client.gui.screens.MenuScreens | tee menus.txt; grep -q " create(" menus.txt; fi
+          test -n "$JAR"
+          P=net.minecraft.client.gui.screens
+          check() { javap -p -cp "$JAR" "$1" > c.txt; if grep -q "$2" c.txt; then echo "OK  $1 :: $2"; else echo "없음 $1 :: $2"; cat c.txt; exit 1; fi; }
+          check $P.MenuScreens " create("
+          for c in InventoryScreen ContainerScreen ShulkerBoxScreen HopperScreen DispenserScreen CraftingScreen; do
+            check $P.inventory.$c " renderBg("
+          done
+          check $P.inventory.InventoryScreen " renderLabels("
+          check $P.inventory.AbstractContainerScreen " renderLabels("
+          for f in leftPos topPos imageWidth imageHeight titleLabelX titleLabelY inventoryLabelX inventoryLabelY playerInventoryTitle; do
+            check $P.inventory.AbstractContainerScreen " $f;"
+          done
 
       - name: 결과물 모으기
         run: |

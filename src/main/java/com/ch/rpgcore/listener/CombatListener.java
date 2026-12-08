@@ -31,6 +31,8 @@ public final class CombatListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent e) {
+        // 스킬 피해는 SkillEngine 이 이미 스탯·치명타를 계산했어요
+        if (com.ch.rpgcore.skill.SkillEngine.isApplying()) return;
         Entity victim = e.getEntity();
         Player attacker = attackerOf(e.getDamager());
         if (attacker != null && attacker.equals(victim)) attacker = null; // 자해는 계산 안 함

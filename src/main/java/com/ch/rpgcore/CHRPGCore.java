@@ -9,6 +9,11 @@ import com.ch.rpgcore.listener.CombatListener;
 import com.ch.rpgcore.listener.EquipmentGuiListener;
 import com.ch.rpgcore.listener.PlayerListener;
 import com.ch.rpgcore.net.ClientChannel;
+import com.ch.rpgcore.skill.SkillCommands;
+import com.ch.rpgcore.skill.SkillEngine;
+import com.ch.rpgcore.skill.SkillGui;
+import com.ch.rpgcore.skill.SkillGuiListener;
+import com.ch.rpgcore.skill.SkillManager;
 import com.ch.rpgcore.stat.Stat;
 import com.ch.rpgcore.stat.StatManager;
 import org.bukkit.Bukkit;
@@ -32,6 +37,8 @@ public final class CHRPGCore extends JavaPlugin {
     private StatManager stats;
     private ItemTemplates templates;
     private ClientChannel clientChannel;
+    private SkillManager skills;
+    private SkillEngine skillEngine;
     private String channelName;
 
     public static CHRPGCore get() {
@@ -49,10 +56,24 @@ public final class CHRPGCore extends JavaPlugin {
         stats.loadConfig();
         templates = new ItemTemplates(this);
         templates.load();
+        skills = new SkillManager(this);
+        skills.loadSkills();
+        skillEngine = new SkillEngine(this);
 
         getServer().getPluginManager().registerEvents(new EquipmentGuiListener(this), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
+        getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
+
+        SkillCommands skillCmd = new SkillCommands(this);
+        for (String name : new String[]{"스킬", "스킬사용", "스킬생성", "스킬선택", "스킬설정",
+                "스킬정보", "스킬목록", "스킬삭제", "스킬지급", "스킬회수"}) {
+            PluginCommand pc = getCommand(name);
+            if (pc != null) {
+                pc.setExecutor(skillCmd);
+                pc.setTabCompleter(skillCmd);
+            }
+        }
 
         Commands cmd = new Commands(this);
         for (String name : new String[]{"장비", "스탯", "rpg"}) {
@@ -77,10 +98,12 @@ public final class CHRPGCore extends JavaPlugin {
     @Override
     public void onDisable() {
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (p.getOpenInventory().getTopInventory().getHolder() instanceof EquipmentGui) p.closeInventory();
+            Object holder = p.getOpenInventory().getTopInventory().getHolder();
+            if (holder instanceof EquipmentGui || holder instanceof SkillGui) p.closeInventory();
             stats.clear(p);
         }
         if (equipment != null) equipment.saveAll();
+        if (skills != null) skills.saveAll();
         getServer().getMessenger().unregisterIncomingPluginChannel(this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this);
         instance = null;
@@ -90,7 +113,11 @@ public final class CHRPGCore extends JavaPlugin {
         reloadConfig();
         stats.loadConfig();
         templates.load();
-        for (Player p : Bukkit.getOnlinePlayers()) stats.recalc(p);
+        skills.loadSkills();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            stats.recalc(p);
+            skillEngine.sendSlots(p);
+        }
     }
 
     // ── 접근자 ────────────────────────────────────────────────────────
@@ -100,6 +127,13 @@ public final class CHRPGCore extends JavaPlugin {
     public ItemTemplates templates() { return templates; }
     public ClientChannel clientChannel() { return clientChannel; }
     public String channelName() { return channelName; }
+    public SkillManager skills() { return skills; }
+    public SkillEngine skillEngine() { return skillEngine; }
+
+    public void openSkills(Player p) {
+        p.openInventory(new SkillGui(this, p, clientChannel.isModded(p)).getInventory());
+        p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.7f, 1.0f);
+    }
 
     /** 다른 플러그인용: 플레이어의 최종 스탯 값. */
     public double stat(Player player, Stat stat) {

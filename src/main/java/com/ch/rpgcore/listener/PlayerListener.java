@@ -29,6 +29,7 @@ public final class PlayerListener implements Listener {
         plugin.equipment().unload(e.getPlayer().getUniqueId());
         plugin.stats().forget(e.getPlayer().getUniqueId());
         plugin.clientChannel().forget(e.getPlayer().getUniqueId());
+        plugin.skills().unload(e.getPlayer().getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

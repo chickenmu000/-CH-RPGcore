@@ -4,7 +4,11 @@
   "package": "com.ch.rpgcore.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "MenuScreensMixin"
+    "MenuScreensMixin",
+    "ContainerScreenAccessor",
+    "ThemedBackgroundMixin",
+    "ThemedLabelsMixin",
+    "InventoryLabelsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

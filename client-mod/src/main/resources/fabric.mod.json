@@ -3,7 +3,7 @@
   "id": "ch_rpgcore_client",
   "version": "${version}",
   "name": "CH-RPGcore 클라이언트",
-  "description": "치킨무 놀이터 RPG 단축키 (G: 장비창, 어두운 톤 장비창 화면)",
+  "description": "치킨무 놀이터 RPG 클라이언트 (G 장비창, Y 스킬창, R 스킬 모드, 어두운 테마)",
   "authors": ["chickenmu000"],
   "license": "All-Rights-Reserved",
   "environment": "client",
