@@ -1,0 +1,28 @@
+name: CH-RPGcore
+version: '1.0.0'
+main: com.ch.rpgcore.CHRPGCore
+api-version: '1.21'
+description: RPG 스탯 + 부위별 장비창 (모자/상의/하의/신발/반지2/목걸이/무기)
+
+commands:
+  장비:
+    description: 장비창 열기
+    aliases: [equip, equipment]
+    usage: /장비
+  스탯:
+    description: 내 스탯 보기
+    aliases: [stat, stats]
+    usage: /스탯 [플레이어]
+  rpg:
+    description: CH-RPGcore 관리 명령어
+    aliases: [rpgcore]
+    usage: /rpg <리로드|지급|아이템목록|장비화|스탯부여|스탯제거|장비보기>
+    permission: chrpg.admin
+
+permissions:
+  chrpg.admin:
+    description: CH-RPGcore 관리자 권한
+    default: op
+  chrpg.stats.others:
+    description: 다른 플레이어 스탯 보기
+    default: op

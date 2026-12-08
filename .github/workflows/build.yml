@@ -1,0 +1,55 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: 서버 플러그인 빌드 (Maven)
+        run: mvn -B -q package
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.0'
+
+      - name: 클라 모드 빌드 (Fabric)
+        working-directory: client-mod
+        run: gradle build --no-daemon
+
+      - name: 결과물 모으기
+        run: |
+          mkdir -p out
+          cp target/CH-RPGcore.jar out/
+          cp client-mod/build/libs/CH-RPGcore-client-*.jar out/
+          rm -f out/*-sources.jar
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CH-RPGcore
+          path: out/*.jar
+
+      - name: 최신 빌드 릴리스에 올리기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 최신 빌드
+          body: main 브랜치에 올라올 때마다 자동으로 갱신돼요. CH-RPGcore.jar = 서버 plugins 폴더, CH-RPGcore-client-*.jar = 런처 모드 폴더.
+          prerelease: false
+          make_latest: true
+          files: out/*.jar

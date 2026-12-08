@@ -1,0 +1,128 @@
+package com.ch.rpgcore.listener;
+
+import com.ch.rpgcore.CHRPGCore;
+import com.ch.rpgcore.equip.EquipSlot;
+import com.ch.rpgcore.equip.EquipmentGui;
+import com.ch.rpgcore.equip.ItemType;
+import com.ch.rpgcore.item.RpgItems;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+
+import java.util.UUID;
+
+/**
+ * 장비창 조작.
+ * - 아래(내 인벤토리)에서 장비 클릭 -> 맞는 칸에 장착 (원래 있던 장비는 그 자리로)
+ * - 위(장비창)에서 장비 클릭 -> 해제해서 인벤토리로
+ * 아이템 복사를 막기 위해 모든 클릭은 취소하고, 플러그인이 직접 옮겨요.
+ */
+public final class EquipmentGuiListener implements Listener {
+
+    private final CHRPGCore plugin;
+
+    public EquipmentGuiListener(CHRPGCore plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onClick(InventoryClickEvent e) {
+        if (!(e.getView().getTopInventory().getHolder() instanceof EquipmentGui gui)) return;
+        e.setCancelled(true);
+        if (gui.readOnly()) return;
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (!p.getUniqueId().equals(gui.owner())) return;
+
+        ClickType click = e.getClick();
+        if (click != ClickType.LEFT && click != ClickType.RIGHT
+                && click != ClickType.SHIFT_LEFT && click != ClickType.SHIFT_RIGHT) return;
+        if (p.getItemOnCursor() != null && !p.getItemOnCursor().getType().isAir()) return;
+
+        Inventory clicked = e.getClickedInventory();
+        if (clicked == null) return;
+
+        if (clicked.equals(e.getView().getTopInventory())) {
+            EquipSlot slot = EquipSlot.byGuiSlot(e.getRawSlot());
+            if (slot != null) unequip(p, gui, slot);
+        } else if (clicked instanceof PlayerInventory inv) {
+            equip(p, gui, inv, e.getSlot());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDrag(InventoryDragEvent e) {
+        if (e.getView().getTopInventory().getHolder() instanceof EquipmentGui) e.setCancelled(true);
+    }
+
+    private void unequip(Player p, EquipmentGui gui, EquipSlot slot) {
+        UUID id = p.getUniqueId();
+        ItemStack item = plugin.equipment().get(id, slot);
+        if (item == null) return;
+        // 빈 칸이 있어야 해제 (아이템이 사라지거나 반만 들어가는 일 방지)
+        int empty = p.getInventory().firstEmpty();
+        if (empty == -1) {
+            plugin.msg(p, "&c인벤토리가 가득 차서 해제할 수 없어요.");
+            p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
+            return;
+        }
+        plugin.equipment().set(id, slot, null);
+        p.getInventory().setItem(empty, item);
+        plugin.stats().recalc(p);
+        gui.render();
+        p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_GENERIC, 0.7f, 0.8f);
+    }
+
+    private void equip(Player p, EquipmentGui gui, PlayerInventory inv, int invSlot) {
+        ItemStack clicked = inv.getItem(invSlot);
+        if (clicked == null || clicked.getType().isAir()) return;
+        ItemType type = RpgItems.getType(clicked);
+        if (type == null) {
+            plugin.actionBar(p, "&7장비 아이템이 아니에요.");
+            return;
+        }
+
+        UUID id = p.getUniqueId();
+        EquipSlot target = pickSlot(id, type);
+        ItemStack old = plugin.equipment().get(id, target);
+
+        ItemStack one = clicked.clone();
+        one.setAmount(1);
+
+        if (clicked.getAmount() == 1) {
+            // 같은 자리로 맞바꾸기
+            inv.setItem(invSlot, old);
+        } else {
+            if (old != null && inv.firstEmpty() == -1) {
+                plugin.msg(p, "&c인벤토리가 가득 차서 바꿔 낄 수 없어요.");
+                return;
+            }
+            clicked.setAmount(clicked.getAmount() - 1);
+            inv.setItem(invSlot, clicked);
+            if (old != null) inv.addItem(old);
+        }
+
+        plugin.equipment().set(id, target, one);
+        plugin.stats().recalc(p);
+        gui.render();
+        p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.8f, 1.2f);
+    }
+
+    /** 반지는 빈 칸 먼저, 둘 다 차 있으면 1번 칸과 교체. */
+    private EquipSlot pickSlot(UUID id, ItemType type) {
+        if (type == ItemType.RING) {
+            if (plugin.equipment().get(id, EquipSlot.RING1) == null) return EquipSlot.RING1;
+            if (plugin.equipment().get(id, EquipSlot.RING2) == null) return EquipSlot.RING2;
+            return EquipSlot.RING1;
+        }
+        for (EquipSlot s : EquipSlot.values()) if (s.type() == type) return s;
+        throw new IllegalStateException("부위에 맞는 칸이 없어요: " + type);
+    }
+}

@@ -1,0 +1,237 @@
+package com.ch.rpgcore.command;
+
+import com.ch.rpgcore.CHRPGCore;
+import com.ch.rpgcore.equip.EquipmentGui;
+import com.ch.rpgcore.equip.ItemType;
+import com.ch.rpgcore.item.RpgItems;
+import com.ch.rpgcore.stat.Stat;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * /장비
+ * /스탯 [플레이어]
+ * /rpg 리로드
+ * /rpg 지급 <플레이어> <아이템ID> [수량]
+ * /rpg 아이템목록
+ * /rpg 장비화 <부위>            손에 든 아이템을 장비로 지정
+ * /rpg 스탯부여 <스탯> <값>      손에 든 장비에 스탯 설정 (0 이면 제거)
+ * /rpg 스탯제거 <스탯>
+ * /rpg 장비보기 <플레이어>       다른 사람 장비창 보기 (읽기 전용)
+ */
+public final class Commands implements TabExecutor {
+
+    private static final List<String> ADMIN_SUBS =
+            List.of("리로드", "지급", "아이템목록", "장비화", "스탯부여", "스탯제거", "장비보기");
+
+    private final CHRPGCore plugin;
+
+    public Commands(CHRPGCore plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        switch (command.getName()) {
+            case "장비" -> {
+                if (sender instanceof Player p) plugin.openEquipment(p);
+                else sender.sendMessage("플레이어만 쓸 수 있어요.");
+            }
+            case "스탯" -> stats(sender, args);
+            case "rpg" -> admin(sender, args);
+            default -> { }
+        }
+        return true;
+    }
+
+    private void stats(CommandSender sender, String[] args) {
+        Player target;
+        if (args.length >= 1) {
+            if (!sender.hasPermission("chrpg.stats.others")) {
+                plugin.msg(sender, "&c다른 사람의 스탯은 볼 수 없어요.");
+                return;
+            }
+            target = Bukkit.getPlayerExact(args[0]);
+            if (target == null) {
+                plugin.msg(sender, "&c접속 중인 플레이어가 아니에요.");
+                return;
+            }
+        } else if (sender instanceof Player p) {
+            target = p;
+        } else {
+            sender.sendMessage("사용법: /스탯 <플레이어>");
+            return;
+        }
+        EnumMap<Stat, Double> t = plugin.stats().all(target);
+        sender.sendMessage(RpgItems.color("&6&l── " + target.getName() + " 님의 스탯 ──"));
+        for (Stat s : Stat.values()) {
+            sender.sendMessage(RpgItems.color(" " + s.color() + s.display() + "&7: &f" + s.format(t.getOrDefault(s, 0.0))));
+        }
+    }
+
+    private void admin(CommandSender sender, String[] args) {
+        if (args.length == 0) {
+            usage(sender);
+            return;
+        }
+        switch (args[0]) {
+            case "리로드", "reload" -> {
+                plugin.reloadEverything();
+                plugin.msg(sender, "&a설정과 items.yml 을 다시 불러왔어요. (아이템 " + plugin.templates().ids().size() + "개)");
+            }
+            case "지급", "give" -> {
+                if (args.length < 3) {
+                    plugin.msg(sender, "&7사용법: /rpg 지급 <플레이어> <아이템ID> [수량]");
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    plugin.msg(sender, "&c접속 중인 플레이어가 아니에요.");
+                    return;
+                }
+                int amount = 1;
+                if (args.length >= 4) {
+                    try {
+                        amount = Math.max(1, Math.min(64, Integer.parseInt(args[3])));
+                    } catch (NumberFormatException ex) {
+                        plugin.msg(sender, "&c수량은 숫자로 적어 주세요.");
+                        return;
+                    }
+                }
+                ItemStack item = plugin.templates().create(args[2], amount);
+                if (item == null) {
+                    plugin.msg(sender, "&c없는 아이템ID 예요. &7/rpg 아이템목록 &c으로 확인하세요.");
+                    return;
+                }
+                target.getInventory().addItem(item).values()
+                        .forEach(left -> target.getWorld().dropItemNaturally(target.getLocation(), left));
+                plugin.msg(sender, "&a" + target.getName() + " 님에게 " + args[2] + " x" + amount + " 을(를) 지급했어요.");
+            }
+            case "아이템목록", "list" -> {
+                Set<String> ids = plugin.templates().ids();
+                plugin.msg(sender, "&6아이템 " + ids.size() + "개: &f" + String.join(", ", ids));
+            }
+            case "장비화" -> {
+                Player p = player(sender);
+                if (p == null) return;
+                if (args.length < 2) {
+                    plugin.msg(sender, "&7사용법: /rpg 장비화 <모자|상의|하의|신발|반지|목걸이|무기>");
+                    return;
+                }
+                ItemType type = ItemType.parse(args[1]);
+                if (type == null) {
+                    plugin.msg(sender, "&c부위는 모자, 상의, 하의, 신발, 반지, 목걸이, 무기 중 하나예요.");
+                    return;
+                }
+                ItemStack hand = hand(p);
+                if (hand == null) return;
+                RpgItems.setType(hand, type);
+                p.getInventory().setItemInMainHand(hand);
+                plugin.msg(sender, "&a손에 든 아이템을 &f" + type.korean() + " &a장비로 지정했어요.");
+            }
+            case "스탯부여", "스탯제거" -> {
+                Player p = player(sender);
+                if (p == null) return;
+                boolean remove = args[0].equals("스탯제거");
+                if (args.length < (remove ? 2 : 3)) {
+                    plugin.msg(sender, remove ? "&7사용법: /rpg 스탯제거 <스탯>"
+                            : "&7사용법: /rpg 스탯부여 <스탯> <값>");
+                    return;
+                }
+                Stat stat = Stat.parse(args[1]);
+                if (stat == null) {
+                    plugin.msg(sender, "&c스탯은 " + Arrays.stream(Stat.values()).map(Stat::korean)
+                            .collect(Collectors.joining(", ")) + " 중 하나예요.");
+                    return;
+                }
+                double value = 0;
+                if (!remove) {
+                    try {
+                        value = Double.parseDouble(args[2]);
+                    } catch (NumberFormatException ex) {
+                        plugin.msg(sender, "&c값은 숫자로 적어 주세요.");
+                        return;
+                    }
+                }
+                ItemStack hand = hand(p);
+                if (hand == null) return;
+                if (!RpgItems.isEquipment(hand)) {
+                    plugin.msg(sender, "&c먼저 &f/rpg 장비화 <부위> &c로 장비로 지정해 주세요.");
+                    return;
+                }
+                RpgItems.setStat(hand, stat, value);
+                p.getInventory().setItemInMainHand(hand);
+                plugin.msg(sender, remove || value == 0
+                        ? "&e" + stat.display() + " 스탯을 지웠어요."
+                        : "&a" + stat.display() + " 을(를) " + stat.format(value) + " (으)로 설정했어요.");
+            }
+            case "장비보기" -> {
+                Player p = player(sender);
+                if (p == null) return;
+                if (args.length < 2) {
+                    plugin.msg(sender, "&7사용법: /rpg 장비보기 <플레이어>");
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    plugin.msg(sender, "&c접속 중인 플레이어가 아니에요.");
+                    return;
+                }
+                p.openInventory(new EquipmentGui(plugin, target, true).getInventory());
+            }
+            default -> usage(sender);
+        }
+    }
+
+    private void usage(CommandSender s) {
+        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 스탯부여 | 스탯제거 | 장비보기");
+    }
+
+    private Player player(CommandSender s) {
+        if (s instanceof Player p) return p;
+        s.sendMessage("플레이어만 쓸 수 있어요.");
+        return null;
+    }
+
+    private ItemStack hand(Player p) {
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (hand.getType().isAir()) {
+            plugin.msg(p, "&c손에 아이템을 들어 주세요.");
+            return null;
+        }
+        return hand;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        List<String> out = new ArrayList<>();
+        String name = command.getName();
+        if (name.equals("스탯")) {
+            if (args.length == 1 && sender.hasPermission("chrpg.stats.others")) {
+                Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+            }
+        } else if (name.equals("rpg")) {
+            if (args.length == 1) {
+                out.addAll(ADMIN_SUBS);
+            } else if (args.length == 2) {
+                switch (args[0]) {
+                    case "지급", "장비보기" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+                    case "장비화" -> Arrays.stream(ItemType.values()).forEach(t -> out.add(t.korean()));
+                    case "스탯부여", "스탯제거" -> Arrays.stream(Stat.values()).forEach(s -> out.add(s.korean()));
+                    default -> { }
+                }
+            } else if (args.length == 3 && args[0].equals("지급")) {
+                out.addAll(plugin.templates().ids());
+            }
+        }
+        String last = args.length == 0 ? "" : args[args.length - 1];
+        return out.stream().filter(s -> s.startsWith(last)).collect(Collectors.toList());
+    }
+}

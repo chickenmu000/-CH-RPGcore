@@ -1,0 +1,6 @@
+target/
+build/
+.gradle/
+client-mod/run/
+*.iml
+.idea/

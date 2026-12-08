@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "ch_rpgcore_client",
+  "version": "${version}",
+  "name": "CH-RPGcore 클라이언트",
+  "description": "치킨무 놀이터 RPG 단축키 (G: 장비창)",
+  "authors": ["chickenmu000"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.ch.rpgcore.client.RpgCoreClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
