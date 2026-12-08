@@ -105,8 +105,9 @@ public final class SkillGui implements InventoryHolder {
     private ItemStack skillItem(Skill s, String namePrefix, List<String> extra) {
         List<String> lore = new ArrayList<>();
         lore.add("&7기준: &f" + s.baseStat().display() + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()));
-        lore.add("&7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText() + ")");
-        lore.add("&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초  &7사거리: &f" + Skill.fmt(s.range()));
+        if (!s.usesMythic()) lore.add("&7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText() + ")");
+        lore.add(s.usesMythic() ? "&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"
+                : "&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초  &7사거리: &f" + Skill.fmt(s.range()));
         if (!s.description().isEmpty()) {
             lore.add("");
             lore.addAll(s.description());

@@ -27,6 +27,8 @@ public final class Skill {
     private String sound = "entity.player.attack.sweep";
     private Material icon = Material.NETHER_STAR;
     private List<String> description = new ArrayList<>();
+    /** MythicMobs 스킬 이름. 있으면 모양(이동·투사체·범위·이펙트)은 MythicMobs 가 맡아요. */
+    private String mythicSkill = null;
 
     public Skill(String name) {
         this.name = name;
@@ -60,6 +62,9 @@ public final class Skill {
     public void icon(Material v) { icon = v; }
     public List<String> description() { return description; }
     public void description(List<String> v) { description = new ArrayList<>(v); }
+    public String mythicSkill() { return mythicSkill; }
+    public void mythicSkill(String v) { mythicSkill = (v == null || v.isBlank() || v.equals("-")) ? null : v.trim(); }
+    public boolean usesMythic() { return mythicSkill != null; }
 
     public String hitsText() {
         StringBuilder sb = new StringBuilder();
@@ -98,6 +103,7 @@ public final class Skill {
         m.put("sound", sound);
         m.put("icon", icon.name());
         m.put("description", new ArrayList<>(description));
+        m.put("mythic-skill", mythicSkill == null ? "-" : mythicSkill);
         return m;
     }
 
@@ -128,6 +134,7 @@ public final class Skill {
         s.sound = str(m.get("sound"), "entity.player.attack.sweep");
         Material mat = Material.matchMaterial(str(m.get("icon"), "NETHER_STAR"));
         if (mat != null && mat.isItem() && !mat.isAir()) s.icon = mat;
+        s.mythicSkill(str(m.get("mythic-skill"), "-"));
         Object d = m.get("description");
         if (d instanceof List<?> dl) {
             for (Object o : dl) s.description.add(String.valueOf(o));

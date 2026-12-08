@@ -25,9 +25,19 @@ public final class SkillEngine {
     }
 
     private final CHRPGCore plugin;
+    /** 플레이어별 마지막으로 쓴 스킬 (MythicMobs 의 chrpgdamage 가 기준 스탯·기본피해를 가져가요) */
+    private final Map<UUID, Skill> lastCast = new HashMap<>();
 
     public SkillEngine(CHRPGCore plugin) {
         this.plugin = plugin;
+    }
+
+    public Skill lastCast(Player p) {
+        return lastCast.get(p.getUniqueId());
+    }
+
+    public void forget(UUID uuid) {
+        lastCast.remove(uuid);
     }
 
     /** 칸 번호는 0~3. */
@@ -52,6 +62,25 @@ public final class SkillEngine {
             return;
         }
 
+        // MythicMobs 스킬로 연결된 스킬
+        if (s.usesMythic()) {
+            if (!plugin.mythic().available()) {
+                plugin.actionBar(p, "&cMythicMobs 가 없어서 이 스킬을 쓸 수 없어요.");
+                plugin.getLogger().warning("'" + s.name() + "' 은 MythicMobs 스킬(" + s.mythicSkill() + ")을 쓰는데 MythicMobs 가 없어요.");
+                return;
+            }
+            lastCast.put(p.getUniqueId(), s);
+            if (!plugin.mythic().cast(p, s.mythicSkill())) {
+                plugin.actionBar(p, "&c스킬을 실행하지 못했어요.");
+                plugin.getLogger().warning("MythicMobs 스킬 '" + s.mythicSkill() + "' 을(를) 찾지 못했어요. (스킬: " + s.name() + ")");
+                return;
+            }
+            d.cooldownEnds.put(SkillManager.key(s.name()), now + s.cooldownMillis());
+            sendCooldown(p, slot, s.cooldownMillis(), s.cooldownMillis());
+            return;
+        }
+
+        lastCast.put(p.getUniqueId(), s);
         d.cooldownEnds.put(SkillManager.key(s.name()), now + s.cooldownMillis());
         sendCooldown(p, slot, s.cooldownMillis(), s.cooldownMillis());
 
@@ -74,8 +103,6 @@ public final class SkillEngine {
     }
 
     private void hit(Player p, Skill s, double ratio) {
-        double stat = plugin.stats().get(p, s.baseStat());
-        double base = (s.baseDamage() + stat) * ratio / 100.0;
 
         Location eye = p.getEyeLocation();
         Vector look = eye.getDirection().normalize();
@@ -100,26 +127,36 @@ public final class SkillEngine {
         spawnParticle(fx, s.particle());
         playSound(p, s.sound());
 
-        double critChance = plugin.stats().get(p, Stat.CRIT_CHANCE);
-        double critDamage = Math.max(100, plugin.stats().get(p, Stat.CRIT_DAMAGE));
         for (LivingEntity t : targets) {
-            double dmg = base;
-            boolean crit = critChance > 0 && ThreadLocalRandom.current().nextDouble() * 100 < critChance;
-            if (crit) {
-                dmg *= critDamage / 100.0;
-                t.getWorld().spawnParticle(Particle.CRIT, t.getLocation().add(0, t.getHeight() * 0.6, 0),
-                        10, 0.3, 0.3, 0.3, 0.2);
-            }
-            t.setNoDamageTicks(0);
-            applying = true;
-            try {
-                t.damage(Math.max(0, dmg), p);
-            } finally {
-                applying = false;
-            }
-            t.setNoDamageTicks(0);
+            dealDamage(p, t, s.baseStat(), s.baseDamage(), ratio);
             spawnParticle(t.getLocation().add(0, t.getHeight() * 0.5, 0), s.particle());
         }
+    }
+
+    /**
+     * 스킬 피해 한 번. (기본피해 + 기준 스탯) × 비율% , 치명타 적용.
+     * MythicMobs 의 chrpgdamage 메카닉도 이걸 불러요.
+     * @return 실제로 준 피해 (회피·무적 등은 모름)
+     */
+    public double dealDamage(Player p, LivingEntity t, Stat baseStat, double baseDamage, double ratio) {
+        if (t.equals(p) || t.isDead() || t instanceof ArmorStand) return 0;
+        double dmg = (baseDamage + plugin.stats().get(p, baseStat)) * ratio / 100.0;
+        double critChance = plugin.stats().get(p, Stat.CRIT_CHANCE);
+        if (critChance > 0 && ThreadLocalRandom.current().nextDouble() * 100 < critChance) {
+            dmg *= Math.max(100, plugin.stats().get(p, Stat.CRIT_DAMAGE)) / 100.0;
+            t.getWorld().spawnParticle(Particle.CRIT, t.getLocation().add(0, t.getHeight() * 0.6, 0),
+                    10, 0.3, 0.3, 0.3, 0.2);
+        }
+        dmg = Math.max(0, dmg);
+        t.setNoDamageTicks(0);
+        applying = true;
+        try {
+            t.damage(dmg, p);
+        } finally {
+            applying = false;
+        }
+        t.setNoDamageTicks(0);
+        return dmg;
     }
 
     private void spawnParticle(Location at, String name) {

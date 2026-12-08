@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────
+#  CH-RPGcore + MythicMobs 스킬 예시
+#  이 내용을 plugins/MythicMobs/Skills/ 안의 yml 파일에 넣고 /mm reload
+#  그다음 게임에서:
+#     /스킬생성 불꽃 베기
+#     /스킬설정 미식스킬 CH_불꽃베기
+#     /스킬설정 기준 공격력
+#     /스킬설정 기본피해 5
+#     /스킬설정 쿨타임 6
+#
+#  chrpgdamage{ratio=비율%} @대상
+#    피해 = (기본피해 + 기준 스탯) × 비율%  (치명타 적용, 플레이어는 안 맞음)
+#    stat=마력 / base=10 처럼 이 줄에서만 바꿀 수도 있어요.
+# ─────────────────────────────────────────────────────────────
+
+# 3타 베기: 50% → 50% → 150%
+CH_불꽃베기:
+  Skills:
+  - sound{s=entity.player.attack.sweep;v=1;p=1.2} @self
+  - chrpgdamage{ratio=50} @EntitiesInCone{r=4;a=90;limit=5}
+  - particles{p=sweep_attack;a=3;hS=1;vS=0.2;y=1} @Forward{f=2}
+  - delay 4
+  - chrpgdamage{ratio=50} @EntitiesInCone{r=4;a=90;limit=5}
+  - particles{p=sweep_attack;a=3;hS=1;vS=0.2;y=1} @Forward{f=2}
+  - delay 6
+  - sound{s=entity.blaze.shoot;v=1;p=0.8} @self
+  - chrpgdamage{ratio=150} @EntitiesInCone{r=5;a=120;limit=5}
+  - particles{p=flame;a=40;hS=1.5;vS=0.3;s=0.05;y=1} @Forward{f=2.5}
+
+# 돌진 찌르기: 앞으로 튀어나가며 1타 200%
+CH_돌진:
+  Skills:
+  - lunge{velocity=1.6;velocityY=0.1} @Forward{f=5}
+  - sound{s=entity.player.attack.strong;v=1} @self
+  - delay 5
+  - chrpgdamage{ratio=200} @EntitiesInRadius{r=2.5}
+  - particles{p=crit;a=30;hS=1;vS=0.5} @self
+
+# 마법 투사체: 마력 기준 120%
+CH_마력탄:
+  Skills:
+  - sound{s=entity.illusioner.cast_spell;v=1} @self
+  - projectile{onTick=CH_마력탄_꼬리;onHit=CH_마력탄_명중;v=12;i=1;hR=1;vR=1;md=20;hitPlayers=false} @Forward{f=20}
+CH_마력탄_꼬리:
+  Skills:
+  - particles{p=enchanted_hit;a=4;hS=0.1;vS=0.1} @origin
+CH_마력탄_명중:
+  Skills:
+  - chrpgdamage{ratio=120;stat=마력} @target
+  - particles{p=witch;a=20;hS=0.4;vS=0.4} @target

@@ -33,7 +33,7 @@ public final class SkillCommands implements TabExecutor {
 
     private static final List<String> FIELDS = List.of(
             "타수", "기준", "기본피해", "쿨타임", "간격", "사거리", "각도", "최대대상",
-            "파티클", "소리", "아이콘", "설명추가", "설명초기화");
+            "미식스킬", "파티클", "소리", "아이콘", "설명추가", "설명초기화");
 
     private final CHRPGCore plugin;
     /** 관리자별로 고른 스킬 이름 */
@@ -176,6 +176,12 @@ public final class SkillCommands implements TabExecutor {
                 case "사거리" -> s.range(Math.max(0.5, Math.min(32, Double.parseDouble(value))));
                 case "각도" -> s.angle(Math.max(1, Math.min(360, Double.parseDouble(value.replace("도", "")))));
                 case "최대대상" -> s.maxTargets(Math.max(1, Math.min(100, Integer.parseInt(value))));
+                case "미식스킬" -> {
+                    s.mythicSkill(value);
+                    if (s.usesMythic() && !plugin.mythic().available()) {
+                        plugin.msg(sender, "&e주의: 서버에 MythicMobs 가 없어서 지금은 쓸 수 없어요.");
+                    }
+                }
                 case "파티클" -> s.particle(value.isEmpty() ? "sweep_attack" : value.toLowerCase(Locale.ROOT));
                 case "소리" -> s.sound(value.isEmpty() ? "-" : value.toLowerCase(Locale.ROOT));
                 case "아이콘" -> {
@@ -209,6 +215,14 @@ public final class SkillCommands implements TabExecutor {
 
     private void info(CommandSender to, Skill s) {
         to.sendMessage(RpgItems.color("&6&l── " + s.name() + " ──"));
+        if (s.usesMythic()) {
+            to.sendMessage(RpgItems.color(" &dMythicMobs 스킬: &f" + s.mythicSkill()
+                    + " &8(모양·타수·비율은 MythicMobs 의 chrpgdamage{ratio=..} 가 정해요)"));
+            to.sendMessage(RpgItems.color(" &7기준 스탯: &f" + s.baseStat().display()
+                    + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()) + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
+            to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name() + "  &8(미식스킬 해제: /스킬설정 미식스킬 -)"));
+            return;
+        }
         to.sendMessage(RpgItems.color(" &7기준 스탯: &f" + s.baseStat().display()
                 + "  &7기본피해: &f" + Skill.fmt(s.baseDamage())));
         to.sendMessage(RpgItems.color(" &7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText()

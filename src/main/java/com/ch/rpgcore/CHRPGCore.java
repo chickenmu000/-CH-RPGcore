@@ -3,6 +3,7 @@ package com.ch.rpgcore;
 import com.ch.rpgcore.command.Commands;
 import com.ch.rpgcore.equip.EquipmentGui;
 import com.ch.rpgcore.equip.EquipmentStore;
+import com.ch.rpgcore.hook.MythicHook;
 import com.ch.rpgcore.item.ItemTemplates;
 import com.ch.rpgcore.item.RpgItems;
 import com.ch.rpgcore.listener.CombatListener;
@@ -39,6 +40,7 @@ public final class CHRPGCore extends JavaPlugin {
     private ClientChannel clientChannel;
     private SkillManager skills;
     private SkillEngine skillEngine;
+    private MythicHook mythic;
     private String channelName;
 
     public static CHRPGCore get() {
@@ -59,6 +61,9 @@ public final class CHRPGCore extends JavaPlugin {
         skills = new SkillManager(this);
         skills.loadSkills();
         skillEngine = new SkillEngine(this);
+        if (!new java.io.File(getDataFolder(), "mythic-example.yml").exists()) saveResource("mythic-example.yml", false);
+        mythic = new MythicHook(this);
+        mythic.init();
 
         getServer().getPluginManager().registerEvents(new EquipmentGuiListener(this), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
@@ -129,6 +134,7 @@ public final class CHRPGCore extends JavaPlugin {
     public String channelName() { return channelName; }
     public SkillManager skills() { return skills; }
     public SkillEngine skillEngine() { return skillEngine; }
+    public MythicHook mythic() { return mythic; }
 
     public void openSkills(Player p) {
         p.openInventory(new SkillGui(this, p, clientChannel.isModded(p)).getInventory());

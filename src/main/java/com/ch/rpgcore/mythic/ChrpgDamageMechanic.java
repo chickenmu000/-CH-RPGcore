@@ -1,0 +1,68 @@
+package com.ch.rpgcore.mythic;
+
+import com.ch.rpgcore.CHRPGCore;
+import com.ch.rpgcore.skill.Skill;
+import com.ch.rpgcore.stat.Stat;
+import io.lumine.mythic.api.adapters.AbstractEntity;
+import io.lumine.mythic.api.config.MythicLineConfig;
+import io.lumine.mythic.api.skills.ITargetedEntitySkill;
+import io.lumine.mythic.api.skills.SkillMetadata;
+import io.lumine.mythic.api.skills.SkillResult;
+import io.lumine.mythic.core.skills.SkillExecutor;
+import io.lumine.mythic.core.skills.SkillMechanic;
+import io.lumine.mythic.core.utils.annotations.MythicMechanic;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+
+import java.io.File;
+
+/**
+ * MythicMobs 메카닉: CH-RPGcore 스탯으로 피해 주기.
+ *
+ *   - chrpgdamage{ratio=150} @EntitiesInCone{r=4;a=90}
+ *
+ * 옵션
+ *   ratio (r)   이 타의 비율 %          기본 100
+ *   stat  (s)   공격력 / 마력 / auto     기본 auto = 스킬창 스킬의 기준 스탯
+ *   base  (b)   기본피해                 기본 = 스킬창 스킬의 기본피해 (없으면 0)
+ *
+ * 피해 = (기본피해 + 기준 스탯) × ratio% , 치명타 적용. 시전자가 플레이어일 때만, 플레이어는 안 맞아요.
+ */
+@MythicMechanic(author = "chickenmu000", name = "chrpgdamage", aliases = {"chdamage", "rpgdamage"},
+        description = "CH-RPGcore 스탯(공격력/마력)으로 피해를 줘요")
+public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntitySkill {
+
+    private final double ratio;
+    private final String statOption;
+    private final double baseOption;
+
+    public ChrpgDamageMechanic(SkillExecutor manager, File file, String line, MythicLineConfig mlc) {
+        super(manager, file, line, mlc);
+        this.ratio = mlc.getDouble(new String[]{"ratio", "r", "percent"}, 100);
+        this.statOption = mlc.getString(new String[]{"stat", "s"}, "auto");
+        this.baseOption = mlc.getDouble(new String[]{"base", "b"}, -1);
+    }
+
+    @Override
+    public SkillResult castAtEntity(SkillMetadata data, AbstractEntity target) {
+        CHRPGCore core = CHRPGCore.get();
+        if (core == null) return SkillResult.SUCCESS;
+        Entity casterEntity = data.getCaster().getEntity().getBukkitEntity();
+        Entity targetEntity = target.getBukkitEntity();
+        if (!(casterEntity instanceof Player player)) return SkillResult.SUCCESS;
+        if (!(targetEntity instanceof LivingEntity living) || targetEntity instanceof Player) return SkillResult.SUCCESS;
+
+        Skill last = core.skillEngine().lastCast(player);
+        Stat stat = Stat.parse(statOption);
+        if (stat != Stat.ATTACK && stat != Stat.MAGIC) stat = last != null ? last.baseStat() : Stat.ATTACK;
+        double base = baseOption >= 0 ? baseOption : (last != null ? last.baseDamage() : 0);
+
+        Stat finalStat = stat;
+        Runnable hit = () -> core.skillEngine().dealDamage(player, living, finalStat, base, ratio);
+        if (Bukkit.isPrimaryThread()) hit.run();
+        else Bukkit.getScheduler().runTask(core, hit);
+        return SkillResult.SUCCESS;
+    }
+}

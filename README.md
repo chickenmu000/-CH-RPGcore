@@ -3,6 +3,7 @@
 치킨무 놀이터용 **RPG 스탯 + 부위별 장비창 + 스킬 시스템** 플러그인입니다.
 
 - 서버: Paper 1.21.4 이상 / Java 21
+- 선택: MythicMobs 5.12 이상 (스킬 모양을 MythicMobs 로 만들 때)
 - 선택: 클라 모드 `CH-RPGcore-client` (Fabric 1.21.11)
   - G 장비창 / Y 스킬창 / R 스킬 모드 (1~4 = 스킬)
   - 인벤토리·상자·핫바를 장비창과 같은 어두운 테마로
@@ -14,7 +15,7 @@
 | 파일 | 넣는 곳 |
 |---|---|
 | `CH-RPGcore.jar` | 서버 `plugins/` |
-| `CH-RPGcore-client-1.2.0.jar` | 런처 모드 목록 (Fabric API 필요) |
+| `CH-RPGcore-client-1.3.0.jar` | 런처 모드 목록 (Fabric API 필요) |
 
 ## 장비창
 
@@ -69,8 +70,42 @@
 | `최대대상 <수>` | 한 타에 맞는 최대 몬스터 수 | 5 |
 | `파티클 <이름>` | 예) sweep_attack, flame, crit | sweep_attack |
 | `소리 <이름>` | 예) entity.blaze.shoot (`-` = 없음) | entity.player.attack.sweep |
+| `미식스킬 <MythicMobs 스킬 이름>` | 모양을 MythicMobs 로 (`-` = 해제) | - |
 | `아이콘 <아이템>` | 스킬창·스킬 바 아이콘 | NETHER_STAR |
 | `설명추가 <글>` / `설명초기화` | 스킬창 설명 줄 | |
+
+### MythicMobs 로 스킬 만들기 (추천)
+서버에 MythicMobs 가 있으면 스킬의 **모양**(돌진·투사체·범위·이펙트)은 MythicMobs 로, **피해**는 CH-RPGcore 스탯으로 계산해요.
+
+1. `plugins/CH-RPGcore/mythic-example.yml` 의 예시를 `plugins/MythicMobs/Skills/` 에 넣고 `/mm reload`
+2. 게임에서 연결:
+```
+/스킬생성 불꽃 베기
+/스킬설정 미식스킬 CH_불꽃베기
+/스킬설정 기준 공격력
+/스킬설정 기본피해 5
+/스킬설정 쿨타임 6
+```
+3. MythicMobs 스킬 안에서 타마다 `chrpgdamage{ratio=비율}` 로 피해:
+```yaml
+CH_불꽃베기:
+  Skills:
+  - chrpgdamage{ratio=50} @EntitiesInCone{r=4;a=90}
+  - delay 4
+  - chrpgdamage{ratio=50} @EntitiesInCone{r=4;a=90}
+  - delay 6
+  - chrpgdamage{ratio=150} @EntitiesInCone{r=5;a=120}
+```
+
+| chrpgdamage 옵션 | 설명 | 기본값 |
+|---|---|---|
+| `ratio` (`r`) | 이 타의 비율 % | 100 |
+| `stat` (`s`) | `공격력` / `마력` | 스킬창 스킬의 기준 스탯 |
+| `base` (`b`) | 기본피해 | 스킬창 스킬의 기본피해 |
+
+- 쿨타임·스킬 칸·스킬 바는 CH-RPGcore 가 관리해요. MythicMobs 스킬에는 쿨타임을 넣지 마세요.
+- 미식스킬이 연결된 스킬은 `타수/사거리/각도/파티클` 설정이 무시돼요. 해제: `/스킬설정 미식스킬 -`
+- 플레이어는 맞지 않아요 (몬스터만).
 
 그 외: `/스킬선택 <이름>`, `/스킬정보 [이름]`, `/스킬목록`, `/스킬삭제 <이름>`, `/스킬회수 <플레이어> <이름>`
 - 스킬 목록: `plugins/CH-RPGcore/skills.yml` / 플레이어 스킬: `skill-data/<UUID>.yml`
@@ -133,6 +168,7 @@
 - GitHub Actions 가 둘 다 자동으로 빌드해서 Releases 의 `latest` 에 올려요.
 
 ## 변경 내역
+- **1.3.0** MythicMobs 연동: `chrpgdamage{ratio=..}` 메카닉, `/스킬설정 미식스킬`, 예시 `mythic-example.yml`
 - **1.2.0** 스킬 시스템 (/스킬생성, 타수별 피해 비율, 공격력/마력 기준, 스킬창 Y키, R키 스킬 모드 + 1~4), 인벤토리·상자·핫바 어두운 테마, 스킬 바 HUD
 - **1.1.1** 모드 사용자 인식 보강: 모드가 접속 시 `hello` 를 보내면 서버가 채널을 직접 등록 / `/rpg 모드확인 <플레이어>` 추가
 - **1.1.0** 클라 모드 전용 장비창 화면 (어두운 톤, 스탯 패널). 모드 사용자에게는 유리판·책 없이 장비만 보내고 스탯은 따로 전송
