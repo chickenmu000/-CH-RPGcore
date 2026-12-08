@@ -32,6 +32,12 @@ public final class SkillEngine {
         this.plugin = plugin;
     }
 
+    /** 쿨타임 감소 스탯을 적용한 쿨타임 (ms). */
+    public long cooldownOf(Player p, Skill s) {
+        double cdr = Math.max(0, Math.min(95, plugin.stats().get(p, Stat.COOLDOWN)));
+        return Math.round(s.cooldownMillis() * (1 - cdr / 100.0));
+    }
+
     public Skill lastCast(Player p) {
         return lastCast.get(p.getUniqueId());
     }
@@ -75,14 +81,16 @@ public final class SkillEngine {
                 plugin.getLogger().warning("MythicMobs 스킬 '" + s.mythicSkill() + "' 을(를) 찾지 못했어요. (스킬: " + s.name() + ")");
                 return;
             }
-            d.cooldownEnds.put(SkillManager.key(s.name()), now + s.cooldownMillis());
-            sendCooldown(p, slot, s.cooldownMillis(), s.cooldownMillis());
+            long cd = cooldownOf(p, s);
+            d.cooldownEnds.put(SkillManager.key(s.name()), now + cd);
+            sendCooldown(p, slot, cd, cd);
             return;
         }
 
         lastCast.put(p.getUniqueId(), s);
-        d.cooldownEnds.put(SkillManager.key(s.name()), now + s.cooldownMillis());
-        sendCooldown(p, slot, s.cooldownMillis(), s.cooldownMillis());
+        long cd = cooldownOf(p, s);
+        d.cooldownEnds.put(SkillManager.key(s.name()), now + cd);
+        sendCooldown(p, slot, cd, cd);
 
         List<Double> hits = new ArrayList<>(s.hits());
         int interval = Math.max(1, s.interval());
@@ -191,7 +199,7 @@ public final class SkillEngine {
             Skill s = plugin.skills().slotSkill(d, i);
             if (s == null) continue;
             long remain = d.remaining(SkillManager.key(s.name()), now);
-            if (remain > 0) sendCooldown(p, i, remain, s.cooldownMillis());
+            if (remain > 0) sendCooldown(p, i, remain, Math.max(remain, cooldownOf(p, s)));
         }
     }
 

@@ -12,7 +12,8 @@ public enum Stat {
     CRIT_CHANCE("치명타확률", "crit_chance", true, "&e", 0xE8C547),
     CRIT_DAMAGE("치명타피해", "crit_damage", true, "&6", 0xE8913A),
     SPEED("이동속도", "speed", true, "&b", 0x5BC0EB),
-    EVASION("회피", "evasion", true, "&3", 0x3FA7A0);
+    EVASION("회피", "evasion", true, "&3", 0x3FA7A0),
+    COOLDOWN("쿨타임감소", "cooldown_reduction", true, "&9", 0x6C8CFF);
 
     private final String korean;
     private final String key;
@@ -39,6 +40,7 @@ public enum Stat {
         return switch (this) {
             case CRIT_CHANCE -> "치명타 확률";
             case CRIT_DAMAGE -> "치명타 피해량";
+            case COOLDOWN -> "쿨타임 감소";
             default -> korean;
         };
     }
@@ -66,6 +68,7 @@ public enum Stat {
         if (t.equals("치확")) return CRIT_CHANCE;
         if (t.equals("치피")) return CRIT_DAMAGE;
         if (t.equals("이속")) return SPEED;
+        if (t.equals("쿨감") || t.equals("쿨타임") || t.equals("쿨타임감소율")) return COOLDOWN;
         return null;
     }
 }
