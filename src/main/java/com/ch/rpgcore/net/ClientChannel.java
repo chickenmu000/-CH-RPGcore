@@ -37,10 +37,19 @@ public final class ClientChannel implements PluginMessageListener {
         String text = decode(message);
         if (text == null) return;
 
-        long now = System.currentTimeMillis();
-        Long prev = last.get(player.getUniqueId());
-        if (prev != null && now - prev < 250) return; // 연타 방지
-        last.put(player.getUniqueId(), now);
+        if (!text.startsWith("hello")) {
+            long now = System.currentTimeMillis();
+            Long prev = last.get(player.getUniqueId());
+            if (prev != null && now - prev < 250) return; // 연타 방지
+            last.put(player.getUniqueId(), now);
+        }
+
+        // 모드에서 온 메시지면 모드 사용자로 등록 (채널 등록을 Paper 가 놓친 경우 대비)
+        markModded(player);
+
+        if (text.startsWith("hello")) {
+            return;
+        }
 
         if (text.equals("open_equipment")) {
             Runnable open = () -> {
@@ -51,9 +60,22 @@ public final class ClientChannel implements PluginMessageListener {
         }
     }
 
-    /** 클라 모드(1.1.0 이상)를 쓰는지. 모드가 이 채널을 받겠다고 등록하면 true. */
+    /** 클라 모드(1.1.0 이상)를 쓰는지. 모드가 채널을 등록했거나 hello 를 보냈으면 true. */
     public boolean isModded(Player p) {
         return p.getListeningPluginChannels().contains(plugin.channelName());
+    }
+
+    /**
+     * 서버 -> 클라 전송은 Paper 가 "클라가 등록한 채널" 에만 보내줘서,
+     * 모드에서 메시지가 오면 채널을 직접 등록해 둬요 (CraftPlayer.addChannel).
+     */
+    private void markModded(Player p) {
+        if (isModded(p)) return;
+        try {
+            p.getClass().getMethod("addChannel", String.class).invoke(p, plugin.channelName());
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            plugin.getLogger().warning("모드 채널 등록 실패 (" + p.getName() + "): " + ex);
+        }
     }
 
     public void send(Player p, String message) {

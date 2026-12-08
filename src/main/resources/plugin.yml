@@ -1,5 +1,5 @@
 name: CH-RPGcore
-version: '1.1.0'
+version: '1.1.1'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
 description: RPG 스탯 + 부위별 장비창 (모자/상의/하의/신발/반지2/목걸이/무기)

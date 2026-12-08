@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public final class Commands implements TabExecutor {
 
     private static final List<String> ADMIN_SUBS =
-            List.of("리로드", "지급", "아이템목록", "장비화", "스탯부여", "스탯제거", "장비보기");
+            List.of("리로드", "지급", "아이템목록", "장비화", "스탯부여", "스탯제거", "장비보기", "모드확인");
 
     private final CHRPGCore plugin;
 
@@ -185,12 +185,25 @@ public final class Commands implements TabExecutor {
                 }
                 plugin.openEquipment(p, target, true);
             }
+            case "모드확인" -> {
+                Player target = args.length >= 2 ? Bukkit.getPlayerExact(args[1])
+                        : (sender instanceof Player p ? p : null);
+                if (target == null) {
+                    plugin.msg(sender, "&7사용법: /rpg 모드확인 <플레이어>");
+                    return;
+                }
+                boolean modded = plugin.clientChannel().isModded(target);
+                plugin.msg(sender, "&f" + target.getName() + ": " + (modded
+                        ? "&a클라 모드 사용 중 (커스텀 장비창)"
+                        : "&c클라 모드 인식 안 됨 (기본 상자 화면)"));
+                plugin.msg(sender, "&8등록 채널: " + target.getListeningPluginChannels());
+            }
             default -> usage(sender);
         }
     }
 
     private void usage(CommandSender s) {
-        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 스탯부여 | 스탯제거 | 장비보기");
+        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 스탯부여 | 스탯제거 | 장비보기 | 모드확인");
     }
 
     private Player player(CommandSender s) {
@@ -221,7 +234,7 @@ public final class Commands implements TabExecutor {
                 out.addAll(ADMIN_SUBS);
             } else if (args.length == 2) {
                 switch (args[0]) {
-                    case "지급", "장비보기" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+                    case "지급", "장비보기", "모드확인" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                     case "장비화" -> Arrays.stream(ItemType.values()).forEach(t -> out.add(t.korean()));
                     case "스탯부여", "스탯제거" -> Arrays.stream(Stat.values()).forEach(s -> out.add(s.korean()));
                     default -> { }
