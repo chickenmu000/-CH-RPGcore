@@ -13,8 +13,15 @@ import java.util.UUID;
 /**
  * 클라 모드(CH-RPGcore 클라)에서 오는 요청.
  * 채널: chrpg:main (config 의 client-channel)
- * 형식: 마인크래프트 문자열 하나 (VarInt 길이 + UTF-8)
- *   open_equipment   -> 장비창 열기 (G키)
+ * 형식: 마인크래프트 문자열 하나 (VarInt 길이 + UTF-8), 필드는 '|' 로 구분
+ *
+ * 클라 -> 서버
+ *   open_equipment                     장비창 열기 (G키)
+ *
+ * 서버 -> 클라 (모드가 이 채널을 등록한 경우만)
+ *   open_gui|equipment|<0:내 장비, 1:보기 전용>|<주인 이름>
+ *                                      바로 다음에 열리는 상자를 커스텀 장비창으로 그려 달라는 표시
+ *   stats|<이름>~<값>~<RGB 16진수>|...   장비창 오른쪽 스탯 패널 내용
  */
 public final class ClientChannel implements PluginMessageListener {
 
@@ -42,6 +49,29 @@ public final class ClientChannel implements PluginMessageListener {
             if (Bukkit.isPrimaryThread()) open.run();
             else Bukkit.getScheduler().runTask(plugin, open);
         }
+    }
+
+    /** 클라 모드(1.1.0 이상)를 쓰는지. 모드가 이 채널을 받겠다고 등록하면 true. */
+    public boolean isModded(Player p) {
+        return p.getListeningPluginChannels().contains(plugin.channelName());
+    }
+
+    public void send(Player p, String message) {
+        if (!isModded(p)) return;
+        p.sendPluginMessage(plugin, plugin.channelName(), encode(message));
+    }
+
+    static byte[] encode(String s) {
+        byte[] utf = s.getBytes(StandardCharsets.UTF_8);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(utf.length + 5);
+        int v = utf.length;
+        while ((v & ~0x7F) != 0) {
+            out.write((v & 0x7F) | 0x80);
+            v >>>= 7;
+        }
+        out.write(v);
+        out.write(utf, 0, utf.length);
+        return out.toByteArray();
     }
 
     public void forget(UUID uuid) {

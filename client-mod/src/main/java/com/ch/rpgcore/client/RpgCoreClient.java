@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
@@ -19,6 +20,11 @@ public final class RpgCoreClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         PayloadTypeRegistry.playC2S().register(RpgPayload.TYPE, RpgPayload.CODEC);
+        // 서버 -> 클라도 등록해야 서버가 "모드 사용자"로 알아보고 커스텀 장비창 정보를 보내요
+        PayloadTypeRegistry.playS2C().register(RpgPayload.TYPE, RpgPayload.CODEC);
+        ClientPlayNetworking.registerGlobalReceiver(RpgPayload.TYPE,
+                (payload, context) -> ClientState.handle(payload.data()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientState.reset());
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("chrpg", "main"));

@@ -5,26 +5,31 @@ import java.util.Locale;
 /** RPG 스탯 8종. */
 public enum Stat {
 
-    ATTACK("공격력", "attack", false, "&c"),
-    MAGIC("마력", "magic", false, "&d"),
-    HEALTH("체력", "health", false, "&a"),
-    DEFENSE("방어력", "defense", false, "&7"),
-    CRIT_CHANCE("치명타확률", "crit_chance", true, "&e"),
-    CRIT_DAMAGE("치명타피해", "crit_damage", true, "&6"),
-    SPEED("이동속도", "speed", true, "&b"),
-    EVASION("회피", "evasion", true, "&3");
+    ATTACK("공격력", "attack", false, "&c", 0xE5534B),
+    MAGIC("마력", "magic", false, "&d", 0xB07CE8),
+    HEALTH("체력", "health", false, "&a", 0x5CC46A),
+    DEFENSE("방어력", "defense", false, "&7", 0x9AA4B0),
+    CRIT_CHANCE("치명타확률", "crit_chance", true, "&e", 0xE8C547),
+    CRIT_DAMAGE("치명타피해", "crit_damage", true, "&6", 0xE8913A),
+    SPEED("이동속도", "speed", true, "&b", 0x5BC0EB),
+    EVASION("회피", "evasion", true, "&3", 0x3FA7A0);
 
     private final String korean;
     private final String key;
     private final boolean percent;
     private final String color;
+    private final int rgb;
 
-    Stat(String korean, String key, boolean percent, String color) {
+    Stat(String korean, String key, boolean percent, String color, int rgb) {
         this.korean = korean;
         this.key = key;
         this.percent = percent;
         this.color = color;
+        this.rgb = rgb;
     }
+
+    /** 클라 모드 화면용 색 (RGB). */
+    public int rgb() { return rgb; }
 
     /** 설정·명령어에 쓰는 한글 이름 (띄어쓰기 없음). */
     public String korean() { return korean; }

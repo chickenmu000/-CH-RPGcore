@@ -26,12 +26,15 @@ public final class EquipmentGui implements InventoryHolder {
     private final CHRPGCore plugin;
     private final UUID owner;
     private final boolean readOnly;
+    /** 보는 사람이 클라 모드 사용자면 장비만 넣어요 (빈 칸·스탯은 모드가 그림). */
+    private final boolean modded;
     private final Inventory inventory;
 
-    public EquipmentGui(CHRPGCore plugin, Player owner, boolean readOnly) {
+    public EquipmentGui(CHRPGCore plugin, Player owner, boolean readOnly, boolean modded) {
         this.plugin = plugin;
         this.owner = owner.getUniqueId();
         this.readOnly = readOnly;
+        this.modded = modded;
         String title = plugin.getConfig().getString("gui-title", "&8장비창");
         if (readOnly) title = title + " &8- " + owner.getName();
         this.inventory = Bukkit.createInventory(this, 54, RpgItems.color(title));
@@ -45,8 +48,19 @@ public final class EquipmentGui implements InventoryHolder {
 
     public UUID owner() { return owner; }
     public boolean readOnly() { return readOnly; }
+    public boolean modded() { return modded; }
 
     public void render() {
+        if (modded) {
+            inventory.clear();
+            EnumMap<EquipSlot, ItemStack> equip = plugin.equipment().get(owner);
+            for (EquipSlot slot : EquipSlot.values()) {
+                ItemStack item = equip.get(slot);
+                if (item != null && !item.getType().isAir()) inventory.setItem(slot.guiSlot(), item.clone());
+            }
+            return;
+        }
+
         ItemStack filler = simple(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < inventory.getSize(); i++) inventory.setItem(i, filler);
 

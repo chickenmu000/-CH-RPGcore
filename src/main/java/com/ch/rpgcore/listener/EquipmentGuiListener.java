@@ -77,6 +77,7 @@ public final class EquipmentGuiListener implements Listener {
         p.getInventory().setItem(empty, item);
         plugin.stats().recalc(p);
         gui.render();
+        if (gui.modded()) plugin.sendStats(p, p);
         p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_GENERIC, 0.7f, 0.8f);
     }
 
@@ -112,6 +113,7 @@ public final class EquipmentGuiListener implements Listener {
         plugin.equipment().set(id, target, one);
         plugin.stats().recalc(p);
         gui.render();
+        if (gui.modded()) plugin.sendStats(p, p);
         p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.8f, 1.2f);
     }
 

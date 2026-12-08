@@ -66,6 +66,7 @@ public final class CHRPGCore extends JavaPlugin {
         clientChannel = new ClientChannel(this);
         channelName = getConfig().getString("client-channel", "chrpg:main");
         getServer().getMessenger().registerIncomingPluginChannel(this, channelName, clientChannel);
+        getServer().getMessenger().registerOutgoingPluginChannel(this, channelName);
 
         // /reload 대비
         for (Player p : Bukkit.getOnlinePlayers()) stats.recalc(p);
@@ -81,6 +82,7 @@ public final class CHRPGCore extends JavaPlugin {
         }
         if (equipment != null) equipment.saveAll();
         getServer().getMessenger().unregisterIncomingPluginChannel(this);
+        getServer().getMessenger().unregisterOutgoingPluginChannel(this);
         instance = null;
     }
 
@@ -97,6 +99,7 @@ public final class CHRPGCore extends JavaPlugin {
     public StatManager stats() { return stats; }
     public ItemTemplates templates() { return templates; }
     public ClientChannel clientChannel() { return clientChannel; }
+    public String channelName() { return channelName; }
 
     /** 다른 플러그인용: 플레이어의 최종 스탯 값. */
     public double stat(Player player, Stat stat) {
@@ -104,8 +107,34 @@ public final class CHRPGCore extends JavaPlugin {
     }
 
     public void openEquipment(Player p) {
-        p.openInventory(new EquipmentGui(this, p, false).getInventory());
+        openEquipment(p, p, false);
         p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.6f, 1.0f);
+    }
+
+    /**
+     * 장비창 열기. viewer 가 클라 모드 사용자면 커스텀 화면 표시를 먼저 알리고,
+     * 상자 안에는 장비만 넣어요 (모드가 빈 칸·스탯을 직접 그려요).
+     */
+    public void openEquipment(Player viewer, Player owner, boolean readOnly) {
+        boolean modded = clientChannel.isModded(viewer);
+        if (modded) {
+            clientChannel.send(viewer, "open_gui|equipment|" + (readOnly ? 1 : 0) + "|" + owner.getName());
+        }
+        EquipmentGui gui = new EquipmentGui(this, owner, readOnly, modded);
+        viewer.openInventory(gui.getInventory());
+        if (modded) sendStats(viewer, owner);
+    }
+
+    /** viewer 의 화면에 owner 의 스탯을 보내요 (클라 모드용). */
+    public void sendStats(Player viewer, Player owner) {
+        StringBuilder sb = new StringBuilder("stats");
+        java.util.EnumMap<Stat, Double> t = stats.all(owner);
+        for (Stat s : Stat.values()) {
+            sb.append('|').append(s.display())
+              .append('~').append(s.format(t.getOrDefault(s, 0.0)))
+              .append('~').append(String.format("%06X", s.rgb()));
+        }
+        clientChannel.send(viewer, sb.toString());
     }
 
     // ── 메시지 ────────────────────────────────────────────────────────

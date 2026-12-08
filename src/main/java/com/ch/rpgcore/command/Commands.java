@@ -1,7 +1,6 @@
 package com.ch.rpgcore.command;
 
 import com.ch.rpgcore.CHRPGCore;
-import com.ch.rpgcore.equip.EquipmentGui;
 import com.ch.rpgcore.equip.ItemType;
 import com.ch.rpgcore.item.RpgItems;
 import com.ch.rpgcore.stat.Stat;
@@ -184,7 +183,7 @@ public final class Commands implements TabExecutor {
                     plugin.msg(sender, "&c접속 중인 플레이어가 아니에요.");
                     return;
                 }
-                p.openInventory(new EquipmentGui(plugin, target, true).getInventory());
+                plugin.openEquipment(p, target, true);
             }
             default -> usage(sender);
         }
