@@ -2,6 +2,7 @@ package com.ch.rpgcore.command;
 
 import com.ch.rpgcore.CHRPGCore;
 import com.ch.rpgcore.equip.ItemType;
+import com.ch.rpgcore.item.Grade;
 import com.ch.rpgcore.item.RpgItems;
 import com.ch.rpgcore.stat.Stat;
 import org.bukkit.Bukkit;
@@ -28,7 +29,8 @@ import java.util.stream.Collectors;
 public final class Commands implements TabExecutor {
 
     private static final List<String> ADMIN_SUBS =
-            List.of("리로드", "지급", "아이템목록", "장비화", "스탯부여", "스탯제거", "장비보기", "모드확인");
+            List.of("리로드", "지급", "아이템목록", "장비화", "등급", "거래불가", "스탯부여", "스탯제거", "장비보기", "모드확인");
+    private static final String GRADES = "커먼, 언커먼, 레어, 에픽, 레전더리, 미식";
 
     private final CHRPGCore plugin;
 
@@ -44,6 +46,7 @@ public final class Commands implements TabExecutor {
                 else sender.sendMessage("플레이어만 쓸 수 있어요.");
             }
             case "스탯" -> stats(sender, args);
+            case "장비생성" -> createEquipment(sender, args);
             case "rpg" -> admin(sender, args);
             default -> { }
         }
@@ -135,6 +138,36 @@ public final class Commands implements TabExecutor {
                 p.getInventory().setItemInMainHand(hand);
                 plugin.msg(sender, "&a손에 든 아이템을 &f" + type.korean() + " &a장비로 지정했어요.");
             }
+            case "등급" -> {
+                Player p = player(sender);
+                if (p == null) return;
+                if (args.length < 2) {
+                    plugin.msg(sender, "&7사용법: /rpg 등급 <" + GRADES + ">");
+                    return;
+                }
+                Grade g = Grade.parse(args[1]);
+                if (g == null) {
+                    plugin.msg(sender, "&c등급은 " + GRADES + " 중 하나예요.");
+                    return;
+                }
+                ItemStack hand = hand(p);
+                if (hand == null) return;
+                RpgItems.setGrade(hand, g);
+                p.getInventory().setItemInMainHand(hand);
+                plugin.msg(sender, "&a등급을 " + g.korean() + " (으)로 바꿨어요.");
+            }
+            case "거래불가" -> {
+                Player p = player(sender);
+                if (p == null) return;
+                ItemStack hand = hand(p);
+                if (hand == null) return;
+                boolean value = args.length >= 2
+                        ? !(args[1].equals("끄기") || args[1].equalsIgnoreCase("off") || args[1].equals("해제"))
+                        : !RpgItems.isUntradeable(hand);
+                RpgItems.setUntradeable(hand, value);
+                p.getInventory().setItemInMainHand(hand);
+                plugin.msg(sender, value ? "&c거래 불가로 설정했어요." : "&a거래 불가를 해제했어요.");
+            }
             case "스탯부여", "스탯제거" -> {
                 Player p = player(sender);
                 if (p == null) return;
@@ -203,7 +236,50 @@ public final class Commands implements TabExecutor {
     }
 
     private void usage(CommandSender s) {
-        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 스탯부여 | 스탯제거 | 장비보기 | 모드확인");
+        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 등급 | 거래불가 | 스탯부여 | 스탯제거 | 장비보기 | 모드확인");
+    }
+
+    /** /장비생성 <부위> [등급] [거래불가] — 손에 든 아이템을 장비로. */
+    private void createEquipment(CommandSender sender, String[] args) {
+        Player p = player(sender);
+        if (p == null) return;
+        if (args.length < 1) {
+            plugin.msg(sender, "&7사용법: /장비생성 <모자|상의|하의|신발|반지|목걸이|무기> [등급] [거래불가]");
+            plugin.msg(sender, "&7등급: " + GRADES + " &8(없으면 커먼)");
+            return;
+        }
+        ItemType type = ItemType.parse(args[0]);
+        if (type == null) {
+            plugin.msg(sender, "&c부위는 모자, 상의, 하의, 신발, 반지, 목걸이, 무기 중 하나예요.");
+            return;
+        }
+        Grade grade = Grade.COMMON;
+        boolean untradeable = false;
+        for (int i = 1; i < args.length; i++) {
+            if (args[i].equals("거래불가") || args[i].equalsIgnoreCase("untradeable")) {
+                untradeable = true;
+                continue;
+            }
+            Grade g = Grade.parse(args[i]);
+            if (g == null) {
+                plugin.msg(sender, "&c'" + args[i] + "' 은(는) 등급이 아니에요. 등급: " + GRADES);
+                return;
+            }
+            grade = g;
+        }
+        ItemStack hand = hand(p);
+        if (hand == null) return;
+        if (hand.getAmount() > 1) {
+            plugin.msg(sender, "&c장비는 1개씩만 만들 수 있어요. 1개만 들어 주세요.");
+            return;
+        }
+        RpgItems.setType(hand, type);
+        RpgItems.setGrade(hand, grade);
+        if (untradeable) RpgItems.setUntradeable(hand, true);
+        p.getInventory().setItemInMainHand(hand);
+        plugin.msg(sender, "&a" + grade.korean() + " " + type.korean() + " 장비로 만들었어요"
+                + (untradeable ? " &c(거래 불가)" : "") + "&a.");
+        plugin.msg(sender, "&7스탯 넣기: &f/rpg 스탯부여 공격력 12.5");
     }
 
     private Player player(CommandSender s) {
@@ -229,6 +305,12 @@ public final class Commands implements TabExecutor {
             if (args.length == 1 && sender.hasPermission("chrpg.stats.others")) {
                 Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
             }
+        } else if (name.equals("장비생성")) {
+            if (args.length == 1) Arrays.stream(ItemType.values()).forEach(t -> out.add(t.korean()));
+            else {
+                Arrays.stream(Grade.values()).forEach(g -> out.add(g.korean()));
+                out.add("거래불가");
+            }
         } else if (name.equals("rpg")) {
             if (args.length == 1) {
                 out.addAll(ADMIN_SUBS);
@@ -236,6 +318,8 @@ public final class Commands implements TabExecutor {
                 switch (args[0]) {
                     case "지급", "장비보기", "모드확인" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                     case "장비화" -> Arrays.stream(ItemType.values()).forEach(t -> out.add(t.korean()));
+                    case "등급" -> Arrays.stream(Grade.values()).forEach(g -> out.add(g.korean()));
+                    case "거래불가" -> out.addAll(List.of("켜기", "끄기"));
                     case "스탯부여", "스탯제거" -> Arrays.stream(Stat.values()).forEach(s -> out.add(s.korean()));
                     default -> { }
                 }

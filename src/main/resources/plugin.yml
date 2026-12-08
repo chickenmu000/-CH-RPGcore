@@ -1,5 +1,5 @@
 name: CH-RPGcore
-version: '1.4.0'
+version: '1.5.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
 softdepend: [MythicMobs]
@@ -10,6 +10,11 @@ commands:
     description: 장비창 열기
     aliases: [equip, equipment]
     usage: /장비
+  장비생성:
+    description: 손에 든 아이템을 장비로 만들기
+    aliases: [equipcreate]
+    usage: /장비생성 <부위> [등급] [거래불가]
+    permission: chrpg.admin
   스탯:
     description: 내 스탯 보기
     aliases: [stat, stats]

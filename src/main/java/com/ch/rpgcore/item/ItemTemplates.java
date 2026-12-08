@@ -67,6 +67,13 @@ public final class ItemTemplates {
 
         RpgItems.setDescription(item, sec.getStringList("description"));
         RpgItems.setType(item, ItemType.parse(sec.getString("type")));
+        Grade grade = Grade.parse(sec.getString("grade", "커먼"));
+        if (grade == null) {
+            plugin.getLogger().warning("items.yml: '" + id + "' 의 grade 가 잘못됐어요. 커먼으로 해요.");
+            grade = Grade.COMMON;
+        }
+        RpgItems.setGrade(item, grade);
+        if (sec.getBoolean("untradeable", false)) RpgItems.setUntradeable(item, true);
 
         ConfigurationSection stats = sec.getConfigurationSection("stats");
         if (stats != null) {

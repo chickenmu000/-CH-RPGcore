@@ -3,8 +3,10 @@ package com.ch.rpgcore.item;
 import com.ch.rpgcore.equip.ItemType;
 import com.ch.rpgcore.stat.Stat;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -18,11 +20,13 @@ import java.util.*;
  * 장비 아이템 데이터 읽기/쓰기.
  *
  * 아이템 안(PersistentDataContainer)에 저장:
- *   chrpg:type          부위 (HAT, TOP, ... , WEAPON)
- *   chrpg:stat_<키>     스탯 값 (double)
- *   chrpg:desc          설명 줄 (줄바꿈으로 구분, & 색코드)
+ *   ch-rpgcore:type          부위 (HAT, TOP, ... , WEAPON)
+ *   ch-rpgcore:grade         등급 (common ~ mythic)  ← 클라 모드가 이걸 보고 툴팁 테두리를 바꿔요
+ *   ch-rpgcore:untradeable   1 이면 거래 불가
+ *   ch-rpgcore:stat_<키>     스탯 값 (double)
+ *   ch-rpgcore:desc          설명 줄 (줄바꿈으로 구분, & 색코드)
  *
- * 로어는 이 데이터로 매번 새로 만들어요. 그래서 로어를 손으로 고쳐도 스탯은 바뀌지 않아요.
+ * 로어와 이름 색은 이 데이터로 매번 새로 만들어요.
  */
 public final class RpgItems {
 
@@ -30,6 +34,8 @@ public final class RpgItems {
 
     private static NamespacedKey typeKey;
     private static NamespacedKey descKey;
+    private static NamespacedKey gradeKey;
+    private static NamespacedKey untradeableKey;
     private static final Map<Stat, NamespacedKey> statKeys = new EnumMap<>(Stat.class);
 
     private RpgItems() {}
@@ -37,6 +43,8 @@ public final class RpgItems {
     public static void init(Plugin plugin) {
         typeKey = new NamespacedKey(plugin, "type");
         descKey = new NamespacedKey(plugin, "desc");
+        gradeKey = new NamespacedKey(plugin, "grade");
+        untradeableKey = new NamespacedKey(plugin, "untradeable");
         for (Stat s : Stat.values()) statKeys.put(s, new NamespacedKey(plugin, "stat_" + s.key()));
     }
 
@@ -51,14 +59,25 @@ public final class RpgItems {
     }
 
     public static ItemType getType(ItemStack item) {
-        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return null;
-        String raw = item.getItemMeta().getPersistentDataContainer().get(typeKey, PersistentDataType.STRING);
+        String raw = getString(item, typeKey);
         if (raw == null) return null;
         try {
             return ItemType.valueOf(raw);
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /** 등급이 없으면 null. */
+    public static Grade getGrade(ItemStack item) {
+        String raw = getString(item, gradeKey);
+        return raw == null ? null : Grade.parse(raw);
+    }
+
+    public static boolean isUntradeable(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return false;
+        Byte b = item.getItemMeta().getPersistentDataContainer().get(untradeableKey, PersistentDataType.BYTE);
+        return b != null && b == 1;
     }
 
     public static Map<Stat, Double> getStats(ItemStack item) {
@@ -72,9 +91,14 @@ public final class RpgItems {
         return out;
     }
 
+    private static String getString(ItemStack item, NamespacedKey key) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return null;
+        return item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+    }
+
     // ── 쓰기 ──────────────────────────────────────────────────────────
 
-    /** 아이템을 장비로 지정 (처음이면 기존 로어를 설명으로 옮겨요). */
+    /** 아이템을 장비로 지정 (처음이면 기존 로어를 설명으로 옮기고, 등급이 없으면 커먼). */
     public static void setType(ItemStack item, ItemType type) {
         ItemMeta meta = item.getItemMeta();
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -87,8 +111,24 @@ public final class RpgItems {
             }
         }
         pdc.set(typeKey, PersistentDataType.STRING, type.name());
+        if (!pdc.has(gradeKey, PersistentDataType.STRING)) pdc.set(gradeKey, PersistentDataType.STRING, Grade.COMMON.key());
         item.setItemMeta(meta);
-        refreshLore(item);
+        refresh(item);
+    }
+
+    public static void setGrade(ItemStack item, Grade grade) {
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(gradeKey, PersistentDataType.STRING, grade.key());
+        item.setItemMeta(meta);
+        refresh(item);
+    }
+
+    public static void setUntradeable(ItemStack item, boolean value) {
+        ItemMeta meta = item.getItemMeta();
+        if (value) meta.getPersistentDataContainer().set(untradeableKey, PersistentDataType.BYTE, (byte) 1);
+        else meta.getPersistentDataContainer().remove(untradeableKey);
+        item.setItemMeta(meta);
+        refresh(item);
     }
 
     public static void setStat(ItemStack item, Stat stat, double value) {
@@ -96,7 +136,7 @@ public final class RpgItems {
         if (value == 0) meta.getPersistentDataContainer().remove(statKeys.get(stat));
         else meta.getPersistentDataContainer().set(statKeys.get(stat), PersistentDataType.DOUBLE, value);
         item.setItemMeta(meta);
-        refreshLore(item);
+        refresh(item);
     }
 
     public static void setDescription(ItemStack item, List<String> lines) {
@@ -104,16 +144,53 @@ public final class RpgItems {
         if (lines == null || lines.isEmpty()) meta.getPersistentDataContainer().remove(descKey);
         else meta.getPersistentDataContainer().set(descKey, PersistentDataType.STRING, String.join("\n", lines));
         item.setItemMeta(meta);
-        refreshLore(item);
+        refresh(item);
     }
 
-    /** 데이터로 로어를 다시 만들어요. */
+    /** 예전 이름 호환용. */
     public static void refreshLore(ItemStack item) {
+        refresh(item);
+    }
+
+    /**
+     * 이름 색(등급색)과 로어를 데이터로 다시 만들어요.
+     *
+     *   ◆ 레전더리 · 무기
+     *
+     *   공격력 +12.5
+     *   치명타 확률 +3%
+     *
+     *   (설명)
+     *
+     *   거래 불가
+     */
+    public static void refresh(ItemStack item) {
         ItemType type = getType(item);
-        if (type == null) return;
+        Grade grade = getGrade(item);
+        boolean untradeable = isUntradeable(item);
+        if (type == null && grade == null && !untradeable) return;
+
         ItemMeta meta = item.getItemMeta();
+
+        // 이름: 글자는 그대로, 색만 등급색
+        if (grade != null) {
+            Component base = meta.displayName();
+            Component name = base != null
+                    ? Component.text(PlainTextComponentSerializer.plainText().serialize(base))
+                    : Component.translatable(item.translationKey());
+            meta.displayName(name.color(grade.color()).decoration(TextDecoration.ITALIC, false));
+        }
+
         List<Component> lore = new ArrayList<>();
-        lore.add(color("&8[ " + type.korean() + " ]"));
+        if (grade != null || type != null) {
+            Component head = Component.empty().decoration(TextDecoration.ITALIC, false);
+            if (grade != null) head = head.append(Component.text("◆ " + grade.korean()).color(grade.color()));
+            if (type != null) {
+                head = head.append(Component.text((grade != null ? " · " : "") + type.korean())
+                        .color(TextColor.color(0x8A8A96)));
+            }
+            lore.add(head);
+        }
 
         Map<Stat, Double> stats = getStats(item);
         if (!stats.isEmpty()) {
@@ -129,6 +206,11 @@ public final class RpgItems {
         if (desc != null && !desc.isEmpty()) {
             lore.add(Component.empty());
             for (String line : desc.split("\n", -1)) lore.add(color(line));
+        }
+
+        if (untradeable) {
+            lore.add(Component.empty());
+            lore.add(color("&c거래 불가"));
         }
         meta.lore(lore);
         item.setItemMeta(meta);

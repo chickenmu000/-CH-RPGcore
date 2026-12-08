@@ -48,6 +48,8 @@ jobs:
           done
           check $P.inventory.InventoryScreen " renderLabels("
           check $P.inventory.AbstractContainerScreen " renderLabels("
+          javap -c -p -cp "$JAR" $P.inventory.AbstractContainerScreen > acs.txt
+          awk '/renderTooltip\(/,/^$/' acs.txt | grep "ItemStack.get:(Lnet/minecraft/core/component/DataComponentType;)" && echo "OK  renderTooltip -> ItemStack.get" || { echo "없음 renderTooltip 안 ItemStack.get"; awk '/renderTooltip\(/,/^$/' acs.txt | head -60; exit 1; }
           for f in leftPos topPos imageWidth imageHeight titleLabelX titleLabelY inventoryLabelX inventoryLabelY playerInventoryTitle; do
             check $P.inventory.AbstractContainerScreen " $f;"
           done

@@ -82,8 +82,7 @@ public final class Skill {
     }
 
     public static String fmt(double v) {
-        return Math.abs(v - Math.rint(v)) < 1e-9 ? String.valueOf((long) Math.rint(v))
-                : String.format(Locale.ROOT, "%.1f", v);
+        return com.ch.rpgcore.stat.Stat.number(v);
     }
 
     // ── 저장 ──────────────────────────────────────────────────────────

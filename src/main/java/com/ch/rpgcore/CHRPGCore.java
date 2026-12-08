@@ -69,6 +69,7 @@ public final class CHRPGCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
+        getServer().getPluginManager().registerEvents(new com.ch.rpgcore.listener.TradeLockListener(this), this);
 
         SkillCommands skillCmd = new SkillCommands(this);
         for (String name : new String[]{"스킬", "스킬사용", "스킬생성", "스킬선택", "스킬설정",
@@ -81,7 +82,7 @@ public final class CHRPGCore extends JavaPlugin {
         }
 
         Commands cmd = new Commands(this);
-        for (String name : new String[]{"장비", "스탯", "rpg"}) {
+        for (String name : new String[]{"장비", "장비생성", "스탯", "rpg"}) {
             PluginCommand pc = getCommand(name);
             if (pc != null) {
                 pc.setExecutor(cmd);

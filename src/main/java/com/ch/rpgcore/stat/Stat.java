@@ -50,11 +50,16 @@ public enum Stat {
     public boolean percent() { return percent; }
     public String color() { return color; }
 
+    /** 소수점 둘째 자리까지 (뒤의 0 은 지움): 12, 12.5, 2.25 */
     public String format(double value) {
-        String num = (Math.abs(value - Math.rint(value)) < 1e-9)
-                ? String.valueOf((long) Math.rint(value))
-                : String.format(Locale.ROOT, "%.1f", value);
+        String num = number(value);
         return percent ? num + "%" : num;
+    }
+
+    public static String number(double value) {
+        String s = new java.math.BigDecimal(String.format(Locale.ROOT, "%.2f", value))
+                .stripTrailingZeros().toPlainString();
+        return s.equals("-0") ? "0" : s;
     }
 
     /** 한글 이름(띄어쓰기 무시), 영문 키, enum 이름 모두 받아요. 못 찾으면 null. */

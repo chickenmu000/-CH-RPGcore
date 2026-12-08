@@ -8,7 +8,8 @@
     "ContainerScreenAccessor",
     "ThemedBackgroundMixin",
     "ThemedLabelsMixin",
-    "InventoryLabelsMixin"
+    "InventoryLabelsMixin",
+    "TooltipStyleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
