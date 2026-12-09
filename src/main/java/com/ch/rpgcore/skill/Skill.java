@@ -31,6 +31,8 @@ public final class Skill {
     /** MythicMobs 스킬 이름. 있으면 모양(이동·투사체·범위·이펙트)은 MythicMobs 가 맡아요. */
     private String mythicSkill = null;
     private SkillKind kind = SkillKind.NORMAL;
+    /** 피해 기준 스탯. null = 무기에 따라 (피스톨·단검·대검 공격력, 스태프·하프 마력) */
+    private Stat scaling = null;
     /** 쓸 수 있는 직업(무기 종류). 비어 있으면 모든 직업. */
     private EnumSet<WeaponType> jobs = EnumSet.noneOf(WeaponType.class);
 
@@ -70,6 +72,12 @@ public final class Skill {
     public void mythicSkill(String v) { mythicSkill = (v == null || v.isBlank() || v.equals("-")) ? null : v.trim(); }
     public boolean usesMythic() { return mythicSkill != null; }
     public SkillKind kind() { return kind; }
+    public Stat scaling() { return scaling; }
+    public void scaling(Stat v) { scaling = (v == Stat.ATTACK || v == Stat.MAGIC) ? v : null; }
+    /** "공격력 비례" / "마력 비례" / "무기에 따라" */
+    public String scalingText() {
+        return scaling == null ? "무기에 따라" : scaling.display() + " 비례";
+    }
     public Set<WeaponType> jobs() { return Collections.unmodifiableSet(jobs); }
     public void jobs(Collection<WeaponType> v) {
         jobs = v == null || v.isEmpty() ? EnumSet.noneOf(WeaponType.class) : EnumSet.copyOf(v);
@@ -106,6 +114,7 @@ public final class Skill {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", name);
         m.put("kind", kind.korean());
+        m.put("scaling", scaling == null ? "무기" : scaling.korean());
         List<String> jobNames = new ArrayList<>();
         for (WeaponType w : jobs) jobNames.add(w.korean());
         m.put("jobs", jobNames);
@@ -153,6 +162,7 @@ public final class Skill {
         Material mat = Material.matchMaterial(str(m.get("icon"), "NETHER_STAR"));
         if (mat != null && mat.isItem() && !mat.isAir()) s.icon = mat;
         s.mythicSkill(str(m.get("mythic-skill"), "-"));
+        s.scaling(Stat.parse(str(m.get("scaling"), "무기"))); // 예전 스킬은 "무기에 따라"
         SkillKind k = SkillKind.parse(str(m.get("kind"), "일반"));
         if (k != null) s.kind = k;
         Object jobsObj = m.get("jobs");

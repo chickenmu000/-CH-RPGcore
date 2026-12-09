@@ -42,7 +42,9 @@ public final class SkillBook implements Listener {
         meta.displayName(RpgItems.color("&d스킬북: &f" + s.name()));
         List<Component> lore = new ArrayList<>();
         lore.add(RpgItems.color("&7[" + s.kind().korean() + "]  &7직업: &f" + s.jobsText()));
-        lore.add(RpgItems.color("&7기준: &f" + s.baseStat().display() + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
+        String scaleColor = s.scaling() == com.ch.rpgcore.stat.Stat.MAGIC ? "&d"
+                : s.scaling() == com.ch.rpgcore.stat.Stat.ATTACK ? "&c" : "&f";
+        lore.add(RpgItems.color("&7피해: " + scaleColor + s.scalingText() + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
         if (!s.description().isEmpty()) {
             lore.add(Component.empty());
             for (String line : s.description()) lore.add(RpgItems.color(line));

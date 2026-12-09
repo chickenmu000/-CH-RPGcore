@@ -149,7 +149,7 @@ public final class SkillEngine {
         spawnParticle(fx, s.particle());
         playSound(p, s.sound());
 
-        Stat stat = damageStat(p, s.baseStat());
+        Stat stat = damageStat(p, s);
         for (LivingEntity t : targets) {
             dealDamage(p, t, stat, s.baseDamage(), ratio);
             spawnParticle(t.getLocation().add(0, t.getHeight() * 0.5, 0), s.particle());
@@ -168,13 +168,15 @@ public final class SkillEngine {
     }
 
     /**
-     * 스킬 피해 기준 스탯: 낀 무기 종류로 정해요.
-     *   피스톨·단검·대검 = 공격력, 스태프·하프 = 마력
-     * 무기가 없을 때만 스킬에 설정한 기준(/스킬설정 기준)을 써요.
+     * 스킬 피해 기준 스탯
+     *   1. 스킬에 공격력/마력을 정했으면 그것 (/스킬설정 기준 공격력|마력)
+     *   2. "무기" 면 낀 무기 종류: 피스톨·단검·대검 = 공격력, 스태프·하프 = 마력
+     *   3. 무기도 없으면 공격력
      */
-    public Stat damageStat(Player p, Stat skillDefault) {
+    public Stat damageStat(Player p, Skill skill) {
+        if (skill != null && skill.scaling() != null) return skill.scaling();
         com.ch.rpgcore.equip.WeaponType job = plugin.job(p);
-        return job != null ? job.damageStat() : (skillDefault == null ? Stat.ATTACK : skillDefault);
+        return job != null ? job.damageStat() : Stat.ATTACK;
     }
 
     private double applyDamage(Player p, LivingEntity t, double dmg) {

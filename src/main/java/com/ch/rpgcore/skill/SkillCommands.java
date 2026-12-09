@@ -187,40 +187,15 @@ public final class SkillCommands implements TabExecutor {
                     s.hits(hits);
                 }
                 case "기준" -> {
-                    Stat st = Stat.parse(value);
-                    if (st != Stat.ATTACK && st != Stat.MAGIC) {
-                        plugin.msg(sender, "&c기준은 공격력 또는 마력이에요.");
-                        return;
-                    }
-                    s.baseStat(st);
-                }
-                case "종류" -> {
-                    SkillKind k = SkillKind.parse(value);
-                    if (k == null) {
-                        plugin.msg(sender, "&c종류는 일반, 궁극기, 기본공격 중 하나예요.");
-                        return;
-                    }
-                    s.kind(k);
-                }
-                case "직업" -> {
-                    if (args.length < 2) {
-                        usage(sender, "/스킬설정 직업 <무기 종류...|전체>   예) /스킬설정 직업 대검 단검");
-                        return;
-                    }
-                    if (args[1].equals("전체") || args[1].equalsIgnoreCase("all")) {
-                        s.jobs(List.of());
+                    if (value.equals("무기") || value.equals("자동") || value.equalsIgnoreCase("auto")) {
+                        s.scaling(null);
                     } else {
-                        List<com.ch.rpgcore.equip.WeaponType> jobs = new ArrayList<>();
-                        for (int i = 1; i < args.length; i++) {
-                            com.ch.rpgcore.equip.WeaponType w = com.ch.rpgcore.equip.WeaponType.parse(args[i].replace(",", ""));
-                            if (w == null) {
-                                plugin.msg(sender, "&c'" + args[i] + "' 은(는) 무기 종류가 아니에요. ("
-                                        + com.ch.rpgcore.equip.WeaponType.allKorean() + ", 전체)");
-                                return;
-                            }
-                            jobs.add(w);
+                        Stat st = Stat.parse(value);
+                        if (st != Stat.ATTACK && st != Stat.MAGIC) {
+                            plugin.msg(sender, "&c기준은 공격력, 마력, 무기 중 하나예요.");
+                            return;
                         }
-                        s.jobs(jobs);
+                        s.scaling(st);
                     }
                 }
                 case "기본피해" -> s.baseDamage(Math.max(0, Double.parseDouble(value)));
@@ -271,16 +246,17 @@ public final class SkillCommands implements TabExecutor {
         if (s.usesMythic()) {
             to.sendMessage(RpgItems.color(" &dMythicMobs 스킬: &f" + s.mythicSkill()
                     + " &8(모양·타수·비율은 MythicMobs 의 chrpgdamage{ratio=..} 가 정해요)"));
-            to.sendMessage(RpgItems.color(" &7기준 스탯: &f" + s.baseStat().display()
+            to.sendMessage(RpgItems.color(" &7피해 기준: &f" + s.scalingText()
                     + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()) + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
             to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name() + "  &8(미식스킬 해제: /스킬설정 미식스킬 -)"));
             return;
         }
-        to.sendMessage(RpgItems.color(" &7기본피해: &f" + Skill.fmt(s.baseDamage())
-                + "  &8(무기 없을 때 기준: " + s.baseStat().display() + ")"));
+        to.sendMessage(RpgItems.color(" &7기본피해: &f" + Skill.fmt(s.baseDamage())));
         to.sendMessage(RpgItems.color(" &7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText()
                 + ", 합계 " + Skill.fmt(s.totalRatio()) + "%)"));
-        to.sendMessage(RpgItems.color(" &7타당 피해: &f(기본피해 + 무기 스탯) × 비율% &8(피스톨·단검·대검=공격력, 스태프·하프=마력, 무기 없으면 " + s.baseStat().display() + ")"));
+        to.sendMessage(RpgItems.color(" &7피해 기준: &f" + s.scalingText()
+                + (s.scaling() == null ? " &8(피스톨·단검·대검=공격력, 스태프·하프=마력)" : "")));
+        to.sendMessage(RpgItems.color(" &7타당 피해: &f(기본피해 + 기준 스탯) × 비율%"));
         to.sendMessage(RpgItems.color(" &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초  &7간격: &f" + s.interval() + "틱"));
         to.sendMessage(RpgItems.color(" &7사거리: &f" + Skill.fmt(s.range()) + "  &7각도: &f" + Skill.fmt(s.angle())
                 + "도  &7최대대상: &f" + s.maxTargets()));
@@ -338,7 +314,7 @@ public final class SkillCommands implements TabExecutor {
             }
             case "스킬설정" -> {
                 if (args.length == 1) out.addAll(FIELDS);
-                else if (args.length == 2 && args[0].equals("기준")) out.addAll(List.of("공격력", "마력"));
+                else if (args.length == 2 && args[0].equals("기준")) out.addAll(List.of("공격력", "마력", "무기"));
                 else if (args.length == 2 && args[0].equals("종류")) out.addAll(List.of("일반", "궁극기", "기본공격"));
                 else if (args.length >= 2 && args[0].equals("직업")) {
                     if (args.length == 2) out.add("전체");
