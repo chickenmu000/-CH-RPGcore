@@ -12,6 +12,30 @@ public final class ClientState {
     private static long pendingEquipmentUntil = 0;
     public static boolean pendingReadOnly = false;
     public static String pendingOwner = "";
+    /** 대기 중인 화면 종류: equipment / upgrade */
+    public static String pendingKind = "";
+
+    // ── 강화 화면 (CH-upgrade) ───────────────────────────────────────
+    public record UpgMat(int slot, int have, int need) {}
+    public record UpgStat(String name, String before, String after) {}
+
+    public static final class Upgrade {
+        public int selected = -1;
+        public int cur, max;
+        public boolean isMax;
+        public String chance = "0";
+        public int fails, pity;
+        public long gold, balance;
+        public boolean goldOk, hasEconomy, canUpgrade;
+        public int levelBefore, levelAfter;
+        public List<UpgMat> mats = List.of();
+        public List<UpgStat> stats = List.of();
+    }
+
+    public static volatile Upgrade upgrade = new Upgrade();
+    /** 강화 결과 연출: 시각, 성공 여부 */
+    public static long upgradeResultAt = 0;
+    public static boolean upgradeSuccess = false;
 
     public static volatile List<StatLine> stats = List.of();
 
@@ -61,7 +85,8 @@ public final class ClientState {
         try {
             switch (p[0]) {
                 case "open_gui" -> {
-                    if (p.length >= 2 && p[1].equals("equipment")) {
+                    if (p.length >= 2 && (p[1].equals("equipment") || p[1].equals("upgrade"))) {
+                        pendingKind = p[1];
                         pendingEquipmentUntil = System.currentTimeMillis() + 3000;
                         pendingReadOnly = p.length >= 3 && p[2].equals("1");
                         pendingOwner = p.length >= 4 ? p[3] : "";
@@ -105,6 +130,11 @@ public final class ClientState {
                     if (on != skillMode) modeChangedAt = System.currentTimeMillis();
                     skillMode = on;
                 }
+                case "upg" -> upgrade = parseUpgrade(p);
+                case "upg_result" -> {
+                    upgradeSuccess = p.length > 1 && p[1].equals("1");
+                    upgradeResultAt = System.currentTimeMillis();
+                }
                 case "hp" -> hpScale = Math.max(1.0, Double.parseDouble(p[1]));
                 case "hpv" -> {
                     serverHp = Double.parseDouble(p[1]);
@@ -129,6 +159,41 @@ public final class ClientState {
         boolean ok = System.currentTimeMillis() < pendingEquipmentUntil;
         pendingEquipmentUntil = 0;
         return ok;
+    }
+
+    private static Upgrade parseUpgrade(String[] p) {
+        Upgrade u = new Upgrade();
+        u.selected = Integer.parseInt(p[1]);
+        u.cur = Integer.parseInt(p[2]);
+        u.max = Integer.parseInt(p[3]);
+        u.isMax = p[4].equals("1");
+        u.chance = p[5];
+        u.fails = Integer.parseInt(p[6]);
+        u.pity = Integer.parseInt(p[7]);
+        u.gold = Long.parseLong(p[8]);
+        u.balance = Long.parseLong(p[9]);
+        u.goldOk = p[10].equals("1");
+        u.hasEconomy = p[11].equals("1");
+        u.levelBefore = Integer.parseInt(p[12]);
+        u.levelAfter = Integer.parseInt(p[13]);
+        List<UpgMat> mats = new ArrayList<>();
+        if (p.length > 14 && !p[14].isEmpty()) {
+            for (String e : p[14].split(";")) {
+                String[] f = e.split(",");
+                if (f.length == 3) mats.add(new UpgMat(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2])));
+            }
+        }
+        u.mats = mats;
+        List<UpgStat> stats = new ArrayList<>();
+        if (p.length > 15 && !p[15].isEmpty()) {
+            for (String e : p[15].split(";")) {
+                String[] f = e.split(",");
+                if (f.length == 3) stats.add(new UpgStat(f[0], f[1], f[2]));
+            }
+        }
+        u.stats = stats;
+        u.canUpgrade = p.length > 16 && p[16].equals("1");
+        return u;
     }
 
     public static void reset() {
