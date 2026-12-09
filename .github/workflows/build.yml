@@ -54,6 +54,14 @@ jobs:
             check $P.inventory.AbstractContainerScreen " $f;"
           done
 
+      - name: 참고용 시그니처 출력 (실패해도 계속)
+        continue-on-error: true
+        run: |
+          JAR=$(find ~/.gradle client-mod/.gradle -name "*.jar" -path "*minecraft*" 2>/dev/null | grep -i "1.21.11" | grep -iv sources | head -20 | while read j; do if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/MenuScreens.class"; then echo "$j"; break; fi; done)
+          for c in net.minecraft.client.gui.components.events.GuiEventListener net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.input.MouseButtonEvent; do
+            echo "=== $c"; javap -cp "$JAR" "$c" 2>&1 | grep -E "mouse|slotClicked|record|button|x\(|y\(|renderBackground|render\(" | head -40
+          done
+
       - name: 결과물 모으기
         run: |
           mkdir -p out
