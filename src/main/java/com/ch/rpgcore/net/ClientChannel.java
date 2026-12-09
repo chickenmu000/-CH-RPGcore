@@ -28,7 +28,8 @@ import java.util.UUID;
  *   skills|<칸1>|<칸2>|<칸3>|<칸4>        칸 = 이름~아이템ID, 빈 칸은 '-'
  *   cd|<칸>|<남은ms>|<전체ms>            쿨타임
  *   fail|<칸>                            사용 실패 (깜빡임)
- *   hp|<배율>                            RPG 체력 배율 (표시 체력 = 실제 체력 × 배율, 1024 초과용)
+ *   hp|<배율>                            RPG 체력 배율 (1.6.0 클라용, 예전 방식)
+ *   hpv|<현재>|<최대>|<흡수>              체력바에 보일 실제 체력 숫자 (클라는 1024 에서 잘라서 보여서)
  */
 public final class ClientChannel implements PluginMessageListener {
 

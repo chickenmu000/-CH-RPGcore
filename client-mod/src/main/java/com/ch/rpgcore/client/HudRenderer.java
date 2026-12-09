@@ -129,10 +129,19 @@ public final class HudRenderer {
         int w = 182;
         int y = sh - 30 - HP_H; // 경험치 바 바로 위
 
-        double k = ClientState.hpScale;
-        double hp = Math.max(0, player.getHealth()) * k;
-        double max = Math.max(1, player.getMaxHealth()) * k;
-        double absorb = Math.max(0, player.getAbsorptionAmount()) * k;
+        double hp, max, absorb;
+        if (ClientState.hasServerHp) {
+            // 서버가 보낸 실제 값 (1024 넘는 체력도 정확)
+            hp = Math.max(0, ClientState.serverHp);
+            max = Math.max(1, ClientState.serverMaxHp);
+            absorb = Math.max(0, ClientState.serverAbsorb);
+            if (player.isDeadOrDying()) hp = 0;
+        } else {
+            double k = ClientState.hpScale;
+            hp = Math.max(0, player.getHealth()) * k;
+            max = Math.max(1, player.getMaxHealth()) * k;
+            absorb = Math.max(0, player.getAbsorptionAmount()) * k;
+        }
         float ratio = (float) Math.min(1, hp / max);
 
         // 테두리 + 바탕

@@ -98,6 +98,9 @@ public final class CHRPGCore extends JavaPlugin {
         // /reload 대비
         for (Player p : Bukkit.getOnlinePlayers()) stats.recalc(p);
 
+        // 클라 모드 체력바용: 실제 체력 숫자 전송 (바뀔 때만, 0.1초마다 확인)
+        Bukkit.getScheduler().runTaskTimer(this, this::syncHealth, 20L, 2L);
+
         getLogger().info("CH-RPGcore 켜짐 (장비 템플릿 " + templates.ids().size() + "개)");
     }
 
@@ -136,6 +139,28 @@ public final class CHRPGCore extends JavaPlugin {
     public SkillManager skills() { return skills; }
     public SkillEngine skillEngine() { return skillEngine; }
     public MythicHook mythic() { return mythic; }
+
+    private final java.util.Map<java.util.UUID, String> lastHp = new java.util.HashMap<>();
+
+    /**
+     * 마인크래프트 클라이언트는 최대 체력을 1024 에서 잘라서 보여줘요 (spigot.yml 로 서버 한계를 올려도).
+     * 그래서 모드 사용자에게는 서버의 실제 체력(× RPG 배율)을 직접 보내요.
+     *   hpv|<현재>|<최대>|<흡수>
+     */
+    private void syncHealth() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!clientChannel.isModded(p)) continue;
+            double k = stats.hpScale(p);
+            org.bukkit.attribute.AttributeInstance a = p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+            double max = (a == null ? 20 : a.getValue()) * k;
+            String msg = "hpv|" + Stat.number(p.getHealth() * k) + "|" + Stat.number(max)
+                    + "|" + Stat.number(p.getAbsorptionAmount() * k);
+            if (msg.equals(lastHp.get(p.getUniqueId()))) continue;
+            lastHp.put(p.getUniqueId(), msg);
+            clientChannel.send(p, msg);
+        }
+        lastHp.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
+    }
 
     public void openSkills(Player p) {
         p.openInventory(new SkillGui(this, p, clientChannel.isModded(p)).getInventory());

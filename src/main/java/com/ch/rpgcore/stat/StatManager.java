@@ -30,8 +30,8 @@ public final class StatManager {
     private boolean healthScale;
     /** 플레이어별 체력 배율 (RPG 최대체력 / 실제 최대체력). 1024 를 넘을 때만 1 보다 커요. */
     private final Map<UUID, Double> hpScale = new HashMap<>();
-    /** 마인크래프트 최대 체력 한계 */
-    public static final double VANILLA_HP_LIMIT = 1024;
+    /** 서버 최대 체력 한계 (spigot.yml settings.attribute.maxHealth.max, 없으면 1024) */
+    private double hpLimit = 1024;
     private double hearts;
 
     public StatManager(JavaPlugin plugin, EquipmentStore store) {
@@ -59,6 +59,13 @@ public final class StatManager {
             }
         }
         healthScale = plugin.getConfig().getBoolean("health-scale.enabled", true);
+        try {
+            hpLimit = Math.max(1, org.bukkit.Bukkit.spigot().getConfig()
+                    .getDouble("settings.attribute.maxHealth.max", 1024));
+        } catch (Throwable t) {
+            hpLimit = 1024;
+        }
+        plugin.getLogger().info("최대 체력 한계: " + Stat.number(hpLimit) + " (spigot.yml)");
         hearts = plugin.getConfig().getDouble("health-scale.hearts", 10);
     }
 
@@ -146,7 +153,7 @@ public final class StatManager {
             hp.removeModifier(healthKey);
             double base = hp.getValue();
             double rpgMax = Math.max(1, base + t.getOrDefault(Stat.HEALTH, 0.0));
-            double realMax = Math.min(rpgMax, VANILLA_HP_LIMIT);
+            double realMax = Math.min(rpgMax, hpLimit);
             double add = realMax - base;
             if (add != 0) {
                 hp.addModifier(new AttributeModifier(healthKey, add,

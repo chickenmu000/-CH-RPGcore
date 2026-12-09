@@ -23,6 +23,12 @@ public final class ClientState {
     /** RPG 체력 배율 (표시 체력 = 실제 체력 × 배율). 1024 넘는 체력용. */
     public static double hpScale = 1.0;
 
+    /** 서버가 보낸 실제 체력 (hpv). 클라는 최대 체력을 1024 에서 잘라서, 이 값이 있으면 이걸로 그려요. */
+    public static boolean hasServerHp = false;
+    public static double serverHp = 0;
+    public static double serverMaxHp = 20;
+    public static double serverAbsorb = 0;
+
     public static final class SkillSlot {
         public String name;
         public net.minecraft.world.item.ItemStack icon = net.minecraft.world.item.ItemStack.EMPTY;
@@ -90,6 +96,12 @@ public final class ClientState {
                     skills[i].cooldownTotal = Math.max(1, Long.parseLong(p[3]));
                 }
                 case "hp" -> hpScale = Math.max(1.0, Double.parseDouble(p[1]));
+                case "hpv" -> {
+                    serverHp = Double.parseDouble(p[1]);
+                    serverMaxHp = Math.max(1, Double.parseDouble(p[2]));
+                    serverAbsorb = p.length > 3 ? Double.parseDouble(p[3]) : 0;
+                    hasServerHp = true;
+                }
                 case "fail" -> {
                     int i = Integer.parseInt(p[1]);
                     if (i < 0 || i >= SKILL_SLOTS) return;
@@ -115,6 +127,7 @@ public final class ClientState {
         skillsReady = false;
         skillMode = false;
         hpScale = 1.0;
+        hasServerHp = false;
         for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
     }
 
