@@ -16,7 +16,12 @@ public final class ClientState {
     public static volatile List<StatLine> stats = List.of();
 
     // ── 스킬 칸 4개 ───────────────────────────────────────────────────
-    public static final int SKILL_SLOTS = 4;
+    /** 0~3 = 1~4키, 4 = R, 5 = F(궁극기), 6 = 좌클릭(기본공격), 7 = 우클릭 */
+    public static final int SKILL_SLOTS = 8;
+    public static final String[] SLOT_LABELS = {"1", "2", "3", "4", "R", "F", "좌", "우"};
+
+    /** RPG 체력 배율 (표시 체력 = 실제 체력 × 배율). 1024 넘는 체력용. */
+    public static double hpScale = 1.0;
 
     public static final class SkillSlot {
         public String name;
@@ -35,7 +40,7 @@ public final class ClientState {
 
     /** 서버가 스킬 정보를 보냈는지 (= CH-RPGcore 1.2 이상 서버) */
     public static boolean skillsReady = false;
-    /** 스킬 모드: 켜져 있으면 1~4 키가 스킬 사용 */
+    /** 스킬 모드: 켜져 있으면 1~4, R, F, 좌클릭, 우클릭이 스킬 사용 */
     public static boolean skillMode = false;
 
     private ClientState() {}
@@ -84,6 +89,7 @@ public final class ClientState {
                     skills[i].cooldownEnd = System.currentTimeMillis() + Long.parseLong(p[2]);
                     skills[i].cooldownTotal = Math.max(1, Long.parseLong(p[3]));
                 }
+                case "hp" -> hpScale = Math.max(1.0, Double.parseDouble(p[1]));
                 case "fail" -> {
                     int i = Integer.parseInt(p[1]);
                     if (i < 0 || i >= SKILL_SLOTS) return;
@@ -108,6 +114,7 @@ public final class ClientState {
         stats = List.of();
         skillsReady = false;
         skillMode = false;
+        hpScale = 1.0;
         for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
     }
 

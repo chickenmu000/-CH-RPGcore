@@ -28,6 +28,10 @@ public final class StatManager {
     private final NamespacedKey speedKey;
 
     private boolean healthScale;
+    /** 플레이어별 체력 배율 (RPG 최대체력 / 실제 최대체력). 1024 를 넘을 때만 1 보다 커요. */
+    private final Map<UUID, Double> hpScale = new HashMap<>();
+    /** 마인크래프트 최대 체력 한계 */
+    public static final double VANILLA_HP_LIMIT = 1024;
     private double hearts;
 
     public StatManager(JavaPlugin plugin, EquipmentStore store) {
@@ -103,20 +107,58 @@ public final class StatManager {
 
     public void forget(UUID uuid) {
         totals.remove(uuid);
+        hpScale.remove(uuid);
+    }
+
+    /** RPG 체력 배율 (1 이상). */
+    public double hpScale(Player p) {
+        return hpScale.getOrDefault(p.getUniqueId(), 1.0);
+    }
+
+    /** 다시 보내기 (모드가 hello 를 보냈을 때). */
+    public void resendHpScale(Player p) {
+        CHRPGCoreBridge.sendHpScale(p, hpScale(p));
+    }
+
+    /** RPG 최대 체력 (표시용). */
+    public double rpgMaxHealth(Player p) {
+        AttributeInstance hp = p.getAttribute(Attribute.MAX_HEALTH);
+        return (hp == null ? 20 : hp.getValue()) * hpScale(p);
+    }
+
+    /** StatManager 가 CHRPGCore 를 직접 몰라도 되게 하는 작은 연결. */
+    private static final class CHRPGCoreBridge {
+        static void sendHpScale(Player p, double scale) {
+            com.ch.rpgcore.CHRPGCore core = com.ch.rpgcore.CHRPGCore.get();
+            if (core != null && core.clientChannel() != null) {
+                core.clientChannel().send(p, "hp|" + scale);
+            }
+        }
     }
 
     private void apply(Player p, EnumMap<Stat, Double> t) {
-        // 최대 체력
+        // 최대 체력 (RPG 최대체력 = 기본 20 + 체력 스탯)
+        // 마인크래프트는 최대 체력이 1024 까지라서, 넘으면 실제 체력은 1024 로 두고
+        // 받는 피해·회복을 배율만큼 나눠서 "RPG 체력" 처럼 동작하게 해요.
         AttributeInstance hp = p.getAttribute(Attribute.MAX_HEALTH);
+        double scale = 1;
         if (hp != null) {
             hp.removeModifier(healthKey);
-            double add = t.getOrDefault(Stat.HEALTH, 0.0);
+            double base = hp.getValue();
+            double rpgMax = Math.max(1, base + t.getOrDefault(Stat.HEALTH, 0.0));
+            double realMax = Math.min(rpgMax, VANILLA_HP_LIMIT);
+            double add = realMax - base;
             if (add != 0) {
                 hp.addModifier(new AttributeModifier(healthKey, add,
                         AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ANY));
             }
+            scale = rpgMax / realMax;
             double max = hp.getValue();
             if (p.getHealth() > max) p.setHealth(Math.max(0.5, max));
+        }
+        Double old = hpScale.put(p.getUniqueId(), scale);
+        if (old == null || Math.abs(old - scale) > 1e-9) {
+            CHRPGCoreBridge.sendHpScale(p, scale);
         }
         if (healthScale) {
             p.setHealthScale(hearts * 2);

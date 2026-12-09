@@ -17,15 +17,23 @@ import org.lwjgl.glfw.GLFW;
  * 키
  *   G  장비창
  *   Y  스킬창
- *   R  스킬 모드 켜기/끄기 (켜져 있으면 1~4 = 스킬 1~4칸)
+ *   `  스킬 모드 켜기/끄기 (1 왼쪽 물결 키)
+ *
+ * 스킬 모드가 켜져 있으면
+ *   1~4      일반 스킬 1~4칸
+ *   R        일반 스킬 R칸
+ *   F        궁극기
+ *   좌클릭   기본공격 스킬   (블록 캐기·때리기 대신)
+ *   우클릭   일반 스킬 우클릭칸 (아이템 사용 대신)
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.5.0";
+    public static final String VERSION = "1.6.0";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
     private static KeyMapping skillModeKey;
+    private static KeyMapping skillRKey;
     private static boolean helloSent = false;
 
     @Override
@@ -47,9 +55,11 @@ public final class RpgCoreClient implements ClientModInitializer {
         skillKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.chrpg.skills", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, category));
         skillModeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.chrpg.skill_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
+                "key.chrpg.skill_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, category));
+        skillRKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.chrpg.skill_r", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
 
-        // 스킬 모드에서는 1~4 키를 기본 핫바 처리보다 먼저 가로채요
+        // 스킬 모드에서는 1~4, F, 좌·우클릭을 기본 처리보다 먼저 가로채요
         ClientTickEvents.START_CLIENT_TICK.register(RpgCoreClient::onStartTick);
         ClientTickEvents.END_CLIENT_TICK.register(RpgCoreClient::onEndTick);
 
@@ -66,18 +76,30 @@ public final class RpgCoreClient implements ClientModInitializer {
 
     private static void onStartTick(Minecraft mc) {
         if (!ClientState.skillMode || mc.player == null || mc.screen != null) return;
-        for (int i = 0; i < ClientState.SKILL_SLOTS; i++) {
-            KeyMapping hotbarKey = mc.options.keyHotbarSlots[i];
-            while (hotbarKey.consumeClick()) {
-                send("cast|" + i);
-            }
+        // 1~4
+        for (int i = 0; i < 4; i++) {
+            while (mc.options.keyHotbarSlots[i].consumeClick()) send("cast|" + i);
         }
+        // R
+        while (skillRKey.consumeClick()) send("cast|4");
+        // F (원래: 왼손으로 바꾸기)
+        while (mc.options.keySwapOffhand.consumeClick()) send("cast|5");
+        // 좌클릭 (원래: 공격·캐기) — 누르고 있어도 블록이 안 캐지게 눌림 해제
+        while (mc.options.keyAttack.consumeClick()) send("cast|6");
+        mc.options.keyAttack.setDown(false);
+        // 우클릭 (원래: 아이템 사용)
+        while (mc.options.keyUse.consumeClick()) send("cast|7");
+        mc.options.keyUse.setDown(false);
     }
 
     private static void onEndTick(Minecraft mc) {
         if (!helloSent && mc.player != null && serverReady()) {
             send("hello|" + VERSION);
             helloSent = true;
+        }
+
+        if (!ClientState.skillMode) {
+            while (skillRKey.consumeClick()) { /* 스킬 모드가 아닐 때는 무시 */ }
         }
 
         while (equipmentKey.consumeClick()) {
@@ -94,7 +116,7 @@ public final class RpgCoreClient implements ClientModInitializer {
             }
             ClientState.skillMode = !ClientState.skillMode;
             mc.gui.setOverlayMessage(Component.literal(ClientState.skillMode
-                    ? "§6스킬 모드 ON §7- 1~4 키로 스킬 사용"
+                    ? "§6스킬 모드 ON §7- 1~4 · R · F · 좌/우클릭"
                     : "§7스킬 모드 OFF"), false);
         }
     }

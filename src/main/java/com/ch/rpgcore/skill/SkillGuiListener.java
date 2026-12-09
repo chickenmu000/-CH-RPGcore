@@ -59,16 +59,25 @@ public final class SkillGuiListener implements Listener {
         if (s == null) return;
 
         int target = d.selectedSlot;
-        if (target < 0) {
-            for (int i = 0; i < SkillManager.SLOTS; i++) {
-                if (sm.slotSkill(d, i) == null) {
-                    target = i;
-                    break;
-                }
-            }
+        if (target >= 0 && !s.kind().allows(target)) {
+            plugin.actionBar(p, "&c" + s.kind().korean() + " 스킬은 [" + SkillKind.SLOT_LABELS[target]
+                    + "] 칸에 넣을 수 없어요.");
+            p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.5f, 1.2f);
+            return;
         }
         if (target < 0) {
-            plugin.actionBar(p, "&7칸이 다 찼어요. 아래 칸을 먼저 골라 주세요.");
+            int allowedCount = 0, lastAllowed = -1;
+            for (int i = 0; i < SkillManager.SLOTS; i++) {
+                if (!s.kind().allows(i)) continue;
+                allowedCount++;
+                lastAllowed = i;
+                if (target < 0 && sm.slotSkill(d, i) == null) target = i;
+            }
+            // 궁극기(F)·기본공격(좌클릭)처럼 칸이 하나뿐이면 바로 교체
+            if (target < 0 && allowedCount == 1) target = lastAllowed;
+        }
+        if (target < 0) {
+            plugin.actionBar(p, "&7빈 칸이 없어요. 아래 칸을 먼저 골라 주세요.");
             return;
         }
         // 같은 스킬이 다른 칸에 있으면 비우기

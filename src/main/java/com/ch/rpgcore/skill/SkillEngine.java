@@ -46,13 +46,18 @@ public final class SkillEngine {
         lastCast.remove(uuid);
     }
 
-    /** 칸 번호는 0~3. */
+    /** 칸 번호 0~7 (SkillKind 주석 참고). */
     public void cast(Player p, int slot) {
         if (slot < 0 || slot >= SkillManager.SLOTS || !p.isOnline() || p.isDead()) return;
         SkillManager.Data d = plugin.skills().data(p);
         Skill s = plugin.skills().slotSkill(d, slot);
         if (s == null) {
-            plugin.actionBar(p, "&7" + (slot + 1) + "번 칸에 스킬이 없어요.");
+            // 좌클릭·우클릭은 비어 있으면 조용히 (실수로 누르는 일이 많아서)
+            if (slot < 6) plugin.actionBar(p, "&7" + SkillKind.SLOT_LABELS[slot] + " 칸에 스킬이 없어요.");
+            return;
+        }
+        if (!s.kind().allows(slot)) {
+            plugin.actionBar(p, "&c" + s.kind().korean() + " 스킬은 이 칸에서 쓸 수 없어요.");
             return;
         }
         if (!plugin.skills().knows(d, s)) {
@@ -62,8 +67,10 @@ public final class SkillEngine {
         long now = System.currentTimeMillis();
         long remain = d.remaining(SkillManager.key(s.name()), now);
         if (remain > 0) {
-            plugin.actionBar(p, "&7" + s.name() + " 쿨타임 " + String.format(Locale.ROOT, "%.1f", remain / 1000.0) + "초");
-            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.7f);
+            if (slot != 6) { // 기본공격(좌클릭)은 연타가 많아서 쿨타임 알림 생략
+                plugin.actionBar(p, "&7" + s.name() + " 쿨타임 " + String.format(Locale.ROOT, "%.1f", remain / 1000.0) + "초");
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.7f);
+            }
             plugin.clientChannel().send(p, "fail|" + slot);
             return;
         }

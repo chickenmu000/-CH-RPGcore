@@ -19,7 +19,7 @@ import java.util.UUID;
  *   hello|<버전>                       모드 접속 알림 -> 스킬 칸 정보 전송
  *   open_equipment                     장비창 열기 (G키)
  *   open_skills                        스킬창 열기 (Y키)
- *   cast|<0~3>                         스킬 사용 (스킬 모드에서 1~4)
+ *   cast|<0~7>                         스킬 사용 (0~3=1~4, 4=R, 5=F, 6=좌클릭, 7=우클릭)
  *
  * 서버 -> 클라 (모드가 이 채널을 등록한 경우만)
  *   open_gui|equipment|<0:내 장비, 1:보기 전용>|<주인 이름>
@@ -28,6 +28,7 @@ import java.util.UUID;
  *   skills|<칸1>|<칸2>|<칸3>|<칸4>        칸 = 이름~아이템ID, 빈 칸은 '-'
  *   cd|<칸>|<남은ms>|<전체ms>            쿨타임
  *   fail|<칸>                            사용 실패 (깜빡임)
+ *   hp|<배율>                            RPG 체력 배율 (표시 체력 = 실제 체력 × 배율, 1024 초과용)
  */
 public final class ClientChannel implements PluginMessageListener {
 
@@ -55,7 +56,9 @@ public final class ClientChannel implements PluginMessageListener {
 
         if (text.startsWith("hello")) {
             Bukkit.getScheduler().runTask(plugin, () -> {
-                if (player.isOnline()) plugin.skillEngine().sendSlots(player);
+                if (!player.isOnline()) return;
+                plugin.skillEngine().sendSlots(player);
+                plugin.stats().resendHpScale(player);
             });
             return;
         }

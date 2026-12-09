@@ -14,7 +14,8 @@ import java.util.logging.Level;
  */
 public final class SkillManager {
 
-    public static final int SLOTS = 4;
+    /** 0~3 = 1~4키, 4 = R, 5 = F, 6 = 좌클릭, 7 = 우클릭 */
+    public static final int SLOTS = 8;
 
     /** 플레이어 한 명의 스킬 데이터. */
     public static final class Data {

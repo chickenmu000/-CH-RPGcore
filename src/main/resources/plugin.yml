@@ -1,5 +1,5 @@
 name: CH-RPGcore
-version: '1.5.0'
+version: '1.6.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
 softdepend: [MythicMobs]
@@ -24,8 +24,8 @@ commands:
     aliases: [skill, skills]
     usage: /스킬
   스킬사용:
-    description: 스킬 칸 사용 (1~4)
-    usage: /스킬사용 <1~4>
+    description: 스킬 칸 사용 (1~4, 5=R, 6=F, 7=좌클릭, 8=우클릭)
+    usage: /스킬사용 <1~8>
   스킬생성:
     description: 스킬 만들기 (이름 띄어쓰기 가능)
     usage: /스킬생성 <이름>

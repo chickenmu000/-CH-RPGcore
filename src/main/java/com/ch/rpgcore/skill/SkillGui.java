@@ -17,14 +17,14 @@ import java.util.*;
 /**
  * 스킬창 (54칸)
  *   위 4줄: 배운 스킬 (최대 36개)
- *   맨 아래: 스킬 칸 1~4 (46, 48, 50, 52)
+ *   맨 아래: 스킬 칸 8개 (45~52) = 1, 2, 3, 4, R, F, 좌클릭, 우클릭
  *
  * 사용법: 아래 칸을 눌러 고른 뒤 위의 스킬을 누르면 그 칸에 장착.
  *         칸을 안 고르고 스킬을 누르면 빈 칸에 장착. 장착된 칸을 우클릭하면 해제.
  */
 public final class SkillGui implements InventoryHolder {
 
-    public static final int[] SLOT_POS = {46, 48, 50, 52};
+    public static final int[] SLOT_POS = {45, 46, 47, 48, 49, 50, 51, 52};
     public static final int LIST_SIZE = 36;
 
     private final CHRPGCore plugin;
@@ -90,13 +90,18 @@ public final class SkillGui implements InventoryHolder {
             Skill s = sm.slotSkill(d, i);
             boolean selected = d.selectedSlot == i;
             String prefix = selected ? "&6▶ " : "";
+            String label = SkillKind.SLOT_LABELS[i];
             if (s == null || !sm.knows(d, s)) {
-                inventory.setItem(SLOT_POS[i], simple(
-                        selected ? Material.YELLOW_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
-                        prefix + "&7" + (i + 1) + "번 칸 &8(비어 있음)",
-                        List.of("&8클릭해서 고른 뒤", "&8위에서 스킬을 누르면 장착돼요.")));
+                Material pane = selected ? Material.YELLOW_STAINED_GLASS_PANE
+                        : i == 5 ? Material.ORANGE_STAINED_GLASS_PANE
+                        : i == 6 ? Material.LIGHT_BLUE_STAINED_GLASS_PANE
+                        : Material.GRAY_STAINED_GLASS_PANE;
+                inventory.setItem(SLOT_POS[i], simple(pane,
+                        prefix + "&7[" + label + "] &8(비어 있음)",
+                        List.of("&8장착 가능: &7" + SkillKind.kindForSlot(i) + " 스킬",
+                                "&8클릭해서 고른 뒤 위에서 스킬을 누르세요.")));
             } else {
-                inventory.setItem(SLOT_POS[i], skillItem(s, prefix + "&e" + (i + 1) + ". &f",
+                inventory.setItem(SLOT_POS[i], skillItem(s, prefix + "&e[" + label + "] &f",
                         List.of("", "&8좌클릭: 이 칸 고르기", "&8우클릭: 해제")));
             }
         }
@@ -104,6 +109,12 @@ public final class SkillGui implements InventoryHolder {
 
     private ItemStack skillItem(Skill s, String namePrefix, List<String> extra) {
         List<String> lore = new ArrayList<>();
+        String kindColor = switch (s.kind()) {
+            case ULTIMATE -> "&6";
+            case BASIC -> "&b";
+            default -> "&7";
+        };
+        lore.add(kindColor + "[" + s.kind().korean() + "]");
         lore.add("&7기준: &f" + s.baseStat().display() + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()));
         if (!s.usesMythic()) lore.add("&7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText() + ")");
         lore.add(s.usesMythic() ? "&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"

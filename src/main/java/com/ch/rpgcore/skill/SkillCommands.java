@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 /**
  * 플레이어
  *   /스킬                       스킬창 열기 (Y키)
- *   /스킬사용 <1~4>             모드 없이 스킬 쓰기
+ *   /스킬사용 <1~8>             모드 없이 스킬 쓰기 (5=R, 6=F, 7=좌클릭, 8=우클릭)
  *
  * 관리자 (chrpg.admin)
  *   /스킬생성 <이름>            이름에 띄어쓰기 가능. 만들면 자동으로 선택돼요
@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public final class SkillCommands implements TabExecutor {
 
     private static final List<String> FIELDS = List.of(
-            "타수", "기준", "기본피해", "쿨타임", "간격", "사거리", "각도", "최대대상",
+            "종류", "타수", "기준", "기본피해", "쿨타임", "간격", "사거리", "각도", "최대대상",
             "미식스킬", "파티클", "소리", "아이콘", "설명추가", "설명초기화");
 
     private final CHRPGCore plugin;
@@ -57,9 +57,9 @@ public final class SkillCommands implements TabExecutor {
                 try {
                     int n = Integer.parseInt(rest);
                     if (n >= 1 && n <= SkillManager.SLOTS) plugin.skillEngine().cast(p, n - 1);
-                    else plugin.msg(p, "&c1~4 사이로 적어 주세요.");
+                    else plugin.msg(p, "&c1~8 사이로 적어 주세요. (5=R, 6=F, 7=좌클릭, 8=우클릭)");
                 } catch (NumberFormatException e) {
-                    plugin.msg(p, "&7사용법: /스킬사용 <1~4>");
+                    plugin.msg(p, "&7사용법: /스킬사용 <1~8> (5=R, 6=F, 7=좌클릭, 8=우클릭)");
                 }
             }
             case "스킬생성" -> {
@@ -170,6 +170,14 @@ public final class SkillCommands implements TabExecutor {
                     }
                     s.baseStat(st);
                 }
+                case "종류" -> {
+                    SkillKind k = SkillKind.parse(value);
+                    if (k == null) {
+                        plugin.msg(sender, "&c종류는 일반, 궁극기, 기본공격 중 하나예요.");
+                        return;
+                    }
+                    s.kind(k);
+                }
                 case "기본피해" -> s.baseDamage(Math.max(0, Double.parseDouble(value)));
                 case "쿨타임" -> s.cooldown(Math.max(0, Double.parseDouble(value.replace("초", ""))));
                 case "간격" -> s.interval(Math.max(1, Integer.parseInt(value.replace("틱", ""))));
@@ -214,7 +222,7 @@ public final class SkillCommands implements TabExecutor {
     }
 
     private void info(CommandSender to, Skill s) {
-        to.sendMessage(RpgItems.color("&6&l── " + s.name() + " ──"));
+        to.sendMessage(RpgItems.color("&6&l── " + s.name() + " ── &7[" + s.kind().korean() + "]"));
         if (s.usesMythic()) {
             to.sendMessage(RpgItems.color(" &dMythicMobs 스킬: &f" + s.mythicSkill()
                     + " &8(모양·타수·비율은 MythicMobs 의 chrpgdamage{ratio=..} 가 정해요)"));
@@ -257,7 +265,7 @@ public final class SkillCommands implements TabExecutor {
         List<String> skillNames = plugin.skills().all().stream().map(Skill::name).toList();
         switch (name) {
             case "스킬사용" -> {
-                if (args.length == 1) out.addAll(List.of("1", "2", "3", "4"));
+                if (args.length == 1) out.addAll(List.of("1", "2", "3", "4", "5", "6", "7", "8"));
             }
             case "스킬선택", "스킬정보", "스킬삭제" -> {
                 String typed = String.join(" ", args);
@@ -286,6 +294,7 @@ public final class SkillCommands implements TabExecutor {
             case "스킬설정" -> {
                 if (args.length == 1) out.addAll(FIELDS);
                 else if (args.length == 2 && args[0].equals("기준")) out.addAll(List.of("공격력", "마력"));
+                else if (args.length == 2 && args[0].equals("종류")) out.addAll(List.of("일반", "궁극기", "기본공격"));
             }
             default -> { }
         }

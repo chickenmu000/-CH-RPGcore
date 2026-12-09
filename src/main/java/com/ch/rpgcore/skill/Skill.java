@@ -29,6 +29,7 @@ public final class Skill {
     private List<String> description = new ArrayList<>();
     /** MythicMobs 스킬 이름. 있으면 모양(이동·투사체·범위·이펙트)은 MythicMobs 가 맡아요. */
     private String mythicSkill = null;
+    private SkillKind kind = SkillKind.NORMAL;
 
     public Skill(String name) {
         this.name = name;
@@ -65,6 +66,8 @@ public final class Skill {
     public String mythicSkill() { return mythicSkill; }
     public void mythicSkill(String v) { mythicSkill = (v == null || v.isBlank() || v.equals("-")) ? null : v.trim(); }
     public boolean usesMythic() { return mythicSkill != null; }
+    public SkillKind kind() { return kind; }
+    public void kind(SkillKind v) { kind = v == null ? SkillKind.NORMAL : v; }
 
     public String hitsText() {
         StringBuilder sb = new StringBuilder();
@@ -90,6 +93,7 @@ public final class Skill {
     public Map<String, Object> toMap() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", name);
+        m.put("kind", kind.korean());
         m.put("stat", baseStat.korean());
         m.put("hits", new ArrayList<>(hits));
         m.put("base-damage", baseDamage);
@@ -134,6 +138,8 @@ public final class Skill {
         Material mat = Material.matchMaterial(str(m.get("icon"), "NETHER_STAR"));
         if (mat != null && mat.isItem() && !mat.isAir()) s.icon = mat;
         s.mythicSkill(str(m.get("mythic-skill"), "-"));
+        SkillKind k = SkillKind.parse(str(m.get("kind"), "일반"));
+        if (k != null) s.kind = k;
         Object d = m.get("description");
         if (d instanceof List<?> dl) {
             for (Object o : dl) s.description.add(String.valueOf(o));

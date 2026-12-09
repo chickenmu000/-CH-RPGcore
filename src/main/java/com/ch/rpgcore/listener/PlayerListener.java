@@ -22,6 +22,10 @@ public final class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent e) {
         plugin.stats().recalc(e.getPlayer());
+        if (plugin.getConfig().getBoolean("disable-hunger", true)) {
+            e.getPlayer().setFoodLevel(20);
+            e.getPlayer().setSaturation(5f);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -31,6 +35,33 @@ public final class PlayerListener implements Listener {
         plugin.clientChannel().forget(e.getPlayer().getUniqueId());
         plugin.skills().unload(e.getPlayer().getUniqueId());
         plugin.skillEngine().forget(e.getPlayer().getUniqueId());
+    }
+
+    // ── RPG 체력 (1024 초과) ────────────────────────────────────────────
+
+    /** 체력 배율이 1 보다 크면 받는 피해를 나눠요 (방어력 계산 뒤 마지막에). */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerDamage(org.bukkit.event.entity.EntityDamageEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return;
+        double k = plugin.stats().hpScale(p);
+        if (k > 1) e.setDamage(e.getDamage() / k);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onRegain(org.bukkit.event.entity.EntityRegainHealthEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return;
+        double k = plugin.stats().hpScale(p);
+        if (k > 1) e.setAmount(e.getAmount() / k);
+    }
+
+    // ── 배고픔 끄기 ─────────────────────────────────────────────────────
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onFood(org.bukkit.event.entity.FoodLevelChangeEvent e) {
+        if (!plugin.getConfig().getBoolean("disable-hunger", true)) return;
+        if (!(e.getEntity() instanceof Player p)) return;
+        if (e.getFoodLevel() < p.getFoodLevel()) e.setCancelled(true);
+        else e.setFoodLevel(20);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

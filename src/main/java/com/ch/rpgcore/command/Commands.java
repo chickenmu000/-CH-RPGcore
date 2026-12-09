@@ -76,6 +76,9 @@ public final class Commands implements TabExecutor {
         for (Stat s : Stat.values()) {
             sender.sendMessage(RpgItems.color(" " + s.color() + s.display() + "&7: &f" + s.format(t.getOrDefault(s, 0.0))));
         }
+        double k = plugin.stats().hpScale(target);
+        sender.sendMessage(RpgItems.color(" &c현재 체력&7: &f" + Stat.number(Math.round(target.getHealth() * k))
+                + " &7/ &f" + Stat.number(Math.round(plugin.stats().rpgMaxHealth(target)))));
     }
 
     private void admin(CommandSender sender, String[] args) {
