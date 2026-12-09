@@ -60,6 +60,13 @@ public final class SkillEngine {
             plugin.actionBar(p, "&c" + s.kind().korean() + " 스킬은 이 칸에서 쓸 수 없어요.");
             return;
         }
+        com.ch.rpgcore.equip.WeaponType job = plugin.job(p);
+        if (!s.usableBy(job)) {
+            plugin.actionBar(p, "&c" + s.name() + " &7은(는) &f" + s.jobsText() + " &7전용이에요"
+                    + (job == null ? " (무기 없음)" : " (현재: " + job.korean() + ")"));
+            plugin.clientChannel().send(p, "fail|" + slot);
+            return;
+        }
         if (!plugin.skills().knows(d, s)) {
             plugin.actionBar(p, "&c배우지 않은 스킬이에요.");
             return;
@@ -191,14 +198,16 @@ public final class SkillEngine {
         plugin.clientChannel().send(p, "cd|" + slot + "|" + remainMs + "|" + totalMs);
     }
 
-    /** 스킬 칸 4개 (이름, 아이콘) + 진행 중인 쿨타임 전송. */
+    /** 스킬 칸 8개 (이름, 아이콘, 사용 가능 여부) + 진행 중인 쿨타임 전송. */
     public void sendSlots(Player p) {
         SkillManager.Data d = plugin.skills().data(p);
+        com.ch.rpgcore.equip.WeaponType job = plugin.job(p);
         StringBuilder sb = new StringBuilder("skills");
         for (int i = 0; i < SkillManager.SLOTS; i++) {
             Skill s = plugin.skills().slotSkill(d, i);
             if (s == null || !plugin.skills().knows(d, s)) sb.append("|-");
-            else sb.append('|').append(clean(s.name())).append('~').append(s.icon().getKey());
+            else sb.append('|').append(clean(s.name())).append('~').append(s.icon().getKey())
+                    .append('~').append(s.usableBy(job) && s.kind().allows(i) ? '1' : '0');
         }
         plugin.clientChannel().send(p, sb.toString());
         long now = System.currentTimeMillis();

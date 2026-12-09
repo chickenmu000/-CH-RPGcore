@@ -28,11 +28,12 @@ import java.util.stream.Collectors;
  *   /스킬삭제 <이름>
  *   /스킬지급 <플레이어> <이름>
  *   /스킬회수 <플레이어> <이름>
+ *   /스킬북 <이름> [수량]       스킬북 아이템 만들기 (우클릭하면 배움)
  */
 public final class SkillCommands implements TabExecutor {
 
     private static final List<String> FIELDS = List.of(
-            "종류", "타수", "기준", "기본피해", "쿨타임", "간격", "사거리", "각도", "최대대상",
+            "종류", "직업", "타수", "기준", "기본피해", "쿨타임", "간격", "사거리", "각도", "최대대상",
             "미식스킬", "파티클", "소리", "아이콘", "설명추가", "설명초기화");
 
     private final CHRPGCore plugin;
@@ -110,6 +111,29 @@ public final class SkillCommands implements TabExecutor {
                 for (Player p : Bukkit.getOnlinePlayers()) plugin.skillEngine().sendSlots(p);
                 plugin.msg(sender, "&e" + s.name() + " 스킬을 지웠어요. (배운 사람 목록에서는 자동으로 무시돼요)");
             }
+            case "스킬북" -> {
+                if (!(sender instanceof Player p)) {
+                    sender.sendMessage("플레이어만 쓸 수 있어요.");
+                    return true;
+                }
+                if (rest.isEmpty()) return usage(sender, "/스킬북 <스킬 이름> [수량]");
+                int amount = 1;
+                String nameText = rest;
+                if (args.length >= 2) {
+                    try {
+                        amount = Math.max(1, Math.min(64, Integer.parseInt(args[args.length - 1])));
+                        nameText = String.join(" ", Arrays.copyOf(args, args.length - 1));
+                    } catch (NumberFormatException ignored) {
+                        // 마지막이 숫자가 아니면 전부 이름
+                    }
+                }
+                Skill s = find(sender, nameText);
+                if (s == null) return true;
+                org.bukkit.inventory.ItemStack book = SkillBook.create(s, amount);
+                p.getInventory().addItem(book).values()
+                        .forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
+                plugin.msg(sender, "&a" + s.name() + " 스킬북 x" + amount + " 을(를) 만들었어요. &7(우클릭하면 배워요)");
+            }
             case "스킬지급", "스킬회수" -> {
                 if (args.length < 2) return usage(sender, "/" + command.getName() + " <플레이어> <스킬 이름>");
                 String skillName = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
@@ -178,6 +202,27 @@ public final class SkillCommands implements TabExecutor {
                     }
                     s.kind(k);
                 }
+                case "직업" -> {
+                    if (args.length < 2) {
+                        usage(sender, "/스킬설정 직업 <무기 종류...|전체>   예) /스킬설정 직업 대검 단검");
+                        return;
+                    }
+                    if (args[1].equals("전체") || args[1].equalsIgnoreCase("all")) {
+                        s.jobs(List.of());
+                    } else {
+                        List<com.ch.rpgcore.equip.WeaponType> jobs = new ArrayList<>();
+                        for (int i = 1; i < args.length; i++) {
+                            com.ch.rpgcore.equip.WeaponType w = com.ch.rpgcore.equip.WeaponType.parse(args[i].replace(",", ""));
+                            if (w == null) {
+                                plugin.msg(sender, "&c'" + args[i] + "' 은(는) 무기 종류가 아니에요. ("
+                                        + com.ch.rpgcore.equip.WeaponType.allKorean() + ", 전체)");
+                                return;
+                            }
+                            jobs.add(w);
+                        }
+                        s.jobs(jobs);
+                    }
+                }
                 case "기본피해" -> s.baseDamage(Math.max(0, Double.parseDouble(value)));
                 case "쿨타임" -> s.cooldown(Math.max(0, Double.parseDouble(value.replace("초", ""))));
                 case "간격" -> s.interval(Math.max(1, Integer.parseInt(value.replace("틱", ""))));
@@ -222,7 +267,7 @@ public final class SkillCommands implements TabExecutor {
     }
 
     private void info(CommandSender to, Skill s) {
-        to.sendMessage(RpgItems.color("&6&l── " + s.name() + " ── &7[" + s.kind().korean() + "]"));
+        to.sendMessage(RpgItems.color("&6&l── " + s.name() + " ── &7[" + s.kind().korean() + "]  &7직업: &f" + s.jobsText()));
         if (s.usesMythic()) {
             to.sendMessage(RpgItems.color(" &dMythicMobs 스킬: &f" + s.mythicSkill()
                     + " &8(모양·타수·비율은 MythicMobs 의 chrpgdamage{ratio=..} 가 정해요)"));
@@ -267,7 +312,7 @@ public final class SkillCommands implements TabExecutor {
             case "스킬사용" -> {
                 if (args.length == 1) out.addAll(List.of("1", "2", "3", "4", "5", "6", "7", "8"));
             }
-            case "스킬선택", "스킬정보", "스킬삭제" -> {
+            case "스킬선택", "스킬정보", "스킬삭제", "스킬북" -> {
                 String typed = String.join(" ", args);
                 for (String n : skillNames) {
                     if (n.startsWith(typed)) {
@@ -295,6 +340,10 @@ public final class SkillCommands implements TabExecutor {
                 if (args.length == 1) out.addAll(FIELDS);
                 else if (args.length == 2 && args[0].equals("기준")) out.addAll(List.of("공격력", "마력"));
                 else if (args.length == 2 && args[0].equals("종류")) out.addAll(List.of("일반", "궁극기", "기본공격"));
+                else if (args.length >= 2 && args[0].equals("직업")) {
+                    if (args.length == 2) out.add("전체");
+                    for (com.ch.rpgcore.equip.WeaponType w : com.ch.rpgcore.equip.WeaponType.values()) out.add(w.korean());
+                }
             }
             default -> { }
         }

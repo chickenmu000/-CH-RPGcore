@@ -73,6 +73,15 @@ public final class ItemTemplates {
             grade = Grade.COMMON;
         }
         RpgItems.setGrade(item, grade);
+        if (ItemType.parse(sec.getString("type")) == ItemType.WEAPON) {
+            com.ch.rpgcore.equip.WeaponType wt = com.ch.rpgcore.equip.WeaponType.parse(sec.getString("weapon", ""));
+            if (wt == null) {
+                plugin.getLogger().warning("items.yml: 무기 '" + id + "' 에 weapon(무기 종류)이 없어요. ("
+                        + com.ch.rpgcore.equip.WeaponType.allKorean() + ")");
+            } else {
+                RpgItems.setWeaponType(item, wt);
+            }
+        }
         if (sec.getBoolean("untradeable", false)) RpgItems.setUntradeable(item, true);
 
         ConfigurationSection stats = sec.getConfigurationSection("stats");

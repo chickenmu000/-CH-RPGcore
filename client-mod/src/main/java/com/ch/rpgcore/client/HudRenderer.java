@@ -151,6 +151,13 @@ public final class HudRenderer {
 
             if (!s.empty()) {
                 g.renderItem(s.icon, ix, iy);
+                if (!s.usable) {
+                    // 지금 무기(직업)로 못 쓰는 스킬: 어둡게 + 잠김
+                    g.fill(ix - 1, iy - 1, ix + 17, iy + 17, 0xC0101014);
+                    Theme.small(g, font, "잠김", ix + 8, iy + 6, 0xFFE5534B);
+                    Theme.small(g, font, ClientState.SLOT_LABELS[i], ix + 8, panelTop + 2, Theme.TEXT_FAINT);
+                    continue;
+                }
                 long remain = s.cooldownEnd - now;
                 if (remain > 0 && s.cooldownTotal > 0) {
                     float r = Math.min(1f, remain / (float) s.cooldownTotal);

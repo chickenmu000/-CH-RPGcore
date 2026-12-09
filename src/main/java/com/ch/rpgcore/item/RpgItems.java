@@ -1,6 +1,7 @@
 package com.ch.rpgcore.item;
 
 import com.ch.rpgcore.equip.ItemType;
+import com.ch.rpgcore.equip.WeaponType;
 import com.ch.rpgcore.stat.Stat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -37,6 +38,7 @@ public final class RpgItems {
     private static NamespacedKey gradeKey;
     private static NamespacedKey untradeableKey;
     private static NamespacedKey combatKey;
+    private static NamespacedKey weaponKey;
     private static final Map<Stat, NamespacedKey> statKeys = new EnumMap<>(Stat.class);
 
     private RpgItems() {}
@@ -47,6 +49,7 @@ public final class RpgItems {
         gradeKey = new NamespacedKey(plugin, "grade");
         untradeableKey = new NamespacedKey(plugin, "untradeable");
         combatKey = new NamespacedKey(plugin, "combat_weapon");
+        weaponKey = new NamespacedKey(plugin, "weapon_type");
         for (Stat s : Stat.values()) statKeys.put(s, new NamespacedKey(plugin, "stat_" + s.key()));
     }
 
@@ -68,6 +71,25 @@ public final class RpgItems {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /** 무기 종류 (무기가 아니거나 안 정했으면 null). */
+    public static WeaponType getWeaponType(ItemStack item) {
+        String raw = getString(item, weaponKey);
+        if (raw == null) return null;
+        try {
+            return WeaponType.valueOf(raw);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public static void setWeaponType(ItemStack item, WeaponType type) {
+        ItemMeta meta = item.getItemMeta();
+        if (type == null) meta.getPersistentDataContainer().remove(weaponKey);
+        else meta.getPersistentDataContainer().set(weaponKey, PersistentDataType.STRING, type.name());
+        item.setItemMeta(meta);
+        refresh(item);
     }
 
     /** 등급이 없으면 null. */
@@ -205,7 +227,9 @@ public final class RpgItems {
             Component head = Component.empty().decoration(TextDecoration.ITALIC, false);
             if (grade != null) head = head.append(Component.text("◆ " + grade.korean()).color(grade.color()));
             if (type != null) {
-                head = head.append(Component.text((grade != null ? " · " : "") + type.korean())
+                WeaponType wt = type == ItemType.WEAPON ? getWeaponType(item) : null;
+                String label = type.korean() + (wt != null ? " · " + wt.korean() : "");
+                head = head.append(Component.text((grade != null ? " · " : "") + label)
                         .color(TextColor.color(0x8A8A96)));
             }
             lore.add(head);
@@ -227,6 +251,10 @@ public final class RpgItems {
             for (String line : desc.split("\n", -1)) lore.add(color(line));
         }
 
+        if (type == ItemType.WEAPON && getWeaponType(item) == null) {
+            lore.add(Component.empty());
+            lore.add(color("&c무기 종류 없음 &8(/rpg 무기종류 <종류>)"));
+        }
         if (untradeable) {
             lore.add(Component.empty());
             lore.add(color("&c거래 불가"));

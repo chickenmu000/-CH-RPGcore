@@ -1,5 +1,5 @@
 name: CH-RPGcore
-version: '1.7.0'
+version: '1.8.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
 softdepend: [MythicMobs]
@@ -53,6 +53,10 @@ commands:
   스킬지급:
     description: 스킬 가르치기
     usage: /스킬지급 <플레이어> <이름>
+    permission: chrpg.admin
+  스킬북:
+    description: 스킬북 아이템 만들기 (우클릭하면 배움)
+    usage: /스킬북 <이름> [수량]
     permission: chrpg.admin
   스킬회수:
     description: 스킬 회수

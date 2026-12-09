@@ -35,6 +35,8 @@ public final class ClientState {
         public long cooldownEnd;
         public long cooldownTotal;
         public long flashEnd;
+        /** 지금 무기(직업)로 쓸 수 있는지 */
+        public boolean usable = true;
 
         public boolean empty() { return name == null; }
     }
@@ -83,6 +85,7 @@ public final class ClientState {
                             String[] f = p[i + 1].split("~", -1);
                             n.name = f[0];
                             n.icon = itemOf(f.length > 1 ? f[1] : "");
+                            n.usable = f.length <= 2 || !f[2].equals("0");
                             if (n.name.equals(old.name)) {
                                 n.cooldownEnd = old.cooldownEnd;
                                 n.cooldownTotal = old.cooldownTotal;

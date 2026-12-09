@@ -58,6 +58,14 @@ public final class SkillGuiListener implements Listener {
         Skill s = sm.get(name);
         if (s == null) return;
 
+        com.ch.rpgcore.equip.WeaponType job = plugin.job(p);
+        if (!s.usableBy(job)) {
+            plugin.actionBar(p, "&c" + s.name() + " &7은(는) &f" + s.jobsText() + " &7무기를 끼고 있어야 장착할 수 있어요"
+                    + (job == null ? " (지금 무기 없음)" : " (지금: " + job.korean() + ")"));
+            p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.5f, 1.2f);
+            return;
+        }
+
         int target = d.selectedSlot;
         if (target >= 0 && !s.kind().allows(target)) {
             plugin.actionBar(p, "&c" + s.kind().korean() + " 스킬은 [" + SkillKind.SLOT_LABELS[target]

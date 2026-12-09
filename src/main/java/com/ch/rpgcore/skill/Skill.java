@@ -1,5 +1,6 @@
 package com.ch.rpgcore.skill;
 
+import com.ch.rpgcore.equip.WeaponType;
 import com.ch.rpgcore.stat.Stat;
 import org.bukkit.Material;
 
@@ -30,6 +31,8 @@ public final class Skill {
     /** MythicMobs 스킬 이름. 있으면 모양(이동·투사체·범위·이펙트)은 MythicMobs 가 맡아요. */
     private String mythicSkill = null;
     private SkillKind kind = SkillKind.NORMAL;
+    /** 쓸 수 있는 직업(무기 종류). 비어 있으면 모든 직업. */
+    private EnumSet<WeaponType> jobs = EnumSet.noneOf(WeaponType.class);
 
     public Skill(String name) {
         this.name = name;
@@ -67,6 +70,15 @@ public final class Skill {
     public void mythicSkill(String v) { mythicSkill = (v == null || v.isBlank() || v.equals("-")) ? null : v.trim(); }
     public boolean usesMythic() { return mythicSkill != null; }
     public SkillKind kind() { return kind; }
+    public Set<WeaponType> jobs() { return Collections.unmodifiableSet(jobs); }
+    public void jobs(Collection<WeaponType> v) {
+        jobs = v == null || v.isEmpty() ? EnumSet.noneOf(WeaponType.class) : EnumSet.copyOf(v);
+    }
+    /** 이 직업(무기)으로 쓸 수 있는지. 무기가 없으면 "전체 직업" 스킬만. */
+    public boolean usableBy(WeaponType job) {
+        return jobs.isEmpty() || (job != null && jobs.contains(job));
+    }
+    public String jobsText() { return WeaponType.join(jobs); }
     public void kind(SkillKind v) { kind = v == null ? SkillKind.NORMAL : v; }
 
     public String hitsText() {
@@ -94,6 +106,9 @@ public final class Skill {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", name);
         m.put("kind", kind.korean());
+        List<String> jobNames = new ArrayList<>();
+        for (WeaponType w : jobs) jobNames.add(w.korean());
+        m.put("jobs", jobNames);
         m.put("stat", baseStat.korean());
         m.put("hits", new ArrayList<>(hits));
         m.put("base-damage", baseDamage);
@@ -140,6 +155,13 @@ public final class Skill {
         s.mythicSkill(str(m.get("mythic-skill"), "-"));
         SkillKind k = SkillKind.parse(str(m.get("kind"), "일반"));
         if (k != null) s.kind = k;
+        Object jobsObj = m.get("jobs");
+        if (jobsObj instanceof List<?> jl) {
+            for (Object o : jl) {
+                WeaponType w = WeaponType.parse(String.valueOf(o));
+                if (w != null) s.jobs.add(w);
+            }
+        }
         Object d = m.get("description");
         if (d instanceof List<?> dl) {
             for (Object o : dl) s.description.add(String.valueOf(o));

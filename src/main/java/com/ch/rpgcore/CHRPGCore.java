@@ -72,12 +72,13 @@ public final class CHRPGCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
+        getServer().getPluginManager().registerEvents(new com.ch.rpgcore.skill.SkillBook(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.combat.CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.listener.TradeLockListener(this), this);
 
         SkillCommands skillCmd = new SkillCommands(this);
         for (String name : new String[]{"스킬", "스킬사용", "스킬생성", "스킬선택", "스킬설정",
-                "스킬정보", "스킬목록", "스킬삭제", "스킬지급", "스킬회수"}) {
+                "스킬정보", "스킬목록", "스킬삭제", "스킬지급", "스킬회수", "스킬북"}) {
             PluginCommand pc = getCommand(name);
             if (pc != null) {
                 pc.setExecutor(skillCmd);
@@ -171,6 +172,11 @@ public final class CHRPGCore extends JavaPlugin {
     public void openSkills(Player p) {
         p.openInventory(new SkillGui(this, p, clientChannel.isModded(p)).getInventory());
         p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.7f, 1.0f);
+    }
+
+    /** 직업 = 장비창에 낀 무기의 종류 (없으면 null). */
+    public com.ch.rpgcore.equip.WeaponType job(Player p) {
+        return RpgItems.getWeaponType(equipment.get(p.getUniqueId(), com.ch.rpgcore.equip.EquipSlot.WEAPON));
     }
 
     /** 다른 플러그인용: 플레이어의 최종 스탯 값. */

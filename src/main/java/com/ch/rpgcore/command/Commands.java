@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public final class Commands implements TabExecutor {
 
     private static final List<String> ADMIN_SUBS =
-            List.of("리로드", "지급", "아이템목록", "장비화", "등급", "거래불가", "스탯부여", "스탯제거", "장비보기", "모드확인");
+            List.of("리로드", "지급", "아이템목록", "장비화", "무기종류", "등급", "거래불가", "스탯부여", "스탯제거", "장비보기", "모드확인");
     private static final String GRADES = "커먼, 언커먼, 레어, 에픽, 레전더리, 미식";
 
     private final CHRPGCore plugin;
@@ -141,6 +141,24 @@ public final class Commands implements TabExecutor {
                 p.getInventory().setItemInMainHand(hand);
                 plugin.msg(sender, "&a손에 든 아이템을 &f" + type.korean() + " &a장비로 지정했어요.");
             }
+            case "무기종류" -> {
+                Player p = player(sender);
+                if (p == null) return;
+                com.ch.rpgcore.equip.WeaponType wt = args.length >= 2 ? com.ch.rpgcore.equip.WeaponType.parse(args[1]) : null;
+                if (wt == null) {
+                    plugin.msg(sender, "&7사용법: /rpg 무기종류 <" + com.ch.rpgcore.equip.WeaponType.allKorean() + ">");
+                    return;
+                }
+                ItemStack hand = hand(p);
+                if (hand == null) return;
+                if (RpgItems.getType(hand) != ItemType.WEAPON) {
+                    plugin.msg(sender, "&c무기 장비가 아니에요. 먼저 /장비생성 무기 <종류> 로 만들어 주세요.");
+                    return;
+                }
+                RpgItems.setWeaponType(hand, wt);
+                p.getInventory().setItemInMainHand(hand);
+                plugin.msg(sender, "&a무기 종류를 " + wt.korean() + " (으)로 바꿨어요.");
+            }
             case "등급" -> {
                 Player p = player(sender);
                 if (p == null) return;
@@ -239,7 +257,7 @@ public final class Commands implements TabExecutor {
     }
 
     private void usage(CommandSender s) {
-        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 등급 | 거래불가 | 스탯부여 | 스탯제거 | 장비보기 | 모드확인");
+        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 무기종류 | 등급 | 거래불가 | 스탯부여 | 스탯제거 | 장비보기 | 모드확인");
     }
 
     /** /장비생성 <부위> [등급] [거래불가] — 손에 든 아이템을 장비로. */
@@ -247,7 +265,8 @@ public final class Commands implements TabExecutor {
         Player p = player(sender);
         if (p == null) return;
         if (args.length < 1) {
-            plugin.msg(sender, "&7사용법: /장비생성 <모자|상의|하의|신발|반지|목걸이|무기> [등급] [거래불가]");
+            plugin.msg(sender, "&7사용법: /장비생성 <모자|상의|하의|신발|반지|목걸이|무기> [무기종류] [등급] [거래불가]");
+            plugin.msg(sender, "&7무기종류(무기일 때 필수): " + com.ch.rpgcore.equip.WeaponType.allKorean());
             plugin.msg(sender, "&7등급: " + GRADES + " &8(없으면 커먼)");
             return;
         }
@@ -258,9 +277,15 @@ public final class Commands implements TabExecutor {
         }
         Grade grade = Grade.COMMON;
         boolean untradeable = false;
+        com.ch.rpgcore.equip.WeaponType weapon = null;
         for (int i = 1; i < args.length; i++) {
             if (args[i].equals("거래불가") || args[i].equalsIgnoreCase("untradeable")) {
                 untradeable = true;
+                continue;
+            }
+            com.ch.rpgcore.equip.WeaponType wt = com.ch.rpgcore.equip.WeaponType.parse(args[i]);
+            if (wt != null && type == ItemType.WEAPON) {
+                weapon = wt;
                 continue;
             }
             Grade g = Grade.parse(args[i]);
@@ -269,6 +294,11 @@ public final class Commands implements TabExecutor {
                 return;
             }
             grade = g;
+        }
+        if (type == ItemType.WEAPON && weapon == null) {
+            plugin.msg(sender, "&c무기는 종류를 꼭 정해야 해요: &f" + com.ch.rpgcore.equip.WeaponType.allKorean());
+            plugin.msg(sender, "&7예) /장비생성 무기 대검 레전더리 거래불가");
+            return;
         }
         ItemStack hand = hand(p);
         if (hand == null) return;
@@ -279,8 +309,10 @@ public final class Commands implements TabExecutor {
         RpgItems.setType(hand, type);
         RpgItems.setGrade(hand, grade);
         if (untradeable) RpgItems.setUntradeable(hand, true);
+        if (weapon != null) RpgItems.setWeaponType(hand, weapon);
         p.getInventory().setItemInMainHand(hand);
-        plugin.msg(sender, "&a" + grade.korean() + " " + type.korean() + " 장비로 만들었어요"
+        plugin.msg(sender, "&a" + grade.korean() + " " + type.korean() + (weapon != null ? "(" + weapon.korean() + ")" : "")
+                + " 장비로 만들었어요"
                 + (untradeable ? " &c(거래 불가)" : "") + "&a.");
         plugin.msg(sender, "&7스탯 넣기: &f/rpg 스탯부여 공격력 12.5");
     }
@@ -310,7 +342,9 @@ public final class Commands implements TabExecutor {
             }
         } else if (name.equals("장비생성")) {
             if (args.length == 1) Arrays.stream(ItemType.values()).forEach(t -> out.add(t.korean()));
-            else {
+            else if (args.length == 2 && ItemType.parse(args[0]) == ItemType.WEAPON) {
+                Arrays.stream(com.ch.rpgcore.equip.WeaponType.values()).forEach(w -> out.add(w.korean()));
+            } else {
                 Arrays.stream(Grade.values()).forEach(g -> out.add(g.korean()));
                 out.add("거래불가");
             }
@@ -322,6 +356,7 @@ public final class Commands implements TabExecutor {
                     case "지급", "장비보기", "모드확인" -> Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
                     case "장비화" -> Arrays.stream(ItemType.values()).forEach(t -> out.add(t.korean()));
                     case "등급" -> Arrays.stream(Grade.values()).forEach(g -> out.add(g.korean()));
+                    case "무기종류" -> Arrays.stream(com.ch.rpgcore.equip.WeaponType.values()).forEach(w -> out.add(w.korean()));
                     case "거래불가" -> out.addAll(List.of("켜기", "끄기"));
                     case "스탯부여", "스탯제거" -> Arrays.stream(Stat.values()).forEach(s -> out.add(s.korean()));
                     default -> { }

@@ -78,6 +78,7 @@ public final class EquipmentGuiListener implements Listener {
         plugin.stats().recalc(p);
         gui.render();
         if (gui.modded()) plugin.sendStats(p, p);
+        plugin.skillEngine().sendSlots(p); // 무기(직업)가 바뀌면 스킬 잠김 표시도 바뀌어요
         p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_GENERIC, 0.7f, 0.8f);
     }
 
@@ -87,6 +88,12 @@ public final class EquipmentGuiListener implements Listener {
         ItemType type = RpgItems.getType(clicked);
         if (type == null) {
             plugin.actionBar(p, "&7장비 아이템이 아니에요.");
+            return;
+        }
+
+        if (type == ItemType.WEAPON && RpgItems.getWeaponType(clicked) == null) {
+            plugin.actionBar(p, "&c무기 종류가 없는 무기예요. &7(관리자: /rpg 무기종류 <종류>)");
+            p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
             return;
         }
 
@@ -114,6 +121,7 @@ public final class EquipmentGuiListener implements Listener {
         plugin.stats().recalc(p);
         gui.render();
         if (gui.modded()) plugin.sendStats(p, p);
+        plugin.skillEngine().sendSlots(p); // 무기(직업)가 바뀌면 스킬 잠김 표시도 바뀌어요
         p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.8f, 1.2f);
     }
 

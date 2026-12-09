@@ -81,8 +81,10 @@ public final class SkillGui implements InventoryHolder {
             }
             List<String> extra = new ArrayList<>();
             extra.add("");
-            extra.add(equipped ? "&a장착 중" : "&8클릭: 장착");
-            inventory.setItem(pos, skillItem(s, equipped ? "&a" : "&f", extra));
+            boolean usable = s.usableBy(plugin.job(Bukkit.getPlayer(owner)));
+            if (!usable) extra.add("&c지금 무기로는 쓸 수 없어요");
+            extra.add(equipped ? "&a장착 중" : (usable ? "&8클릭: 장착" : "&8" + s.jobsText() + " 무기 필요"));
+            inventory.setItem(pos, skillItem(s, equipped ? "&a" : (usable ? "&f" : "&8"), extra));
             pos++;
         }
 
@@ -114,7 +116,7 @@ public final class SkillGui implements InventoryHolder {
             case BASIC -> "&b";
             default -> "&7";
         };
-        lore.add(kindColor + "[" + s.kind().korean() + "]");
+        lore.add(kindColor + "[" + s.kind().korean() + "]  &7직업: &f" + s.jobsText());
         lore.add("&7기준: &f" + s.baseStat().display() + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()));
         if (!s.usesMythic()) lore.add("&7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText() + ")");
         lore.add(s.usesMythic() ? "&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"
