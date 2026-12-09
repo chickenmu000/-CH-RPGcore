@@ -1,5 +1,6 @@
 package com.ch.rpgcore;
 
+import com.ch.rpgcore.combat.CombatMode;
 import com.ch.rpgcore.command.Commands;
 import com.ch.rpgcore.equip.EquipmentGui;
 import com.ch.rpgcore.equip.EquipmentStore;
@@ -41,6 +42,7 @@ public final class CHRPGCore extends JavaPlugin {
     private SkillManager skills;
     private SkillEngine skillEngine;
     private MythicHook mythic;
+    private CombatMode combat;
     private String channelName;
 
     public static CHRPGCore get() {
@@ -62,6 +64,7 @@ public final class CHRPGCore extends JavaPlugin {
         skills.loadSkills();
         skillEngine = new SkillEngine(this);
         if (!new java.io.File(getDataFolder(), "mythic-example.yml").exists()) saveResource("mythic-example.yml", false);
+        combat = new CombatMode(this);
         mythic = new MythicHook(this);
         mythic.init();
 
@@ -69,6 +72,7 @@ public final class CHRPGCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
+        getServer().getPluginManager().registerEvents(new com.ch.rpgcore.combat.CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.listener.TradeLockListener(this), this);
 
         SkillCommands skillCmd = new SkillCommands(this);
@@ -106,6 +110,7 @@ public final class CHRPGCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (combat != null) combat.exitAll(); // 손에 들던 아이템 돌려주기
         for (Player p : Bukkit.getOnlinePlayers()) {
             Object holder = p.getOpenInventory().getTopInventory().getHolder();
             if (holder instanceof EquipmentGui || holder instanceof SkillGui) p.closeInventory();
@@ -139,6 +144,7 @@ public final class CHRPGCore extends JavaPlugin {
     public SkillManager skills() { return skills; }
     public SkillEngine skillEngine() { return skillEngine; }
     public MythicHook mythic() { return mythic; }
+    public CombatMode combat() { return combat; }
 
     private final java.util.Map<java.util.UUID, String> lastHp = new java.util.HashMap<>();
 

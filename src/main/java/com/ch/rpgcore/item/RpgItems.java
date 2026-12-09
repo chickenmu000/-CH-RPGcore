@@ -36,6 +36,7 @@ public final class RpgItems {
     private static NamespacedKey descKey;
     private static NamespacedKey gradeKey;
     private static NamespacedKey untradeableKey;
+    private static NamespacedKey combatKey;
     private static final Map<Stat, NamespacedKey> statKeys = new EnumMap<>(Stat.class);
 
     private RpgItems() {}
@@ -45,6 +46,7 @@ public final class RpgItems {
         descKey = new NamespacedKey(plugin, "desc");
         gradeKey = new NamespacedKey(plugin, "grade");
         untradeableKey = new NamespacedKey(plugin, "untradeable");
+        combatKey = new NamespacedKey(plugin, "combat_weapon");
         for (Stat s : Stat.values()) statKeys.put(s, new NamespacedKey(plugin, "stat_" + s.key()));
     }
 
@@ -78,6 +80,23 @@ public final class RpgItems {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) return false;
         Byte b = item.getItemMeta().getPersistentDataContainer().get(untradeableKey, PersistentDataType.BYTE);
         return b != null && b == 1;
+    }
+
+    /** 전투 모드에서 손에 쥐여 준 무기 복제본인지. */
+    public static boolean isCombatCopy(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return false;
+        return item.getItemMeta().getPersistentDataContainer().has(combatKey, PersistentDataType.BYTE);
+    }
+
+    /** 장비 무기로 전투 모드용 복제본을 만들어요 (거래 불가 표시도 같이). */
+    public static ItemStack makeCombatCopy(ItemStack weapon) {
+        ItemStack copy = weapon.clone();
+        copy.setAmount(1);
+        ItemMeta meta = copy.getItemMeta();
+        meta.getPersistentDataContainer().set(combatKey, PersistentDataType.BYTE, (byte) 1);
+        meta.getPersistentDataContainer().set(untradeableKey, PersistentDataType.BYTE, (byte) 1);
+        copy.setItemMeta(meta);
+        return copy;
     }
 
     public static Map<Stat, Double> getStats(ItemStack item) {

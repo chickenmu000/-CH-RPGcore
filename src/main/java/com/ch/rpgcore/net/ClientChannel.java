@@ -19,6 +19,7 @@ import java.util.UUID;
  *   hello|<버전>                       모드 접속 알림 -> 스킬 칸 정보 전송
  *   open_equipment                     장비창 열기 (G키)
  *   open_skills                        스킬창 열기 (Y키)
+ *   mode_toggle                        전투 모드 켜기/끄기 (` 키)
  *   cast|<0~7>                         스킬 사용 (0~3=1~4, 4=R, 5=F, 6=좌클릭, 7=우클릭)
  *
  * 서버 -> 클라 (모드가 이 채널을 등록한 경우만)
@@ -29,6 +30,7 @@ import java.util.UUID;
  *   cd|<칸>|<남은ms>|<전체ms>            쿨타임
  *   fail|<칸>                            사용 실패 (깜빡임)
  *   hp|<배율>                            RPG 체력 배율 (1.6.0 클라용, 예전 방식)
+ *   mode|<0|1>                           전투 모드 상태 (서버가 정해요)
  *   hpv|<현재>|<최대>|<흡수>              체력바에 보일 실제 체력 숫자 (클라는 1024 에서 잘라서 보여서)
  */
 public final class ClientChannel implements PluginMessageListener {
@@ -74,6 +76,15 @@ public final class ClientChannel implements PluginMessageListener {
             Runnable cast = () -> plugin.skillEngine().cast(player, slot);
             if (Bukkit.isPrimaryThread()) cast.run();
             else Bukkit.getScheduler().runTask(plugin, cast);
+            return;
+        }
+
+        if (text.equals("mode_toggle")) {
+            Runnable t = () -> {
+                if (player.isOnline() && !player.isDead()) plugin.combat().toggle(player);
+            };
+            if (Bukkit.isPrimaryThread()) t.run();
+            else Bukkit.getScheduler().runTask(plugin, t);
             return;
         }
 

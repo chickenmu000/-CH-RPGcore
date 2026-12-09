@@ -48,6 +48,8 @@ public final class ClientState {
     public static boolean skillsReady = false;
     /** 스킬 모드: 켜져 있으면 1~4, R, F, 좌클릭, 우클릭이 스킬 사용 */
     public static boolean skillMode = false;
+    /** 전투 모드가 바뀐 시각 (핫바 ↔ 스킬 바 애니메이션용) */
+    public static long modeChangedAt = 0;
 
     private ClientState() {}
 
@@ -94,6 +96,11 @@ public final class ClientState {
                     if (i < 0 || i >= SKILL_SLOTS) return;
                     skills[i].cooldownEnd = System.currentTimeMillis() + Long.parseLong(p[2]);
                     skills[i].cooldownTotal = Math.max(1, Long.parseLong(p[3]));
+                }
+                case "mode" -> {
+                    boolean on = p[1].equals("1");
+                    if (on != skillMode) modeChangedAt = System.currentTimeMillis();
+                    skillMode = on;
                 }
                 case "hp" -> hpScale = Math.max(1.0, Double.parseDouble(p[1]));
                 case "hpv" -> {

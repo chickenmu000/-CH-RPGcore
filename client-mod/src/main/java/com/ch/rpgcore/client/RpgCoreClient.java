@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.6.1";
+    public static final String VERSION = "1.7.0";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
@@ -76,6 +76,14 @@ public final class RpgCoreClient implements ClientModInitializer {
 
     private static void onStartTick(Minecraft mc) {
         if (!ClientState.skillMode || mc.player == null || mc.screen != null) return;
+        // 전투 모드: 인벤토리(E)·버리기(Q)·핫바 5~9 잠금 (서버도 막아요)
+        while (mc.options.keyInventory.consumeClick()) {
+            mc.gui.setOverlayMessage(Component.literal("§c전투 모드에서는 인벤토리를 열 수 없어요 §7(" + skillModeKeyName() + " 키로 해제)"), false);
+        }
+        while (mc.options.keyDrop.consumeClick()) { }
+        for (int i = 4; i < 9; i++) {
+            while (mc.options.keyHotbarSlots[i].consumeClick()) { }
+        }
         // 1~4
         for (int i = 0; i < 4; i++) {
             while (mc.options.keyHotbarSlots[i].consumeClick()) send("cast|" + i);
@@ -111,13 +119,11 @@ public final class RpgCoreClient implements ClientModInitializer {
         while (skillModeKey.consumeClick()) {
             if (mc.player == null || mc.screen != null) continue;
             if (!ClientState.skillsReady) {
-                mc.gui.setOverlayMessage(Component.literal("§7이 서버에서는 스킬을 쓸 수 없어요"), false);
+                mc.gui.setOverlayMessage(Component.literal("§7이 서버에서는 전투 모드를 쓸 수 없어요"), false);
                 continue;
             }
-            ClientState.skillMode = !ClientState.skillMode;
-            mc.gui.setOverlayMessage(Component.literal(ClientState.skillMode
-                    ? "§6스킬 모드 ON §7- 1~4 · R · F · 좌/우클릭"
-                    : "§7스킬 모드 OFF"), false);
+            // 켜고 끄는 건 서버가 정해요 (무기 쥐여주기·인벤토리 잠금) -> 답장 mode|0/1
+            send("mode_toggle");
         }
     }
 
