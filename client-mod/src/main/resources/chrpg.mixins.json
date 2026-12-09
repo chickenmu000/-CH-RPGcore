@@ -9,7 +9,8 @@
     "ThemedBackgroundMixin",
     "ThemedLabelsMixin",
     "InventoryLabelsMixin",
-    "TooltipStyleMixin"
+    "TooltipStyleMixin",
+    "RpgTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1

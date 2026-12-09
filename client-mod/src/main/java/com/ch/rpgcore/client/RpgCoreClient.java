@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.8.0";
+    public static final String VERSION = "1.9.0";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
@@ -64,6 +64,10 @@ public final class RpgCoreClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(RpgCoreClient::onEndTick);
 
         HudRenderer.register();
+
+        // RPG 장비 카드형 툴팁
+        net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback.EVENT.register(
+                data -> data instanceof RpgTooltip.Data d ? new RpgTooltip(d) : null);
     }
 
     private static boolean serverReady() {

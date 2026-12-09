@@ -10,6 +10,8 @@
 #   weapon: 무기 종류 (type 이 무기일 때 필수) -> 피스톨 / 단검 / 대검 / 스태프 / 하프
 #           무기 종류 = 직업. 스킬은 맞는 무기를 끼고 있어야 장착·사용돼요.
 #   grade: 등급 -> 커먼 / 언커먼 / 레어 / 에픽 / 레전더리 / 미식  (없으면 커먼)
+#   level: 착용 레벨 제한 (마인크래프트 경험치 레벨, 없으면 0)
+#   enhance: 강화 수치 (+N 으로 이름 앞에 표시)
 #   untradeable: true 면 거래 불가 (버리기·상자에 넣기·액자 등 금지, 죽어도 안 떨어짐)
 #   custom-model-data: 리소스팩 모델 번호 (없으면 0)
 #   description: 설명 줄 (스탯 줄 아래에 붙어요)
@@ -113,6 +115,8 @@ items:
     material: GOLDEN_HELMET
     type: 모자
     grade: 미식
+    level: 100
+    enhance: 7
     untradeable: true
     description:
       - "&7마왕을 쓰러뜨린 자만이 쓸 수 있다."
@@ -128,6 +132,7 @@ items:
     type: 무기
     weapon: 대검
     grade: 레전더리
+    level: 60
     stats:
       공격력: 25
       치명타확률: 7.5

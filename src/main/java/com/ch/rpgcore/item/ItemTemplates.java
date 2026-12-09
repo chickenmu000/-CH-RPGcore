@@ -83,6 +83,8 @@ public final class ItemTemplates {
             }
         }
         if (sec.getBoolean("untradeable", false)) RpgItems.setUntradeable(item, true);
+        if (sec.getInt("level", 0) > 0) RpgItems.setLevelReq(item, sec.getInt("level"));
+        if (sec.getInt("enhance", 0) > 0) RpgItems.setEnhance(item, sec.getInt("enhance"));
 
         ConfigurationSection stats = sec.getConfigurationSection("stats");
         if (stats != null) {

@@ -39,6 +39,9 @@ public final class RpgItems {
     private static NamespacedKey untradeableKey;
     private static NamespacedKey combatKey;
     private static NamespacedKey weaponKey;
+    private static NamespacedKey levelKey;
+    private static NamespacedKey enhanceKey;
+    private static NamespacedKey baseNameKey;
     private static final Map<Stat, NamespacedKey> statKeys = new EnumMap<>(Stat.class);
 
     private RpgItems() {}
@@ -50,6 +53,9 @@ public final class RpgItems {
         untradeableKey = new NamespacedKey(plugin, "untradeable");
         combatKey = new NamespacedKey(plugin, "combat_weapon");
         weaponKey = new NamespacedKey(plugin, "weapon_type");
+        levelKey = new NamespacedKey(plugin, "level_req");
+        enhanceKey = new NamespacedKey(plugin, "enhance");
+        baseNameKey = new NamespacedKey(plugin, "base_name");
         for (Stat s : Stat.values()) statKeys.put(s, new NamespacedKey(plugin, "stat_" + s.key()));
     }
 
@@ -88,6 +94,38 @@ public final class RpgItems {
         ItemMeta meta = item.getItemMeta();
         if (type == null) meta.getPersistentDataContainer().remove(weaponKey);
         else meta.getPersistentDataContainer().set(weaponKey, PersistentDataType.STRING, type.name());
+        item.setItemMeta(meta);
+        refresh(item);
+    }
+
+    /** 착용 레벨 제한 (0 = 없음). */
+    public static int getLevelReq(ItemStack item) {
+        return getInt(item, levelKey);
+    }
+
+    public static void setLevelReq(ItemStack item, int level) {
+        setInt(item, levelKey, Math.max(0, level));
+    }
+
+    /** 강화 수치 (+N, 0 = 없음). */
+    public static int getEnhance(ItemStack item) {
+        return getInt(item, enhanceKey);
+    }
+
+    public static void setEnhance(ItemStack item, int enhance) {
+        setInt(item, enhanceKey, Math.max(0, enhance));
+    }
+
+    private static int getInt(ItemStack item, NamespacedKey key) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return 0;
+        Integer v = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.INTEGER);
+        return v == null ? 0 : v;
+    }
+
+    private static void setInt(ItemStack item, NamespacedKey key, int value) {
+        ItemMeta meta = item.getItemMeta();
+        if (value == 0) meta.getPersistentDataContainer().remove(key);
+        else meta.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, value);
         item.setItemMeta(meta);
         refresh(item);
     }
@@ -209,17 +247,26 @@ public final class RpgItems {
         ItemType type = getType(item);
         Grade grade = getGrade(item);
         boolean untradeable = isUntradeable(item);
-        if (type == null && grade == null && !untradeable) return;
+        if (type == null && grade == null && !untradeable && getEnhance(item) == 0) return;
 
         ItemMeta meta = item.getItemMeta();
 
-        // 이름: 글자는 그대로, 색만 등급색
-        if (grade != null) {
-            Component base = meta.displayName();
-            Component name = base != null
-                    ? Component.text(PlainTextComponentSerializer.plainText().serialize(base))
-                    : Component.translatable(item.translationKey());
-            meta.displayName(name.color(grade.color()).decoration(TextDecoration.ITALIC, false));
+        // 이름: 원래 이름(처음 한 번 저장) + 강화 수치, 색은 등급색
+        int enhance = getEnhance(item);
+        if (grade != null || enhance > 0) {
+            PersistentDataContainer pdc = meta.getPersistentDataContainer();
+            String baseName = pdc.get(baseNameKey, PersistentDataType.STRING);
+            if (baseName == null && meta.displayName() != null) {
+                baseName = PlainTextComponentSerializer.plainText().serialize(meta.displayName())
+                        .replaceFirst("^\\+\\d+\\s+", "");
+                pdc.set(baseNameKey, PersistentDataType.STRING, baseName);
+            }
+            Component name = baseName != null ? Component.text(baseName) : Component.translatable(item.translationKey());
+            if (grade != null) name = name.color(grade.color());
+            if (enhance > 0) {
+                name = Component.text("+" + enhance + " ").color(TextColor.color(0xF5D76E)).append(name);
+            }
+            meta.displayName(name.decoration(TextDecoration.ITALIC, false));
         }
 
         List<Component> lore = new ArrayList<>();
@@ -228,7 +275,8 @@ public final class RpgItems {
             if (grade != null) head = head.append(Component.text("◆ " + grade.korean()).color(grade.color()));
             if (type != null) {
                 WeaponType wt = type == ItemType.WEAPON ? getWeaponType(item) : null;
-                String label = type.korean() + (wt != null ? " · " + wt.korean() : "");
+                int lv = getLevelReq(item);
+                String label = type.korean() + (wt != null ? " · " + wt.korean() : "") + (lv > 0 ? " · Lv." + lv : "");
                 head = head.append(Component.text((grade != null ? " · " : "") + label)
                         .color(TextColor.color(0x8A8A96)));
             }

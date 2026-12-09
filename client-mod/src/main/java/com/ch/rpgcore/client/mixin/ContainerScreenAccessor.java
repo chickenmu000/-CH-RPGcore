@@ -17,4 +17,5 @@ public interface ContainerScreenAccessor {
     @Accessor("inventoryLabelX") int chrpg$inventoryLabelX();
     @Accessor("inventoryLabelY") int chrpg$inventoryLabelY();
     @Accessor("playerInventoryTitle") Component chrpg$playerInventoryTitle();
+    @Accessor("hoveredSlot") net.minecraft.world.inventory.Slot chrpg$hoveredSlot();
 }

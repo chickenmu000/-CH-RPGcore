@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public final class Commands implements TabExecutor {
 
     private static final List<String> ADMIN_SUBS =
-            List.of("리로드", "지급", "아이템목록", "장비화", "무기종류", "등급", "거래불가", "스탯부여", "스탯제거", "장비보기", "모드확인");
+            List.of("리로드", "지급", "아이템목록", "장비화", "무기종류", "등급", "레벨제한", "강화", "거래불가", "스탯부여", "스탯제거", "장비보기", "모드확인");
     private static final String GRADES = "커먼, 언커먼, 레어, 에픽, 레전더리, 미식";
 
     private final CHRPGCore plugin;
@@ -140,6 +140,30 @@ public final class Commands implements TabExecutor {
                 RpgItems.setType(hand, type);
                 p.getInventory().setItemInMainHand(hand);
                 plugin.msg(sender, "&a손에 든 아이템을 &f" + type.korean() + " &a장비로 지정했어요.");
+            }
+            case "레벨제한", "강화" -> {
+                Player p = player(sender);
+                if (p == null) return;
+                boolean level = args[0].equals("레벨제한");
+                int value;
+                try {
+                    value = Integer.parseInt(args.length >= 2 ? args[1].replace("+", "").replace("Lv.", "").replace("Lv", "") : "x");
+                } catch (NumberFormatException ex) {
+                    plugin.msg(sender, level ? "&7사용법: /rpg 레벨제한 <레벨> (0 = 없음)" : "&7사용법: /rpg 강화 <수치> (0 = 없음)");
+                    return;
+                }
+                ItemStack hand = hand(p);
+                if (hand == null) return;
+                if (!RpgItems.isEquipment(hand)) {
+                    plugin.msg(sender, "&c장비 아이템이 아니에요. 먼저 /장비생성 으로 만들어 주세요.");
+                    return;
+                }
+                if (level) RpgItems.setLevelReq(hand, value);
+                else RpgItems.setEnhance(hand, value);
+                p.getInventory().setItemInMainHand(hand);
+                plugin.msg(sender, level
+                        ? (value > 0 ? "&a착용 레벨을 Lv." + value + " (으)로 정했어요." : "&e레벨 제한을 없앴어요.")
+                        : (value > 0 ? "&a강화 수치를 +" + value + " (으)로 정했어요." : "&e강화 수치를 없앴어요."));
             }
             case "무기종류" -> {
                 Player p = player(sender);
@@ -257,7 +281,7 @@ public final class Commands implements TabExecutor {
     }
 
     private void usage(CommandSender s) {
-        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 무기종류 | 등급 | 거래불가 | 스탯부여 | 스탯제거 | 장비보기 | 모드확인");
+        plugin.msg(s, "&6/rpg &7리로드 | 지급 | 아이템목록 | 장비화 | 무기종류 | 등급 | 레벨제한 | 강화 | 거래불가 | 스탯부여 | 스탯제거 | 장비보기 | 모드확인");
     }
 
     /** /장비생성 <부위> [등급] [거래불가] — 손에 든 아이템을 장비로. */
