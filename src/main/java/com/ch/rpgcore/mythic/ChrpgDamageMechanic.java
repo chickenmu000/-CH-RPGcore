@@ -25,7 +25,7 @@ import java.io.File;
  *
  * 옵션
  *   ratio (r)   이 타의 비율 %          기본 100
- *   stat  (s)   공격력 / 마력 / auto     기본 auto = 스킬창 스킬의 기준 스탯
+ *   stat  (s)   공격력 / 마력 / auto     기본 auto = 무기 종류 (피스톨·단검·대검 공격력, 스태프·하프 마력)
  *   base  (b)   기본피해                 기본 = 스킬창 스킬의 기본피해 (없으면 0)
  *
  * 피해 = (기본피해 + 기준 스탯) × ratio% , 치명타 적용. 시전자가 플레이어일 때만, 플레이어는 안 맞아요.
@@ -56,7 +56,9 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
 
         Skill last = core.skillEngine().lastCast(player);
         Stat stat = Stat.parse(statOption);
-        if (stat != Stat.ATTACK && stat != Stat.MAGIC) stat = last != null ? last.baseStat() : Stat.ATTACK;
+        if (stat != Stat.ATTACK && stat != Stat.MAGIC) {
+            stat = core.skillEngine().damageStat(player, last != null ? last.baseStat() : Stat.ATTACK);
+        }
         double base = baseOption >= 0 ? baseOption : (last != null ? last.baseDamage() : 0);
 
         Stat finalStat = stat;

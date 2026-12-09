@@ -149,8 +149,9 @@ public final class SkillEngine {
         spawnParticle(fx, s.particle());
         playSound(p, s.sound());
 
+        Stat stat = damageStat(p, s.baseStat());
         for (LivingEntity t : targets) {
-            dealDamage(p, t, s.baseStat(), s.baseDamage(), ratio);
+            dealDamage(p, t, stat, s.baseDamage(), ratio);
             spawnParticle(t.getLocation().add(0, t.getHeight() * 0.5, 0), s.particle());
         }
     }
@@ -163,6 +164,20 @@ public final class SkillEngine {
     public double dealDamage(Player p, LivingEntity t, Stat baseStat, double baseDamage, double ratio) {
         if (t.equals(p) || t.isDead() || t instanceof ArmorStand) return 0;
         double dmg = (baseDamage + plugin.stats().get(p, baseStat)) * ratio / 100.0;
+        return applyDamage(p, t, dmg);
+    }
+
+    /**
+     * 스킬 피해 기준 스탯: 낀 무기 종류로 정해요.
+     *   피스톨·단검·대검 = 공격력, 스태프·하프 = 마력
+     * 무기가 없을 때만 스킬에 설정한 기준(/스킬설정 기준)을 써요.
+     */
+    public Stat damageStat(Player p, Stat skillDefault) {
+        com.ch.rpgcore.equip.WeaponType job = plugin.job(p);
+        return job != null ? job.damageStat() : (skillDefault == null ? Stat.ATTACK : skillDefault);
+    }
+
+    private double applyDamage(Player p, LivingEntity t, double dmg) {
         double critChance = plugin.stats().get(p, Stat.CRIT_CHANCE);
         if (critChance > 0 && ThreadLocalRandom.current().nextDouble() * 100 < critChance) {
             dmg *= Math.max(100, plugin.stats().get(p, Stat.CRIT_DAMAGE)) / 100.0;

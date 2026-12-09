@@ -2,22 +2,32 @@ package com.ch.rpgcore.equip;
 
 import java.util.*;
 
-/** 무기 종류 = 직업. 장비창에 낀 무기의 종류가 그 플레이어의 직업이에요. */
+/**
+ * 무기 종류 = 직업. 장비창에 낀 무기의 종류가 그 플레이어의 직업이에요.
+ * 스킬 피해 기준 스탯: 피스톨·단검·대검 = 공격력 / 스태프·하프 = 마력
+ */
 public enum WeaponType {
 
-    PISTOL("피스톨"),
-    DAGGER("단검"),
-    GREATSWORD("대검"),
-    STAFF("스태프"),
-    HARP("하프");
+    PISTOL("피스톨", false),
+    DAGGER("단검", false),
+    GREATSWORD("대검", false),
+    STAFF("스태프", true),
+    HARP("하프", true);
 
     private final String korean;
+    private final boolean magic;
 
-    WeaponType(String korean) {
+    WeaponType(String korean, boolean magic) {
         this.korean = korean;
+        this.magic = magic;
     }
 
     public String korean() { return korean; }
+
+    /** 스킬 피해에 쓰는 스탯 */
+    public com.ch.rpgcore.stat.Stat damageStat() {
+        return magic ? com.ch.rpgcore.stat.Stat.MAGIC : com.ch.rpgcore.stat.Stat.ATTACK;
+    }
 
     public static WeaponType parse(String text) {
         if (text == null) return null;

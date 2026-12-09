@@ -276,11 +276,11 @@ public final class SkillCommands implements TabExecutor {
             to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name() + "  &8(미식스킬 해제: /스킬설정 미식스킬 -)"));
             return;
         }
-        to.sendMessage(RpgItems.color(" &7기준 스탯: &f" + s.baseStat().display()
-                + "  &7기본피해: &f" + Skill.fmt(s.baseDamage())));
+        to.sendMessage(RpgItems.color(" &7기본피해: &f" + Skill.fmt(s.baseDamage())
+                + "  &8(무기 없을 때 기준: " + s.baseStat().display() + ")"));
         to.sendMessage(RpgItems.color(" &7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText()
                 + ", 합계 " + Skill.fmt(s.totalRatio()) + "%)"));
-        to.sendMessage(RpgItems.color(" &7타당 피해: &f(기본피해 + " + s.baseStat().display() + ") × 비율%"));
+        to.sendMessage(RpgItems.color(" &7타당 피해: &f(기본피해 + 무기 스탯) × 비율% &8(피스톨·단검·대검=공격력, 스태프·하프=마력, 무기 없으면 " + s.baseStat().display() + ")"));
         to.sendMessage(RpgItems.color(" &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초  &7간격: &f" + s.interval() + "틱"));
         to.sendMessage(RpgItems.color(" &7사거리: &f" + Skill.fmt(s.range()) + "  &7각도: &f" + Skill.fmt(s.angle())
                 + "도  &7최대대상: &f" + s.maxTargets()));
