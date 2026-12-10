@@ -212,11 +212,28 @@ public final class ClientState {
         for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
     }
 
-    private static net.minecraft.world.item.ItemStack itemOf(String id) {
-        net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(id);
-        if (rl == null) return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHER_STAR);
-        net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(rl);
+    /** 아이템ID#아이템모델#커스텀모델데이터숫자,..#문자열,.. (뒤쪽은 없어도 돼요) */
+    private static net.minecraft.world.item.ItemStack itemOf(String spec) {
+        String[] f = spec.split("#", -1);
+        net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(f[0]);
+        net.minecraft.world.item.Item item = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(rl);
         if (item == null || item == net.minecraft.world.item.Items.AIR) item = net.minecraft.world.item.Items.NETHER_STAR;
-        return new net.minecraft.world.item.ItemStack(item);
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+        try {
+            if (f.length > 1 && !f[1].isEmpty()) {
+                net.minecraft.resources.Identifier model = net.minecraft.resources.Identifier.tryParse(f[1]);
+                if (model != null) stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, model);
+            }
+            List<Float> floats = new ArrayList<>();
+            List<String> strings = new ArrayList<>();
+            if (f.length > 2 && !f[2].isEmpty()) for (String x : f[2].split(",")) floats.add(Float.parseFloat(x));
+            if (f.length > 3 && !f[3].isEmpty()) for (String x : f[3].split(",")) strings.add(x);
+            if (!floats.isEmpty() || !strings.isEmpty()) {
+                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                        new net.minecraft.world.item.component.CustomModelData(floats, List.of(), strings, List.of()));
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return stack;
     }
 }

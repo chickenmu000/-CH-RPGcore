@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 스킬북: 들고 우클릭하면 스킬을 배워요 (1개 소모).
+ * 스킬북: 들고 웅크리기 + 우클릭하면 스킬창에 등록 (1개 소모, 이미 있으면 등록 안 됨).
  * 누구나 배울 수 있고, 장착·사용할 때 직업(무기 종류)을 확인해요.
  */
 public final class SkillBook implements Listener {
@@ -37,7 +37,9 @@ public final class SkillBook implements Listener {
     }
 
     public static ItemStack create(Skill s, int amount) {
-        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK, Math.max(1, amount));
+        // 스킬 아이콘 아이템을 그대로 스킬북으로 (아이콘이 없으면 마법 부여된 책)
+        ItemStack book = s.hasIconItem() ? s.iconStack() : new ItemStack(Material.ENCHANTED_BOOK);
+        book.setAmount(Math.max(1, Math.min(book.getMaxStackSize(), amount)));
         ItemMeta meta = book.getItemMeta();
         meta.displayName(RpgItems.color("&d스킬북: &f" + s.name()));
         List<Component> lore = new ArrayList<>();
@@ -50,7 +52,7 @@ public final class SkillBook implements Listener {
             for (String line : s.description()) lore.add(RpgItems.color(line));
         }
         lore.add(Component.empty());
-        lore.add(RpgItems.color("&e우클릭: 배우기"));
+        lore.add(RpgItems.color("&e웅크리고 우클릭: 스킬창에 등록"));
         lore.add(RpgItems.color("&8" + s.jobsText() + " 무기를 끼고 있어야 장착·사용할 수 있어요"));
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.values());
@@ -73,6 +75,10 @@ public final class SkillBook implements Listener {
         String name = skillOf(item);
         if (name == null) return;
         e.setCancelled(true);
+        if (!p.isSneaking()) {
+            plugin.actionBar(p, "&e웅크리고 우클릭하면 스킬창에 등록돼요.");
+            return;
+        }
 
         Skill s = plugin.skills().get(name);
         if (s == null) {
@@ -81,7 +87,8 @@ public final class SkillBook implements Listener {
         }
         SkillManager.Data d = plugin.skills().data(p);
         if (plugin.skills().knows(d, s)) {
-            plugin.actionBar(p, "&7이미 배운 스킬이에요.");
+            plugin.actionBar(p, "&c이미 스킬창에 등록된 스킬이에요.");
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.8f);
             return;
         }
         plugin.skills().learn(p.getUniqueId(), s);
@@ -89,7 +96,7 @@ public final class SkillBook implements Listener {
         p.getInventory().setItemInMainHand(item.getAmount() > 0 ? item : null);
         plugin.skillEngine().sendSlots(p);
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
-        plugin.msg(p, "&a새 스킬을 배웠어요: &f" + s.name() + " &7[" + s.jobsText() + "] (Y키로 스킬창)");
+        plugin.msg(p, "&a스킬창에 등록했어요: &f" + s.name() + " &7[" + s.jobsText() + "] (Y키로 스킬창)");
         if (!s.usableBy(plugin.job(p))) {
             plugin.msg(p, "&7이 스킬은 &f" + s.jobsText() + " &7무기를 끼고 있어야 장착·사용할 수 있어요.");
         }

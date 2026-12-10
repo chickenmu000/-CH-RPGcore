@@ -124,7 +124,19 @@ public final class SkillGui implements InventoryHolder {
             lore.addAll(s.description());
         }
         lore.addAll(extra);
-        return simple(s.icon(), namePrefix + s.name(), lore);
+        return styled(s.iconStack(), namePrefix + s.name(), lore);
+    }
+
+    /** 아이템(커스텀 모델 유지)에 이름·설명만 바꿔 씌우기 */
+    static ItemStack styled(ItemStack item, String name, List<String> lore) {
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(RpgItems.color(name));
+        List<Component> l = new ArrayList<>();
+        for (String s : lore) l.add(RpgItems.color(s));
+        meta.lore(l);
+        meta.addItemFlags(ItemFlag.values());
+        item.setItemMeta(meta);
+        return item;
     }
 
     static ItemStack simple(Material mat, String name, List<String> lore) {

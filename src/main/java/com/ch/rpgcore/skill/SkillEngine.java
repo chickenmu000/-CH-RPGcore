@@ -156,7 +156,7 @@ public final class SkillEngine {
         for (int i = 0; i < SkillManager.SLOTS; i++) {
             Skill s = plugin.skills().slotSkill(d, i);
             if (s == null || !plugin.skills().knows(d, s)) sb.append("|-");
-            else sb.append('|').append(clean(s.name())).append('~').append(s.icon().getKey())
+            else sb.append('|').append(clean(s.name())).append('~').append(s.iconSpec())
                     .append('~').append(s.usableBy(job) && s.kind().allows(i) ? '1' : '0');
         }
         plugin.clientChannel().send(p, sb.toString());

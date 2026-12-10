@@ -74,6 +74,11 @@ public final class SkillCommands implements TabExecutor {
                 }
                 selected.put(sender.getName(), rest);
                 plugin.msg(sender, "&a스킬 &f" + rest + " &a을(를) 만들고 선택했어요.");
+                if (sender instanceof Player hp && !hp.getInventory().getItemInMainHand().getType().isAir()) {
+                    sm.get(rest).iconItem(hp.getInventory().getItemInMainHand());
+                    sm.saveSkills();
+                    plugin.msg(sender, "&7손에 든 아이템을 스킬 아이콘·스킬북 모양으로 썼어요.");
+                }
                 plugin.msg(sender, "&7이제 &f/스킬설정 미식스킬 <MythicMobs 스킬 이름> &7으로 연결하세요.");
                 info(sender, sm.get(rest));
             }
@@ -222,6 +227,14 @@ public final class SkillCommands implements TabExecutor {
                     }
                 }
                 case "아이콘" -> {
+                    if (value.isEmpty() || value.equals("손")) {
+                        if (!(sender instanceof Player hp) || hp.getInventory().getItemInMainHand().getType().isAir()) {
+                            plugin.msg(sender, "&c아이콘으로 쓸 아이템을 손에 들고 해 주세요.");
+                            return;
+                        }
+                        s.iconItem(hp.getInventory().getItemInMainHand());
+                        break;
+                    }
                     Material m = Material.matchMaterial(value);
                     if (m == null || !m.isItem() || m.isAir()) {
                         plugin.msg(sender, "&c없는 아이템이에요. 예) BLAZE_POWDER, NETHER_STAR");
@@ -257,7 +270,7 @@ public final class SkillCommands implements TabExecutor {
         to.sendMessage(RpgItems.color(" &7피해 기준: &f" + s.scalingText()
                 + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()) + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
         to.sendMessage(RpgItems.color(" &8피해 = (기본피해 + 기준 스탯) × chrpgdamage{ratio=..}%"));
-        to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name()));
+        to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name() + (s.hasIconItem() ? " &8(손에 든 아이템 그대로)" : "")));
     }
 
     private Skill find(CommandSender sender, String name) {

@@ -3,6 +3,7 @@ package com.ch.rpgcore.skill;
 import com.ch.rpgcore.equip.WeaponType;
 import com.ch.rpgcore.stat.Stat;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
@@ -18,6 +19,8 @@ public final class Skill {
     private double baseDamage = 5;
     private double cooldown = 5;
     private Material icon = Material.NETHER_STAR;
+    /** 스킬 만들 때 손에 들고 있던 아이템 (커스텀 모델 그대로). 없으면 icon 재질만. */
+    private ItemStack iconItem = null;
     private List<String> description = new ArrayList<>();
     /** MythicMobs 스킬 이름 (필수). 모양·타수·이펙트는 MythicMobs 가 맡아요. */
     private String mythicSkill = null;
@@ -39,8 +42,49 @@ public final class Skill {
     public double cooldown() { return cooldown; }
     public void cooldown(double v) { cooldown = v; }
     public long cooldownMillis() { return Math.round(cooldown * 1000); }
-    public Material icon() { return icon; }
-    public void icon(Material v) { icon = v; }
+    public Material icon() { return iconItem != null ? iconItem.getType() : icon; }
+    public void icon(Material v) { icon = v; iconItem = null; }
+    /** 손에 든 아이템을 아이콘으로 (1개로 복사) */
+    public void iconItem(ItemStack v) {
+        if (v == null || v.getType().isAir()) return;
+        iconItem = v.clone();
+        iconItem.setAmount(1);
+        icon = iconItem.getType();
+    }
+    public boolean hasIconItem() { return iconItem != null; }
+    /** 아이콘 아이템 복사본 (스킬창·스킬북 바탕) */
+    public ItemStack iconStack() {
+        return iconItem != null ? iconItem.clone() : new ItemStack(icon);
+    }
+
+    /**
+     * 클라 모드 스킬 바용 아이콘: 아이템ID#아이템모델#커스텀모델데이터숫자,..#문자열,..
+     * (예: minecraft:paper#myserver:fire_slash##)
+     */
+    public String iconSpec() {
+        StringBuilder sb = new StringBuilder(icon().getKey().toString());
+        String model = "", floats = "", strings = "";
+        if (iconItem != null && iconItem.hasItemMeta()) {
+            org.bukkit.inventory.meta.ItemMeta meta = iconItem.getItemMeta();
+            try {
+                if (meta.hasItemModel() && meta.getItemModel() != null) model = meta.getItemModel().toString();
+            } catch (Throwable ignored) {
+            }
+            try {
+                if (meta.hasCustomModelData()) {
+                    var cmd = meta.getCustomModelDataComponent();
+                    StringBuilder f = new StringBuilder();
+                    for (Float x : cmd.getFloats()) f.append(f.length() > 0 ? "," : "").append(x);
+                    floats = f.toString();
+                    StringBuilder st = new StringBuilder();
+                    for (String x : cmd.getStrings()) st.append(st.length() > 0 ? "," : "").append(x.replaceAll("[#,|~]", ""));
+                    strings = st.toString();
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return sb.append('#').append(model).append('#').append(floats).append('#').append(strings).toString();
+    }
     public List<String> description() { return description; }
     public void description(List<String> v) { description = new ArrayList<>(v); }
     public String mythicSkill() { return mythicSkill; }
@@ -80,7 +124,8 @@ public final class Skill {
         m.put("jobs", jobNames);
         m.put("base-damage", baseDamage);
         m.put("cooldown", cooldown);
-        m.put("icon", icon.name());
+        m.put("icon", icon().name());
+        if (iconItem != null) m.put("icon-item", iconItem);
         m.put("description", new ArrayList<>(description));
         m.put("mythic-skill", mythicSkill == null ? "-" : mythicSkill);
         return m;
@@ -94,6 +139,7 @@ public final class Skill {
         s.cooldown = num(m.get("cooldown"), 5);
         Material mat = Material.matchMaterial(str(m.get("icon"), "NETHER_STAR"));
         if (mat != null && mat.isItem() && !mat.isAir()) s.icon = mat;
+        if (m.get("icon-item") instanceof ItemStack it) s.iconItem(it);
         s.mythicSkill(str(m.get("mythic-skill"), "-"));
         s.scaling(Stat.parse(str(m.get("scaling"), "무기"))); // 예전 스킬은 "무기에 따라"
         SkillKind k = SkillKind.parse(str(m.get("kind"), "일반"));
