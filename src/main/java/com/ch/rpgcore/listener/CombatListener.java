@@ -39,6 +39,11 @@ public final class CombatListener implements Listener {
 
         // 전투 모드에서 MythicMobs 스킬의 damage{a=N} -> N% 스탯 피해 (chrpgdamage 안 써도 돼요)
         //   전투 모드에서는 좌클릭이 스킬이라 맨손·무기 평타가 없어서, 플레이어가 준 피해 = 스킬 피해
+        if (attacker != null && e.getDamager() == attacker && victim instanceof Player
+                && plugin.combat().isActive(attacker) && plugin.skillEngine().recentSkill(attacker) != null) {
+            e.setCancelled(true); // 스킬은 플레이어를 맞히지 않아요
+            return;
+        }
         if (attacker != null && e.getDamager() == attacker && victim instanceof LivingEntity target
                 && !(victim instanceof Player) && plugin.combat().isActive(attacker)) {
             com.ch.rpgcore.skill.Skill skill = plugin.skillEngine().recentSkill(attacker);
