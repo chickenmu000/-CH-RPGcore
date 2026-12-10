@@ -118,9 +118,7 @@ public final class SkillGui implements InventoryHolder {
         };
         lore.add(kindColor + "[" + s.kind().korean() + "]  &7직업: &f" + s.jobsText());
         lore.add("&7피해: &f" + s.scalingText() + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()));
-        if (!s.usesMythic()) lore.add("&7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText() + ")");
-        lore.add(s.usesMythic() ? "&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"
-                : "&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초  &7사거리: &f" + Skill.fmt(s.range()));
+        lore.add("&7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초");
         if (!s.description().isEmpty()) {
             lore.add("");
             lore.addAll(s.description());

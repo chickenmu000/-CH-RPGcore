@@ -176,4 +176,22 @@ public final class SkillManager {
         }
         saveData(uuid);
     }
+
+    /** 종류가 바뀐 스킬을 안 맞는 칸에서 빼기 (접속 중인 플레이어). 뺀 칸 수. */
+    public int unequipMismatched(Skill s) {
+        int n = 0;
+        for (Map.Entry<UUID, Data> e : data.entrySet()) {
+            Data d = e.getValue();
+            boolean changed = false;
+            for (int i = 0; i < SLOTS; i++) {
+                if (d.slots[i] != null && key(d.slots[i]).equals(key(s.name())) && !s.kind().allows(i)) {
+                    d.slots[i] = null;
+                    changed = true;
+                    n++;
+                }
+            }
+            if (changed) saveData(e.getKey());
+        }
+        return n;
+    }
 }

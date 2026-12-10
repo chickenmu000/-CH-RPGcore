@@ -33,8 +33,7 @@ import java.util.stream.Collectors;
 public final class SkillCommands implements TabExecutor {
 
     private static final List<String> FIELDS = List.of(
-            "종류", "직업", "타수", "기준", "기본피해", "쿨타임", "간격", "사거리", "각도", "최대대상",
-            "미식스킬", "파티클", "소리", "아이콘", "설명추가", "설명초기화");
+            "미식스킬", "종류", "직업", "기준", "기본피해", "쿨타임", "아이콘", "설명추가", "설명초기화");
 
     private final CHRPGCore plugin;
     /** 관리자별로 고른 스킬 이름 */
@@ -75,7 +74,7 @@ public final class SkillCommands implements TabExecutor {
                 }
                 selected.put(sender.getName(), rest);
                 plugin.msg(sender, "&a스킬 &f" + rest + " &a을(를) 만들고 선택했어요.");
-                plugin.msg(sender, "&7이제 &f/스킬설정 타수 50 50 150 &7처럼 설정하세요.");
+                plugin.msg(sender, "&7이제 &f/스킬설정 미식스킬 <MythicMobs 스킬 이름> &7으로 연결하세요.");
                 info(sender, sm.get(rest));
             }
             case "스킬선택" -> {
@@ -100,8 +99,9 @@ public final class SkillCommands implements TabExecutor {
                 }
                 plugin.msg(sender, "&6스킬 " + sm.all().size() + "개");
                 for (Skill s : sm.all()) {
-                    sender.sendMessage(RpgItems.color(" &f" + s.name() + " &8- " + s.baseStat().display()
-                            + ", " + s.hits().size() + "타 (" + s.hitsText() + "), 쿨 " + Skill.fmt(s.cooldown()) + "초"));
+                    sender.sendMessage(RpgItems.color(" &f" + s.name() + " &8- [" + s.kind().korean() + "] "
+                            + (s.usesMythic() ? "&d" + s.mythicSkill() : "&c미식스킬 없음") + "&8, "
+                            + s.scalingText() + ", 쿨 " + Skill.fmt(s.cooldown()) + "초, " + s.jobsText()));
                 }
             }
             case "스킬삭제" -> {
@@ -169,22 +169,37 @@ public final class SkillCommands implements TabExecutor {
         String value = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
         try {
             switch (field) {
-                case "타수" -> {
+                case "종류" -> {
+                    SkillKind k = SkillKind.parse(value);
+                    if (k == null) {
+                        plugin.msg(sender, "&c종류는 일반, 궁극기, 기본공격 중 하나예요.");
+                        return;
+                    }
+                    s.kind(k);
+                    // 이미 장착한 칸이 새 종류와 안 맞으면 빼요
+                    int removed = plugin.skills().unequipMismatched(s);
+                    if (removed > 0) plugin.msg(sender, "&7안 맞는 칸에 장착돼 있던 " + removed + "곳에서 뺐어요.");
+                }
+                case "직업" -> {
                     if (args.length < 2) {
-                        usage(sender, "/스킬설정 타수 <1타 비율%> <2타 비율%> ...   예) /스킬설정 타수 50 50 150");
+                        usage(sender, "/스킬설정 직업 <무기 종류...|전체>   예) /스킬설정 직업 대검 단검");
                         return;
                     }
-                    List<Double> hits = new ArrayList<>();
-                    for (int i = 1; i < args.length; i++) {
-                        double v = Double.parseDouble(args[i].replace("%", "").replace(",", ""));
-                        if (v < 0) throw new NumberFormatException();
-                        hits.add(v);
+                    if (args[1].equals("전체") || args[1].equalsIgnoreCase("all")) {
+                        s.jobs(List.of());
+                    } else {
+                        List<com.ch.rpgcore.equip.WeaponType> jobs = new ArrayList<>();
+                        for (int i = 1; i < args.length; i++) {
+                            com.ch.rpgcore.equip.WeaponType w = com.ch.rpgcore.equip.WeaponType.parse(args[i].replace(",", ""));
+                            if (w == null) {
+                                plugin.msg(sender, "&c'" + args[i] + "' 은(는) 무기 종류가 아니에요. ("
+                                        + com.ch.rpgcore.equip.WeaponType.allKorean() + ", 전체)");
+                                return;
+                            }
+                            jobs.add(w);
+                        }
+                        s.jobs(jobs);
                     }
-                    if (hits.size() > 50) {
-                        plugin.msg(sender, "&c타수는 50타까지 가능해요.");
-                        return;
-                    }
-                    s.hits(hits);
                 }
                 case "기준" -> {
                     if (value.equals("무기") || value.equals("자동") || value.equalsIgnoreCase("auto")) {
@@ -200,18 +215,12 @@ public final class SkillCommands implements TabExecutor {
                 }
                 case "기본피해" -> s.baseDamage(Math.max(0, Double.parseDouble(value)));
                 case "쿨타임" -> s.cooldown(Math.max(0, Double.parseDouble(value.replace("초", ""))));
-                case "간격" -> s.interval(Math.max(1, Integer.parseInt(value.replace("틱", ""))));
-                case "사거리" -> s.range(Math.max(0.5, Math.min(32, Double.parseDouble(value))));
-                case "각도" -> s.angle(Math.max(1, Math.min(360, Double.parseDouble(value.replace("도", "")))));
-                case "최대대상" -> s.maxTargets(Math.max(1, Math.min(100, Integer.parseInt(value))));
                 case "미식스킬" -> {
                     s.mythicSkill(value);
                     if (s.usesMythic() && !plugin.mythic().available()) {
                         plugin.msg(sender, "&e주의: 서버에 MythicMobs 가 없어서 지금은 쓸 수 없어요.");
                     }
                 }
-                case "파티클" -> s.particle(value.isEmpty() ? "sweep_attack" : value.toLowerCase(Locale.ROOT));
-                case "소리" -> s.sound(value.isEmpty() ? "-" : value.toLowerCase(Locale.ROOT));
                 case "아이콘" -> {
                     Material m = Material.matchMaterial(value);
                     if (m == null || !m.isItem() || m.isAir()) {
@@ -243,25 +252,12 @@ public final class SkillCommands implements TabExecutor {
 
     private void info(CommandSender to, Skill s) {
         to.sendMessage(RpgItems.color("&6&l── " + s.name() + " ── &7[" + s.kind().korean() + "]  &7직업: &f" + s.jobsText()));
-        if (s.usesMythic()) {
-            to.sendMessage(RpgItems.color(" &dMythicMobs 스킬: &f" + s.mythicSkill()
-                    + " &8(모양·타수·비율은 MythicMobs 의 chrpgdamage{ratio=..} 가 정해요)"));
-            to.sendMessage(RpgItems.color(" &7피해 기준: &f" + s.scalingText()
-                    + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()) + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
-            to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name() + "  &8(미식스킬 해제: /스킬설정 미식스킬 -)"));
-            return;
-        }
-        to.sendMessage(RpgItems.color(" &7기본피해: &f" + Skill.fmt(s.baseDamage())));
-        to.sendMessage(RpgItems.color(" &7타수: &f" + s.hits().size() + "타 &8(" + s.hitsText()
-                + ", 합계 " + Skill.fmt(s.totalRatio()) + "%)"));
+        to.sendMessage(RpgItems.color(" &dMythicMobs 스킬: " + (s.usesMythic() ? "&f" + s.mythicSkill()
+                : "&c없음 &7(/스킬설정 미식스킬 <이름>)")));
         to.sendMessage(RpgItems.color(" &7피해 기준: &f" + s.scalingText()
-                + (s.scaling() == null ? " &8(피스톨·단검·대검=공격력, 스태프·하프=마력)" : "")));
-        to.sendMessage(RpgItems.color(" &7타당 피해: &f(기본피해 + 기준 스탯) × 비율%"));
-        to.sendMessage(RpgItems.color(" &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초  &7간격: &f" + s.interval() + "틱"));
-        to.sendMessage(RpgItems.color(" &7사거리: &f" + Skill.fmt(s.range()) + "  &7각도: &f" + Skill.fmt(s.angle())
-                + "도  &7최대대상: &f" + s.maxTargets()));
-        to.sendMessage(RpgItems.color(" &7파티클: &f" + s.particle() + "  &7소리: &f" + s.sound()
-                + "  &7아이콘: &f" + s.icon().name()));
+                + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()) + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
+        to.sendMessage(RpgItems.color(" &8피해 = (기본피해 + 기준 스탯) × chrpgdamage{ratio=..}%"));
+        to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name()));
     }
 
     private Skill find(CommandSender sender, String name) {

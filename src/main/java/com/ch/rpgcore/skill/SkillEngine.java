@@ -2,19 +2,14 @@ package com.ch.rpgcore.skill;
 
 import com.ch.rpgcore.CHRPGCore;
 import com.ch.rpgcore.stat.Stat;
-import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
-import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.entity.*;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.Vector;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** 스킬 시전: 쿨타임 확인 -> 타수만큼 전방 범위 공격. */
+/** 스킬 시전: 쿨타임·직업 확인 -> MythicMobs 스킬 실행. 피해는 chrpgdamage 메카닉이 dealDamage 로. */
 public final class SkillEngine {
 
     /** 스킬 피해를 주는 중이면 true (CombatListener 가 공격력·치명타를 또 더하지 않게). */
@@ -82,78 +77,27 @@ public final class SkillEngine {
             return;
         }
 
-        // MythicMobs 스킬로 연결된 스킬
-        if (s.usesMythic()) {
-            if (!plugin.mythic().available()) {
-                plugin.actionBar(p, "&cMythicMobs 가 없어서 이 스킬을 쓸 수 없어요.");
-                plugin.getLogger().warning("'" + s.name() + "' 은 MythicMobs 스킬(" + s.mythicSkill() + ")을 쓰는데 MythicMobs 가 없어요.");
-                return;
-            }
-            lastCast.put(p.getUniqueId(), s);
-            if (!plugin.mythic().cast(p, s.mythicSkill())) {
-                plugin.actionBar(p, "&c스킬을 실행하지 못했어요.");
-                plugin.getLogger().warning("MythicMobs 스킬 '" + s.mythicSkill() + "' 을(를) 찾지 못했어요. (스킬: " + s.name() + ")");
-                return;
-            }
-            long cd = cooldownOf(p, s);
-            d.cooldownEnds.put(SkillManager.key(s.name()), now + cd);
-            sendCooldown(p, slot, cd, cd);
+        // 모든 스킬은 MythicMobs 스킬로 실행돼요
+        if (!s.usesMythic()) {
+            plugin.actionBar(p, "&c" + s.name() + " 에 MythicMobs 스킬이 연결되지 않았어요.");
+            plugin.getLogger().warning("'" + s.name() + "' 스킬에 MythicMobs 스킬이 없어요. (/스킬설정 미식스킬 <이름>)");
+            plugin.clientChannel().send(p, "fail|" + slot);
             return;
         }
-
+        if (!plugin.mythic().available()) {
+            plugin.actionBar(p, "&cMythicMobs 가 없어서 스킬을 쓸 수 없어요.");
+            plugin.getLogger().warning("'" + s.name() + "' 은 MythicMobs 스킬(" + s.mythicSkill() + ")을 쓰는데 MythicMobs 가 없어요.");
+            return;
+        }
         lastCast.put(p.getUniqueId(), s);
+        if (!plugin.mythic().cast(p, s.mythicSkill())) {
+            plugin.actionBar(p, "&c스킬을 실행하지 못했어요.");
+            plugin.getLogger().warning("MythicMobs 스킬 '" + s.mythicSkill() + "' 을(를) 찾지 못했어요. (스킬: " + s.name() + ")");
+            return;
+        }
         long cd = cooldownOf(p, s);
         d.cooldownEnds.put(SkillManager.key(s.name()), now + cd);
         sendCooldown(p, slot, cd, cd);
-
-        List<Double> hits = new ArrayList<>(s.hits());
-        int interval = Math.max(1, s.interval());
-        new BukkitRunnable() {
-            int i = 0;
-
-            @Override
-            public void run() {
-                if (i >= hits.size() || !p.isOnline() || p.isDead()) {
-                    cancel();
-                    return;
-                }
-                hit(p, s, hits.get(i));
-                i++;
-                if (i >= hits.size()) cancel();
-            }
-        }.runTaskTimer(plugin, 0L, interval);
-    }
-
-    private void hit(Player p, Skill s, double ratio) {
-
-        Location eye = p.getEyeLocation();
-        Vector look = eye.getDirection().normalize();
-        double cosLimit = Math.cos(Math.toRadians(Math.max(1, Math.min(360, s.angle())) / 2.0));
-
-        List<LivingEntity> targets = new ArrayList<>();
-        for (Entity e : p.getWorld().getNearbyEntities(eye, s.range() + 1, s.range() + 1, s.range() + 1)) {
-            if (!(e instanceof LivingEntity le) || e.equals(p) || e instanceof Player
-                    || e instanceof ArmorStand || le.isDead() || le.isInvulnerable()) continue;
-            Location c = le.getLocation().add(0, le.getHeight() / 2, 0);
-            Vector to = c.toVector().subtract(eye.toVector());
-            double dist = to.length();
-            if (dist > s.range() + le.getWidth() / 2) continue;
-            if (dist > 0.6 && s.angle() < 360 && to.normalize().dot(look) < cosLimit) continue;
-            targets.add(le);
-        }
-        targets.sort(Comparator.comparingDouble(t -> t.getLocation().distanceSquared(eye)));
-        if (targets.size() > s.maxTargets()) targets = targets.subList(0, Math.max(0, s.maxTargets()));
-
-        // 연출 (대상이 없어도 휘두르는 느낌)
-        Location fx = eye.clone().add(look.clone().multiply(Math.min(2, s.range())));
-        spawnParticle(fx, s.particle());
-        playSound(p, s.sound());
-
-        Stat stat = damageStat(p, s);
-        for (LivingEntity t : targets) {
-            dealDamage(p, t, stat, s.baseDamage(), ratio);
-            spawnParticle(t.getLocation().add(0, t.getHeight() * 0.5, 0), s.particle());
-        }
     }
 
     /**
@@ -196,17 +140,6 @@ public final class SkillEngine {
         }
         t.setNoDamageTicks(0);
         return dmg;
-    }
-
-    private void spawnParticle(Location at, String name) {
-        Particle particle = Registry.PARTICLE_TYPE.get(NamespacedKey.minecraft(name.toLowerCase(Locale.ROOT)));
-        if (particle == null || particle.getDataType() != Void.class) particle = Particle.CRIT;
-        at.getWorld().spawnParticle(particle, at, 3, 0.2, 0.2, 0.2, 0);
-    }
-
-    private void playSound(Player p, String sound) {
-        if (sound == null || sound.isEmpty() || sound.equals("-")) return;
-        p.getWorld().playSound(p.getLocation(), sound.toLowerCase(Locale.ROOT), 0.8f, 1.0f);
     }
 
     // ── 클라 모드로 보내기 ────────────────────────────────────────────
