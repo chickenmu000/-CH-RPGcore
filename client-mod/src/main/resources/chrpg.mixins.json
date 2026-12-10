@@ -10,7 +10,8 @@
     "ThemedLabelsMixin",
     "InventoryLabelsMixin",
     "TooltipStyleMixin",
-    "RpgTooltipMixin"
+    "RpgTooltipMixin",
+    "FovCaptureMixin"
   ],
   "injectors": {
     "defaultRequire": 1

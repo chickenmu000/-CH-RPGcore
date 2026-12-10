@@ -131,6 +131,7 @@ public final class ClientState {
                     skillMode = on;
                 }
                 case "upg" -> upgrade = parseUpgrade(p);
+                case "mob", "mobx" -> MobPlates.handle(p);
                 case "upg_result" -> {
                     upgradeSuccess = p.length > 1 && p[1].equals("1");
                     upgradeResultAt = System.currentTimeMillis();
@@ -203,6 +204,7 @@ public final class ClientState {
         skillMode = false;
         hpScale = 1.0;
         hasServerHp = false;
+        MobPlates.mobs.clear();
         for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
     }
 
