@@ -18,4 +18,28 @@ final class MythicBridge {
     static boolean cast(Player player, String skill) {
         return MythicBukkit.inst().getAPIHelper().castSkill(player, skill);
     }
+
+    static boolean isSkill(String name) {
+        return MythicBukkit.inst().getSkillManager().getSkill(name).isPresent();
+    }
+
+    static boolean isMob(String name) {
+        return MythicBukkit.inst().getMobManager().getMythicMob(name).isPresent();
+    }
+
+    /** MythicMobs 몹 소환, 주인 = 플레이어 (몹 스킬 안의 chrpgdamage 가 주인 스탯으로) */
+    static org.bukkit.entity.Entity spawn(Player owner, String name, org.bukkit.Location at) {
+        var mm = MythicBukkit.inst().getMobManager().getMythicMob(name).orElse(null);
+        if (mm == null) return null;
+        io.lumine.mythic.core.mobs.ActiveMob am = mm.spawn(io.lumine.mythic.bukkit.BukkitAdapter.adapt(at), 1);
+        if (am == null) return null;
+        am.setOwner(owner.getUniqueId());
+        return am.getEntity().getBukkitEntity();
+    }
+
+    /** 몹의 주인 플레이어 UUID (없으면 null) */
+    static java.util.UUID owner(org.bukkit.entity.Entity e) {
+        var am = MythicBukkit.inst().getMobManager().getActiveMob(e.getUniqueId()).orElse(null);
+        return am == null ? null : am.getOwner().orElse(null);
+    }
 }

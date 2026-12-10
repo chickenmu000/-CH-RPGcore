@@ -51,6 +51,12 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
         if (core == null) return SkillResult.SUCCESS;
         Entity casterEntity = data.getCaster().getEntity().getBukkitEntity();
         Entity targetEntity = target.getBukkitEntity();
+        // 스킬로 소환한 몹(투사체 등)이 쓰면 주인 플레이어의 스탯으로
+        if (!(casterEntity instanceof Player)) {
+            java.util.UUID owner = core.mythic().owner(casterEntity);
+            Player op = owner == null ? null : Bukkit.getPlayer(owner);
+            if (op != null) casterEntity = op;
+        }
         if (!(casterEntity instanceof Player player)) return SkillResult.SUCCESS;
         if (!(targetEntity instanceof LivingEntity living) || targetEntity instanceof Player) return SkillResult.SUCCESS;
 

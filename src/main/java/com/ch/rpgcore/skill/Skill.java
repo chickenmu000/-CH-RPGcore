@@ -25,6 +25,11 @@ public final class Skill {
     /** MythicMobs 스킬 이름 (필수). 모양·타수·이펙트는 MythicMobs 가 맡아요. */
     private String mythicSkill = null;
     private SkillKind kind = SkillKind.NORMAL;
+    // MythicMobs "몹" 을 연결했을 때: 몹을 소환해서 앞으로 날려요
+    private double speed = 15;      // 초당 블록 (0 = 날리지 않고 앞에 소환만)
+    private double distance = 20;   // 최대 거리 (블록)
+    private double hitRatio = 100;  // 맞은 몬스터에게 주는 비율 % (0 = 피해 없음, 몹 스킬의 chrpgdamage 만)
+    private boolean pierce = false; // 관통
     /** 피해 기준 스탯. null = 무기에 따라 (피스톨·단검·대검 공격력, 스태프·하프 마력) */
     private Stat scaling = null;
     /** 쓸 수 있는 직업(무기 종류). 비어 있으면 모든 직업. */
@@ -91,6 +96,14 @@ public final class Skill {
     public void mythicSkill(String v) { mythicSkill = (v == null || v.isBlank() || v.equals("-")) ? null : v.trim(); }
     public boolean usesMythic() { return mythicSkill != null; }
     public SkillKind kind() { return kind; }
+    public double speed() { return speed; }
+    public void speed(double v) { speed = v; }
+    public double distance() { return distance; }
+    public void distance(double v) { distance = v; }
+    public double hitRatio() { return hitRatio; }
+    public void hitRatio(double v) { hitRatio = v; }
+    public boolean pierce() { return pierce; }
+    public void pierce(boolean v) { pierce = v; }
     public Stat scaling() { return scaling; }
     public void scaling(Stat v) { scaling = (v == Stat.ATTACK || v == Stat.MAGIC) ? v : null; }
     /** "공격력 비례" / "마력 비례" / "무기에 따라" */
@@ -128,6 +141,10 @@ public final class Skill {
         if (iconItem != null) m.put("icon-item", iconItem);
         m.put("description", new ArrayList<>(description));
         m.put("mythic-skill", mythicSkill == null ? "-" : mythicSkill);
+        m.put("mob-speed", speed);
+        m.put("mob-distance", distance);
+        m.put("mob-ratio", hitRatio);
+        m.put("mob-pierce", pierce);
         return m;
     }
 
@@ -141,6 +158,10 @@ public final class Skill {
         if (mat != null && mat.isItem() && !mat.isAir()) s.icon = mat;
         if (m.get("icon-item") instanceof ItemStack it) s.iconItem(it);
         s.mythicSkill(str(m.get("mythic-skill"), "-"));
+        s.speed = num(m.get("mob-speed"), 15);
+        s.distance = num(m.get("mob-distance"), 20);
+        s.hitRatio = num(m.get("mob-ratio"), 100);
+        s.pierce = Boolean.parseBoolean(str(m.get("mob-pierce"), "false"));
         s.scaling(Stat.parse(str(m.get("scaling"), "무기"))); // 예전 스킬은 "무기에 따라"
         SkillKind k = SkillKind.parse(str(m.get("kind"), "일반"));
         if (k != null) s.kind = k;

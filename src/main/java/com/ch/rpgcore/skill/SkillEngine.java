@@ -90,14 +90,88 @@ public final class SkillEngine {
             return;
         }
         lastCast.put(p.getUniqueId(), s);
-        if (!plugin.mythic().cast(p, s.mythicSkill())) {
+        boolean ok;
+        if (plugin.mythic().isSkill(s.mythicSkill())) {
+            ok = plugin.mythic().cast(p, s.mythicSkill());
+        } else if (plugin.mythic().isMob(s.mythicSkill())) {
+            ok = launchMob(p, s);
+        } else {
+            ok = false;
+        }
+        if (!ok) {
             plugin.actionBar(p, "&c스킬을 실행하지 못했어요.");
-            plugin.getLogger().warning("MythicMobs 스킬 '" + s.mythicSkill() + "' 을(를) 찾지 못했어요. (스킬: " + s.name() + ")");
+            plugin.getLogger().warning("MythicMobs 스킬·몹 '" + s.mythicSkill() + "' 을(를) 찾지 못했어요. (스킬: " + s.name() + ")");
             return;
         }
         long cd = cooldownOf(p, s);
         d.cooldownEnds.put(SkillManager.key(s.name()), now + cd);
         sendCooldown(p, slot, cd, cd);
+    }
+
+    /**
+     * MythicMobs 몹을 스킬로: 눈앞에 소환해서 바라보는 방향으로 날려요.
+     * 몬스터에 닿으면 (기본피해 + 기준 스탯) × 비율% 피해, 관통이 아니면 사라져요.
+     * 블록에 닿거나 사거리 끝에 가면 사라져요. 속도 0 이면 소환만 (몹 스킬이 알아서).
+     */
+    private boolean launchMob(Player p, Skill s) {
+        org.bukkit.Location eye = p.getEyeLocation();
+        org.bukkit.util.Vector dir = eye.getDirection().normalize();
+        org.bukkit.Location start = eye.clone().add(dir.clone().multiply(1.2));
+        Entity mob = plugin.mythic().spawn(p, s.mythicSkill(), start.clone().subtract(0, 1.6, 0));
+        if (mob == null) return false;
+        double yOff = mob instanceof ArmorStand as ? (as.isSmall() ? 0.75 : 1.6) : mob.getHeight() / 2;
+        place(mob, start, dir, yOff);
+        if (s.speed() <= 0) return true;
+
+        Stat stat = damageStat(p, s);
+        double perTick = s.speed() / 20.0;
+        Set<UUID> hit = new HashSet<>();
+        new org.bukkit.scheduler.BukkitRunnable() {
+            final org.bukkit.Location pos = start.clone();
+            double moved = 0;
+
+            @Override
+            public void run() {
+                if (!mob.isValid() || !p.isOnline()) {
+                    end();
+                    return;
+                }
+                // 한 틱에 여러 번 나눠 움직여서 빠른 몹도 몬스터를 지나치지 않게
+                int steps = Math.max(1, (int) Math.ceil(perTick / 0.5));
+                for (int k = 0; k < steps; k++) {
+                    pos.add(dir.clone().multiply(perTick / steps));
+                    moved += perTick / steps;
+                    if (pos.getBlock().getType().isSolid() || moved >= s.distance()) {
+                        place(mob, pos, dir, yOff);
+                        end();
+                        return;
+                    }
+                    for (Entity e : pos.getWorld().getNearbyEntities(pos, 1.0, 1.0, 1.0)) {
+                        if (!(e instanceof LivingEntity le) || e.equals(mob) || e instanceof Player
+                                || e instanceof ArmorStand || le.isDead() || !hit.add(e.getUniqueId())) continue;
+                        if (s.hitRatio() > 0) dealDamage(p, le, stat, s.baseDamage(), s.hitRatio());
+                        if (!s.pierce()) {
+                            place(mob, pos, dir, yOff);
+                            end();
+                            return;
+                        }
+                    }
+                }
+                place(mob, pos, dir, yOff);
+            }
+
+            void end() {
+                cancel();
+                if (mob.isValid()) mob.remove();
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+        return true;
+    }
+
+    private static void place(Entity mob, org.bukkit.Location center, org.bukkit.util.Vector dir, double yOff) {
+        org.bukkit.Location to = center.clone().subtract(0, yOff, 0);
+        to.setDirection(dir);
+        mob.teleport(to);
     }
 
     /**

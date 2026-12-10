@@ -43,4 +43,43 @@ public final class MythicHook {
             return false;
         }
     }
+
+    /** 스킬 이름인지 */
+    public boolean isSkill(String name) {
+        if (!available || name == null) return false;
+        try {
+            return MythicBridge.isSkill(name);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 몹 이름인지 */
+    public boolean isMob(String name) {
+        if (!available || name == null) return false;
+        try {
+            return MythicBridge.isMob(name);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public org.bukkit.entity.Entity spawn(Player owner, String mob, org.bukkit.Location at) {
+        if (!available) return null;
+        try {
+            return MythicBridge.spawn(owner, mob, at);
+        } catch (Throwable t) {
+            plugin.getLogger().log(Level.WARNING, "MythicMobs 몹 소환 오류: " + mob, t);
+            return null;
+        }
+    }
+
+    public java.util.UUID owner(org.bukkit.entity.Entity e) {
+        if (!available) return null;
+        try {
+            return MythicBridge.owner(e);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
 }
