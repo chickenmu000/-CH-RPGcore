@@ -50,6 +50,7 @@ public final class MythicHook {
         try {
             return MythicBridge.isSkill(name);
         } catch (Throwable t) {
+            plugin.getLogger().log(Level.WARNING, "MythicMobs 스킬 확인 오류: " + name, t);
             return false;
         }
     }
@@ -60,6 +61,7 @@ public final class MythicHook {
         try {
             return MythicBridge.isMob(name);
         } catch (Throwable t) {
+            plugin.getLogger().log(Level.WARNING, "MythicMobs 몹 확인 오류: " + name, t);
             return false;
         }
     }

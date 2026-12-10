@@ -37,8 +37,18 @@ public final class SkillEngine {
         return lastCast.get(p.getUniqueId());
     }
 
+    private final Map<UUID, Long> lastCastAt = new HashMap<>();
+
+    /** 20초 안에 쓴 스킬 (MythicMobs 스킬의 damage 를 스탯 피해로 바꿀 때) */
+    public Skill recentSkill(Player p) {
+        Long at = lastCastAt.get(p.getUniqueId());
+        if (at == null || System.currentTimeMillis() - at > 20_000) return null;
+        return lastCast.get(p.getUniqueId());
+    }
+
     public void forget(UUID uuid) {
         lastCast.remove(uuid);
+        lastCastAt.remove(uuid);
     }
 
     /** 칸 번호 0~7 (SkillKind 주석 참고). */
@@ -90,6 +100,7 @@ public final class SkillEngine {
             return;
         }
         lastCast.put(p.getUniqueId(), s);
+        lastCastAt.put(p.getUniqueId(), now);
         boolean ok;
         if (plugin.mythic().isSkill(s.mythicSkill())) {
             ok = plugin.mythic().cast(p, s.mythicSkill());

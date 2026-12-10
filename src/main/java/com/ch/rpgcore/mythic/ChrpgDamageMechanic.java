@@ -38,6 +38,12 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
     private final String statOption;
     private final double baseOption;
 
+    /** MythicMobs 5.13 이상은 이 생성자로 만들어요 */
+    public ChrpgDamageMechanic(io.lumine.mythic.bukkit.events.MythicMechanicLoadEvent event) {
+        this(event.getContainer().getManager(), event.getContainer().getFile(),
+                event.getConfig().getLine(), event.getConfig());
+    }
+
     public ChrpgDamageMechanic(SkillExecutor manager, File file, String line, MythicLineConfig mlc) {
         super(manager, file, line, mlc);
         this.ratio = mlc.getDouble(new String[]{"ratio", "r", "percent"}, 100);

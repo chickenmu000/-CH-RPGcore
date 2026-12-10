@@ -37,6 +37,20 @@ public final class CombatListener implements Listener {
         Player attacker = attackerOf(e.getDamager());
         if (attacker != null && attacker.equals(victim)) attacker = null; // 자해는 계산 안 함
 
+        // 전투 모드에서 MythicMobs 스킬의 damage{a=N} -> N% 스탯 피해 (chrpgdamage 안 써도 돼요)
+        //   전투 모드에서는 좌클릭이 스킬이라 맨손·무기 평타가 없어서, 플레이어가 준 피해 = 스킬 피해
+        if (attacker != null && e.getDamager() == attacker && victim instanceof LivingEntity target
+                && !(victim instanceof Player) && plugin.combat().isActive(attacker)) {
+            com.ch.rpgcore.skill.Skill skill = plugin.skillEngine().recentSkill(attacker);
+            if (skill != null) {
+                double ratio = e.getDamage();
+                e.setCancelled(true);
+                plugin.skillEngine().dealDamage(attacker, target,
+                        plugin.skillEngine().damageStat(attacker, skill), skill.baseDamage(), ratio);
+                return;
+            }
+        }
+
         // 1) 회피
         if (victim instanceof Player pv) {
             double evasion = plugin.stats().get(pv, Stat.EVASION);
