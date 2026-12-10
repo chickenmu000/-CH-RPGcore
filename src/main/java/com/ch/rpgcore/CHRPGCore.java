@@ -73,6 +73,7 @@ public final class CHRPGCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.skill.SkillBook(this), this);
+        getServer().getPluginManager().registerEvents(new com.ch.rpgcore.skill.SummonDamageListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.combat.CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.listener.TradeLockListener(this), this);
 

@@ -111,7 +111,7 @@ public final class SkillEngine {
     /**
      * MythicMobs 몹을 스킬로: 플레이어 앞에 플레이어가 보는 방향으로 소환만 해요.
      * 움직임·피해·사라지기는 전부 그 몹 파일(MythicMobs)이 정해요.
-     * 몹의 주인 = 플레이어 -> 몹 스킬 안의 chrpgdamage 는 플레이어 스탯으로 들어가요.
+     * 몹이 주는 피해(damage{a=150} 등)는 비율%로 보고 플레이어 스탯으로 바꿔요 (SummonDamageListener).
      */
     private boolean launchMob(Player p, Skill s) {
         org.bukkit.Location at = p.getLocation();
@@ -119,7 +119,10 @@ public final class SkillEngine {
         if (flat.lengthSquared() > 1.0E-4) at.add(flat.normalize().multiply(0.8));
         at.setYaw(p.getLocation().getYaw());
         at.setPitch(p.getLocation().getPitch());
-        return plugin.mythic().spawn(p, s.mythicSkill(), at) != null;
+        Entity mob = plugin.mythic().spawn(p, s.mythicSkill(), at);
+        if (mob == null) return false;
+        SummonDamageListener.track(mob, p, s); // 몹이 주는 피해 = 플레이어 스탯 피해
+        return true;
     }
 
     /**
