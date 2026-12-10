@@ -132,6 +132,9 @@ public final class ClientState {
                 }
                 case "upg" -> upgrade = parseUpgrade(p);
                 case "mob", "mobx" -> MobPlates.handle(p);
+                case "dlg" -> DialogueScreen.show(p);
+                case "dlg_close" -> DialogueScreen.closeFromServer();
+                case "qt" -> QuestTracker.handle(p);
                 case "upg_result" -> {
                     upgradeSuccess = p.length > 1 && p[1].equals("1");
                     upgradeResultAt = System.currentTimeMillis();
@@ -205,6 +208,7 @@ public final class ClientState {
         hpScale = 1.0;
         hasServerHp = false;
         MobPlates.mobs.clear();
+        QuestTracker.quests = java.util.List.of();
         for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
     }
 
