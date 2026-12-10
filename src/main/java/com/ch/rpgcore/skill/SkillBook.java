@@ -39,7 +39,7 @@ public final class SkillBook implements Listener {
     public static ItemStack create(Skill s, int amount) {
         // 스킬 아이콘 아이템을 그대로 스킬북으로 (아이콘이 없으면 마법 부여된 책)
         ItemStack book = s.hasIconItem() ? s.iconStack() : new ItemStack(Material.ENCHANTED_BOOK);
-        book.setAmount(Math.max(1, Math.min(book.getMaxStackSize(), amount)));
+        book.setAmount(1);
         ItemMeta meta = book.getItemMeta();
         meta.displayName(RpgItems.color("&d스킬북: &f" + s.name()));
         List<Component> lore = new ArrayList<>();
@@ -57,6 +57,7 @@ public final class SkillBook implements Listener {
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.values());
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, s.name());
+        meta.setMaxStackSize(1); // 스킬북은 한 칸에 한 권씩 (겹치지 않음)
         book.setItemMeta(meta);
         return book;
     }

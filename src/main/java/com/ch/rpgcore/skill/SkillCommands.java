@@ -134,9 +134,11 @@ public final class SkillCommands implements TabExecutor {
                 }
                 Skill s = find(sender, nameText);
                 if (s == null) return true;
-                org.bukkit.inventory.ItemStack book = SkillBook.create(s, amount);
-                p.getInventory().addItem(book).values()
-                        .forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
+                for (int i = 0; i < amount; i++) {
+                    org.bukkit.inventory.ItemStack book = SkillBook.create(s, 1);
+                    p.getInventory().addItem(book).values()
+                            .forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
+                }
                 plugin.msg(sender, "&a" + s.name() + " 스킬북 x" + amount + " 을(를) 만들었어요. &7(우클릭하면 배워요)");
             }
             case "스킬지급", "스킬회수" -> {
