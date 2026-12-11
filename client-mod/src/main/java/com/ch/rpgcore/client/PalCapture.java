@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 펠 포획 (CH-Play).
  *   야생 펠을 보고 Q 꾹 (0.25초) -> 조준: 화면 가운데 아래에 포획 확률
  *   우클릭 -> 취소 / Q 한 번 더 -> 스피어 던지기
+ *   조준 중 다른 펠을 보면 그 펠로, 안 보고 있으면 마지막 펠의 확률이 계속 보여요
  * 펠을 보고 있지 않을 때 Q 는 원래대로 아이템 버리기예요.
  *
  *   서버 -> 클라  palw|id,id,...                 근처 야생 펠
@@ -45,6 +46,7 @@ public final class PalCapture {
     private static volatile String name = "";
     private static volatile boolean hasSphere = true;
     private static volatile boolean invalid;
+    private static volatile net.minecraft.world.item.ItemStack icon = net.minecraft.world.item.ItemStack.EMPTY;
 
     private PalCapture() {}
 
@@ -71,10 +73,12 @@ public final class PalCapture {
             chance = p[2];
             name = p.length > 3 ? p[3] : "";
             hasSphere = p.length <= 4 || p[4].equals("1");
+            icon = p.length > 5 && !p[5].isEmpty() ? ClientState.itemOf(p[5]) : net.minecraft.world.item.ItemStack.EMPTY;
         }
     }
 
     public static void reset() {
+        icon = net.minecraft.world.item.ItemStack.EMPTY;
         aiming = false;
         aimId = -1;
         waitRelease = false;
@@ -156,6 +160,14 @@ public final class PalCapture {
             }
         } else {
             while (drop.consumeClick()) { }
+            // 다른 펠을 보면 그 펠로 바꾸기 (안 보고 있으면 마지막 펠 그대로)
+            if (t != null && t.getId() != aimId) {
+                aimId = t.getId();
+                chance = "";
+                name = "";
+                invalid = false;
+                send("cap_aim|" + aimId);
+            }
             Entity e = mc.level.getEntity(aimId);
             if (e == null || !e.isAlive() || e.distanceTo(mc.player) > RANGE + 5) {
                 reset();
@@ -232,10 +244,14 @@ public final class PalCapture {
             line1 = (name.isEmpty() ? "" : name + "  ") + "포획 확률 " + chance + "%";
             line2 = hasSphere ? "Q: 던지기   우클릭: 취소" : "스피어가 없어요";
         }
-        int w = Math.max(font.width(line1), font.width(line2)) + 12;
+        net.minecraft.world.item.ItemStack ic = icon;
+        int iconW = ic.isEmpty() ? 0 : 20;
+        int w = Math.max(font.width(line1) + iconW, font.width(line2)) + 12;
         int y = cy + 16;
         g.fill(cx - w / 2, y - 3, cx + w / 2, y + (line2.isEmpty() ? 11 : 22), 0x99000000);
-        g.drawString(font, line1, cx - font.width(line1) / 2, y, color, true);
+        int lx = cx - (font.width(line1) + iconW) / 2;
+        if (!ic.isEmpty()) g.renderItem(ic, lx, y - 4);
+        g.drawString(font, line1, lx + iconW, y, color, true);
         if (!line2.isEmpty()) g.drawString(font, line2, cx - font.width(line2) / 2, y + 11, hasSphere ? 0xFFB8BCC6 : 0xFFE5534B, false);
     }
 }

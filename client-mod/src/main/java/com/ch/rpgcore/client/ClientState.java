@@ -217,7 +217,7 @@ public final class ClientState {
     }
 
     /** 아이템ID#아이템모델#커스텀모델데이터숫자,..#문자열,.. (뒤쪽은 없어도 돼요) */
-    private static net.minecraft.world.item.ItemStack itemOf(String spec) {
+    static net.minecraft.world.item.ItemStack itemOf(String spec) {
         String[] f = spec.split("#", -1);
         net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(f[0]);
         net.minecraft.world.item.Item item = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(rl);
