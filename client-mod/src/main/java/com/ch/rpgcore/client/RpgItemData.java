@@ -36,6 +36,8 @@ public final class RpgItemData {
     public boolean untradeable;
     public final List<StatValue> stats = new ArrayList<>();
     public final List<String> desc = new ArrayList<>();
+    /** 감정 옵션 (%), 감정 안 했으면 비어 있음 */
+    public final List<StatValue> options = new ArrayList<>();
 
     private RpgItemData() {}
 
@@ -67,11 +69,40 @@ public final class RpgItemData {
             double v = t.getDoubleOr("ch-rpgcore:stat_" + def.key(), 0);
             if (v != 0) d.stats.add(new StatValue(def, v));
         }
+        String opt = t.getStringOr("ch-rpgcore:opt", "");
+        if (!opt.isEmpty()) {
+            for (String part : opt.split(";")) {
+                String[] kv = part.split(":");
+                if (kv.length != 2) continue;
+                StatDef def = byEnum(kv[0]);
+                if (def == null) continue;
+                try {
+                    d.options.add(new StatValue(def, Double.parseDouble(kv[1])));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
         String desc = t.getStringOr("ch-rpgcore:desc", "");
         if (!desc.isEmpty()) {
             for (String line : desc.split("\n", -1)) d.desc.add(line.replace('&', '§'));
         }
         return d;
+    }
+
+    /** 서버 Stat enum 이름 -> 정의 */
+    private static StatDef byEnum(String name) {
+        return switch (name) {
+            case "ATTACK" -> STATS.get(0);
+            case "MAGIC" -> STATS.get(1);
+            case "HEALTH" -> STATS.get(2);
+            case "DEFENSE" -> STATS.get(3);
+            case "CRIT_CHANCE" -> STATS.get(4);
+            case "CRIT_DAMAGE" -> STATS.get(5);
+            case "SPEED" -> STATS.get(6);
+            case "EVASION" -> STATS.get(7);
+            case "COOLDOWN" -> STATS.get(8);
+            default -> null;
+        };
     }
 
     // ── 표시용 ────────────────────────────────────────────────────────

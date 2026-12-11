@@ -42,6 +42,7 @@ public final class RpgItems {
     private static NamespacedKey levelKey;
     private static NamespacedKey enhanceKey;
     private static NamespacedKey baseNameKey;
+    private static NamespacedKey optKey;
     private static final Map<Stat, NamespacedKey> statKeys = new EnumMap<>(Stat.class);
 
     private RpgItems() {}
@@ -56,6 +57,7 @@ public final class RpgItems {
         levelKey = new NamespacedKey(plugin, "level_req");
         enhanceKey = new NamespacedKey(plugin, "enhance");
         baseNameKey = new NamespacedKey(plugin, "base_name");
+        optKey = new NamespacedKey(plugin, "opt");
         for (Stat s : Stat.values()) statKeys.put(s, new NamespacedKey(plugin, "stat_" + s.key()));
     }
 
@@ -164,6 +166,47 @@ public final class RpgItems {
             if (v != null && v != 0) out.put(s, v);
         }
         return out;
+    }
+
+    // ── 감정 옵션 (CH-upgrade) ─────────────────────────────────────────
+
+    /** 감정 옵션 한 줄: 스탯 +pct% */
+    public record Option(Stat stat, double pct) {}
+
+    /** 감정했는지 (옵션이 0줄이어도 감정했으면 true) */
+    public static boolean isAppraised(ItemStack item) {
+        return getString(item, optKey) != null;
+    }
+
+    /** 감정 옵션 (저장 형식: ATTACK:3.5;CRIT_CHANCE:2) */
+    public static List<Option> getOptions(ItemStack item) {
+        List<Option> out = new ArrayList<>();
+        String raw = getString(item, optKey);
+        if (raw == null || raw.isEmpty()) return out;
+        for (String part : raw.split(";")) {
+            String[] kv = part.split(":");
+            if (kv.length != 2) continue;
+            Stat st = Stat.parse(kv[0]);
+            if (st == null) continue;
+            try {
+                out.add(new Option(st, Double.parseDouble(kv[1])));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return out;
+    }
+
+    public static void setOptions(ItemStack item, List<Option> options) {
+        ItemMeta meta = item.getItemMeta();
+        if (options == null) {
+            meta.getPersistentDataContainer().remove(optKey);
+        } else {
+            StringJoiner j = new StringJoiner(";");
+            for (Option o : options) j.add(o.stat().name() + ":" + Stat.number(o.pct()));
+            meta.getPersistentDataContainer().set(optKey, PersistentDataType.STRING, j.toString());
+        }
+        item.setItemMeta(meta);
+        refresh(item);
     }
 
     private static String getString(ItemStack item, NamespacedKey key) {
@@ -286,6 +329,16 @@ public final class RpgItems {
                 Stat s = e.getKey();
                 double v = e.getValue();
                 lore.add(color(s.color() + s.display() + " " + (v > 0 ? "+" : "") + s.format(v)));
+            }
+        }
+
+        List<Option> opts = getOptions(item);
+        if (!opts.isEmpty()) {
+            lore.add(Component.empty());
+            lore.add(color("&b감정 옵션"));
+            for (Option o : opts) {
+                lore.add(color("&3◇ " + o.stat().color() + o.stat().display() + " " + (o.pct() >= 0 ? "+" : "")
+                        + Stat.number(o.pct()) + "%"));
             }
         }
 

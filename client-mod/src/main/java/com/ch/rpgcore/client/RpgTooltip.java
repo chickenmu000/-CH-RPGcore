@@ -44,6 +44,7 @@ public final class RpgTooltip implements ClientTooltipComponent {
     public int getHeight(Font font) {
         int h = HEAD_H + 6;                       // 머리 + 구분선
         if (!d.stats.isEmpty()) h += 3 + d.stats.size() * ROW + 2;
+        if (!d.options.isEmpty()) h += 6 + 11 + d.options.size() * ROW;
         if (!d.desc.isEmpty()) h += 6 + d.desc.size() * 10;
         if (d.untradeable) h += 6 + 10;
         return h + 2;
@@ -103,6 +104,21 @@ public final class RpgTooltip implements ClientTooltipComponent {
                 cy += ROW;
             }
             cy += 2;
+        }
+
+        // 감정 옵션
+        if (!d.options.isEmpty()) {
+            g.fill(x, cy, right, cy + 1, Theme.LINE);
+            cy += 5;
+            g.drawString(font, "감정 옵션", x + 2, cy, 0xFF7FD3E8, false);
+            cy += 11;
+            for (RpgItemData.StatValue o : d.options) {
+                String value = (o.value() >= 0 ? "+" : "") + RpgItemData.num(o.value(), true);
+                g.fill(x + 3, cy + 3, x + 6, cy + 6, 0xFF4FA8C0);
+                g.drawString(font, o.def().name(), x + 10, cy, Theme.TEXT_DIM, false);
+                g.drawString(font, value, right - font.width(value), cy, 0xFF000000 | o.def().rgb(), false);
+                cy += ROW;
+            }
         }
 
         // 설명

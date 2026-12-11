@@ -73,6 +73,7 @@ public final class StatManager {
     public EnumMap<Stat, Double> rawTotals(Player p) {
         EnumMap<Stat, Double> sum = new EnumMap<>(Stat.class);
         for (Stat s : Stat.values()) sum.put(s, base.getOrDefault(s, 0.0));
+        EnumMap<Stat, Double> pct = new EnumMap<>(Stat.class);
         for (Map.Entry<EquipSlot, ItemStack> e : store.get(p.getUniqueId()).entrySet()) {
             ItemStack item = e.getValue();
             // 칸에 맞지 않는 아이템은 무시 (아이템 부위를 나중에 바꾼 경우)
@@ -80,6 +81,13 @@ public final class StatManager {
             for (Map.Entry<Stat, Double> st : RpgItems.getStats(item).entrySet()) {
                 sum.merge(st.getKey(), st.getValue(), Double::sum);
             }
+            for (RpgItems.Option o : RpgItems.getOptions(item)) pct.merge(o.stat(), o.pct(), Double::sum);
+        }
+        // 감정 옵션: 공격력·마력·체력·방어력은 합계의 %만큼, 확률·% 스탯은 그대로 +%
+        for (Map.Entry<Stat, Double> e : pct.entrySet()) {
+            Stat st = e.getKey();
+            double v = sum.getOrDefault(st, 0.0);
+            sum.put(st, st.percent() ? v + e.getValue() : v * (1 + e.getValue() / 100.0));
         }
         return sum;
     }
