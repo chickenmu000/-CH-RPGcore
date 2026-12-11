@@ -321,7 +321,7 @@ public final class Commands implements TabExecutor {
         }
         if (type == ItemType.WEAPON && weapon == null) {
             plugin.msg(sender, "&c무기는 종류를 꼭 정해야 해요: &f" + com.ch.rpgcore.equip.WeaponType.allKorean());
-            plugin.msg(sender, "&7예) /장비생성 무기 대검 레전더리 거래불가");
+            plugin.msg(sender, "&7예) /장비생성 무기 검 레전더리 거래불가");
             return;
         }
         ItemStack hand = hand(p);

@@ -83,11 +83,7 @@ public final class RpgItems {
     public static WeaponType getWeaponType(ItemStack item) {
         String raw = getString(item, weaponKey);
         if (raw == null) return null;
-        try {
-            return WeaponType.valueOf(raw);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
+        return WeaponType.parse(raw); // 예전 DAGGER·GREATSWORD 도 검으로
     }
 
     public static void setWeaponType(ItemStack item, WeaponType type) {

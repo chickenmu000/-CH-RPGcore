@@ -112,8 +112,7 @@ public final class RpgItemData {
         };
         String w = switch (weapon) {
             case "PISTOL" -> "피스톨";
-            case "DAGGER" -> "단검";
-            case "GREATSWORD" -> "대검";
+            case "SWORD", "DAGGER", "GREATSWORD" -> "검";
             case "STAFF" -> "스태프";
             case "HARP" -> "하프";
             default -> "";
