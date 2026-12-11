@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.13.1";
+    public static final String VERSION = "1.14.0";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
@@ -67,6 +67,7 @@ public final class RpgCoreClient implements ClientModInitializer {
         MobPlates.register();
         QuestTracker.register();
         InfoHud.register();
+        PalCapture.register();
 
         // RPG 장비 카드형 툴팁
         net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback.EVENT.register(
@@ -82,6 +83,7 @@ public final class RpgCoreClient implements ClientModInitializer {
     }
 
     private static void onStartTick(Minecraft mc) {
+        PalCapture.tick(mc); // 펠 포획 Q 조준 (전투 모드보다 먼저)
         if (!ClientState.skillMode || mc.player == null || mc.screen != null) return;
         // 전투 모드: 인벤토리(E)·버리기(Q)·핫바 5~9 잠금 (서버도 막아요)
         while (mc.options.keyInventory.consumeClick()) {
