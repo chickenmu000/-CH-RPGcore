@@ -135,6 +135,7 @@ public final class ClientState {
                 case "dlg" -> DialogueScreen.show(p);
                 case "dlg_close" -> DialogueScreen.closeFromServer();
                 case "qt" -> QuestTracker.handle(p);
+                case "money" -> InfoHud.handle(p);
                 case "upg_result" -> {
                     upgradeSuccess = p.length > 1 && p[1].equals("1");
                     upgradeResultAt = System.currentTimeMillis();
@@ -209,6 +210,7 @@ public final class ClientState {
         hasServerHp = false;
         MobPlates.mobs.clear();
         QuestTracker.quests = java.util.List.of();
+        InfoHud.money = Double.NaN;
         for (int i = 0; i < SKILL_SLOTS; i++) skills[i] = new SkillSlot();
     }
 

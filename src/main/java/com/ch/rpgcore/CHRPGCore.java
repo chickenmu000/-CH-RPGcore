@@ -106,6 +106,9 @@ public final class CHRPGCore extends JavaPlugin {
 
         // 클라 모드 체력바용: 실제 체력 숫자 전송 (바뀔 때만, 0.1초마다 확인)
         Bukkit.getScheduler().runTaskTimer(this, this::syncHealth, 20L, 2L);
+        // 클라 모드 왼쪽 위 소지금 (Vault, 바뀔 때만, 0.5초마다 확인)
+        money = new com.ch.rpgcore.hook.MoneyHook(this);
+        Bukkit.getScheduler().runTaskTimer(this, money::sync, 40L, 10L);
 
         getLogger().info("CH-RPGcore 켜짐 (장비 템플릿 " + templates.ids().size() + "개)");
     }
@@ -142,6 +145,7 @@ public final class CHRPGCore extends JavaPlugin {
     public StatManager stats() { return stats; }
     public ItemTemplates templates() { return templates; }
     public ClientChannel clientChannel() { return clientChannel; }
+    private com.ch.rpgcore.hook.MoneyHook money;
     public String channelName() { return channelName; }
     public SkillManager skills() { return skills; }
     public SkillEngine skillEngine() { return skillEngine; }
