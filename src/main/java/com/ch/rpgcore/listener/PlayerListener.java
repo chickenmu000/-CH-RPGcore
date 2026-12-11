@@ -26,6 +26,16 @@ public final class PlayerListener implements Listener {
             e.getPlayer().setFoodLevel(20);
             e.getPlayer().setSaturation(5f);
         }
+        // 모드 사용자: 인사(hello)가 빠져도 스킬 칸을 보내줘요 (2초 · 5초 뒤)
+        org.bukkit.entity.Player p = e.getPlayer();
+        for (long delay : new long[]{40L, 100L}) {
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (p.isOnline() && plugin.clientChannel().isModded(p)) {
+                    plugin.skillEngine().sendSlots(p);
+                    plugin.stats().resendHpScale(p);
+                }
+            }, delay);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

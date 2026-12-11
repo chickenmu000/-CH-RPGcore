@@ -28,13 +28,15 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.14.2";
+    public static final String VERSION = "1.15.1";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
     private static KeyMapping skillModeKey;
     private static KeyMapping skillRKey;
     private static boolean helloSent = false;
+    private static long helloAt = 0;
+    private static int helloTries = 0;
 
     @Override
     public void onInitializeClient() {
@@ -46,6 +48,7 @@ public final class RpgCoreClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientState.reset();
             helloSent = false;
+            helloTries = 0;
         });
 
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -110,9 +113,14 @@ public final class RpgCoreClient implements ClientModInitializer {
     }
 
     private static void onEndTick(Minecraft mc) {
-        if (!helloSent && mc.player != null && serverReady()) {
+        // 서버가 스킬 칸을 보내줄 때까지 3초마다 다시 인사 (처음 인사가 너무 일러서 빠지는 경우)
+        long now = System.currentTimeMillis();
+        if (mc.player != null && serverReady() && !ClientState.skillsReady
+                && (!helloSent || (now - helloAt > 3000 && helloTries < 20))) {
             send("hello|" + VERSION);
             helloSent = true;
+            helloAt = now;
+            helloTries++;
         }
 
         if (!ClientState.skillMode) {
@@ -128,7 +136,14 @@ public final class RpgCoreClient implements ClientModInitializer {
         while (skillModeKey.consumeClick()) {
             if (mc.player == null || mc.screen != null) continue;
             if (!ClientState.skillsReady) {
-                mc.gui.setOverlayMessage(Component.literal("§7이 서버에서는 전투 모드를 쓸 수 없어요"), false);
+                if (serverReady()) {
+                    // 서버에 CH-RPGcore 채널은 있는데 아직 답이 없어요 -> 바로 다시 인사
+                    send("hello|" + VERSION);
+                    helloAt = System.currentTimeMillis();
+                    mc.gui.setOverlayMessage(Component.literal("§7서버와 연결 중이에요. 잠시 뒤 다시 눌러 주세요"), false);
+                } else {
+                    mc.gui.setOverlayMessage(Component.literal("§7이 서버에서는 전투 모드를 쓸 수 없어요 §8(CH-RPGcore 없음)"), false);
+                }
                 continue;
             }
             // 켜고 끄는 건 서버가 정해요 (무기 쥐여주기·인벤토리 잠금) -> 답장 mode|0/1
