@@ -46,6 +46,7 @@ public final class PalCapture {
     private static volatile String name = "";
     private static volatile boolean hasSphere = true;
     private static volatile boolean invalid;
+    private static volatile String need = "";
     private static volatile net.minecraft.world.item.ItemStack icon = net.minecraft.world.item.ItemStack.EMPTY;
 
     private PalCapture() {}
@@ -73,6 +74,7 @@ public final class PalCapture {
             chance = p[2];
             name = p.length > 3 ? p[3] : "";
             hasSphere = p.length <= 4 || p[4].equals("1");
+            need = p.length > 6 ? p[6] : "";
             icon = p.length > 5 && !p[5].isEmpty() ? ClientState.itemOf(p[5]) : net.minecraft.world.item.ItemStack.EMPTY;
         }
     }
@@ -242,7 +244,7 @@ public final class PalCapture {
             }
             color = v >= 60 ? 0xFF7FD67F : v >= 25 ? 0xFFF2C14E : 0xFFE5534B;
             line1 = (name.isEmpty() ? "" : name + "  ") + "포획 확률 " + chance + "%";
-            line2 = hasSphere ? "Q: 던지기   우클릭: 취소" : "스피어가 없어요";
+            line2 = hasSphere ? "Q: 던지기   우클릭: 취소" : (need.isEmpty() ? "스피어가 없어요" : need);
         }
         net.minecraft.world.item.ItemStack ic = icon;
         int iconW = ic.isEmpty() ? 0 : 20;
