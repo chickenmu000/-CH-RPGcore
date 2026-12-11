@@ -189,7 +189,7 @@ public final class SkillCommands implements TabExecutor {
                 }
                 case "직업" -> {
                     if (args.length < 2) {
-                        usage(sender, "/스킬설정 직업 <무기 종류...|전체>   예) /스킬설정 직업 검 피스톨");
+                        usage(sender, "/스킬설정 직업 <무기 종류...|전체>   예) /스킬설정 직업 검 활");
                         return;
                     }
                     if (args[1].equals("전체") || args[1].equalsIgnoreCase("all")) {

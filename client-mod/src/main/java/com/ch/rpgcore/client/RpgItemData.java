@@ -30,7 +30,7 @@ public final class RpgItemData {
 
     public String type = "";        // HAT, TOP, ..., WEAPON
     public String grade = "";       // common ~ mythic
-    public String weapon = "";      // PISTOL ...
+    public String weapon = "";      // PISTOL(활) ...
     public int levelReq;
     public int enhance;
     public boolean untradeable;
@@ -142,7 +142,7 @@ public final class RpgItemData {
             default -> type;
         };
         String w = switch (weapon) {
-            case "PISTOL" -> "피스톨";
+            case "PISTOL", "BOW" -> "활";
             case "SWORD", "DAGGER", "GREATSWORD" -> "검";
             case "STAFF" -> "스태프";
             case "HARP" -> "하프";

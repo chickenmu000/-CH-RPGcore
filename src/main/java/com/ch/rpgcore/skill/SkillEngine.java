@@ -150,7 +150,7 @@ public final class SkillEngine {
     /**
      * 스킬 피해 기준 스탯
      *   1. 스킬에 공격력/마력을 정했으면 그것 (/스킬설정 기준 공격력|마력)
-     *   2. "무기" 면 낀 무기 종류: 피스톨·검 = 공격력, 스태프·하프 = 마력
+     *   2. "무기" 면 낀 무기 종류: 활·검 = 공격력, 스태프·하프 = 마력
      *   3. 무기도 없으면 공격력
      */
     public Stat damageStat(Player p, Skill skill) {

@@ -28,6 +28,12 @@ public final class PlayerListener implements Listener {
         }
         // 모드 사용자: 인사(hello)가 빠져도 스킬 칸을 보내줘요 (2초 · 5초 뒤)
         org.bukkit.entity.Player p = e.getPlayer();
+        // 예전 '피스톨' 무기 설명을 '활' 로 다시 쓰기
+        for (org.bukkit.inventory.ItemStack it : p.getInventory().getContents()) {
+            if (it != null && com.ch.rpgcore.item.RpgItems.getWeaponType(it) == com.ch.rpgcore.equip.WeaponType.PISTOL) {
+                com.ch.rpgcore.item.RpgItems.refresh(it);
+            }
+        }
         for (long delay : new long[]{40L, 100L}) {
             org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (p.isOnline() && plugin.clientChannel().isModded(p)) {

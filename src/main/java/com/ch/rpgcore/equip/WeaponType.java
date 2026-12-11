@@ -4,12 +4,13 @@ import java.util.*;
 
 /**
  * 무기 종류 = 직업. 장비창에 낀 무기의 종류가 그 플레이어의 직업이에요.
- * 스킬 피해 기준 스탯: 피스톨·검 = 공격력 / 스태프·하프 = 마력
+ * 스킬 피해 기준 스탯: 활·검 = 공격력 / 스태프·하프 = 마력
  * (예전 단검·대검은 전부 검으로 읽어요)
  */
 public enum WeaponType {
 
-    PISTOL("피스톨", false),
+    /** 활 (예전 이름 피스톨, 저장된 값 PISTOL 은 그대로) */
+    PISTOL("활", false),
     SWORD("검", false),
     STAFF("스태프", true),
     HARP("하프", true);
@@ -36,7 +37,7 @@ public enum WeaponType {
             if (w.korean.equals(t) || w.name().equalsIgnoreCase(t)) return w;
         }
         return switch (t.toLowerCase(Locale.ROOT)) {
-            case "권총", "총", "건", "gun" -> PISTOL;
+            case "피스톨", "권총", "총", "건", "gun", "bow", "석궁", "crossbow" -> PISTOL;
             case "단검", "대검", "대거", "양손검", "한손검", "dagger", "greatsword" -> SWORD;
             case "스태프", "지팡이", "staff" -> STAFF;
             case "하프", "harp", "악기" -> HARP;

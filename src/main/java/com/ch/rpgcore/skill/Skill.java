@@ -25,7 +25,7 @@ public final class Skill {
     /** MythicMobs 스킬 이름 (필수). 모양·타수·이펙트는 MythicMobs 가 맡아요. */
     private String mythicSkill = null;
     private SkillKind kind = SkillKind.NORMAL;
-    /** 피해 기준 스탯. null = 무기에 따라 (피스톨·검 공격력, 스태프·하프 마력) */
+    /** 피해 기준 스탯. null = 무기에 따라 (활·검 공격력, 스태프·하프 마력) */
     private Stat scaling = null;
     /** 쓸 수 있는 직업(무기 종류). 비어 있으면 모든 직업. */
     private EnumSet<WeaponType> jobs = EnumSet.noneOf(WeaponType.class);
