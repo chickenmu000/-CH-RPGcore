@@ -137,6 +137,7 @@ public final class ClientState {
                 case "qt" -> QuestTracker.handle(p);
                 case "money" -> InfoHud.handle(p);
                 case "palw", "cap_chance" -> PalCapture.handle(p);
+                case "palbox" -> PalBoxScreen.show(p);
                 case "upg_result" -> {
                     upgradeSuccess = p.length > 1 && p[1].equals("1");
                     upgradeResultAt = System.currentTimeMillis();
