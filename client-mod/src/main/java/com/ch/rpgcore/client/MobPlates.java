@@ -30,6 +30,8 @@ public final class MobPlates {
     public record Info(float hp, float max, int level, float height, String name, long at) {}
 
     public static final Map<Integer, Info> mobs = new HashMap<>();
+    /** 모델 몹 위치 (서버 mobp): [이전x,y,z, 지금x,y,z, 받은 시각] */
+    private static final Map<Integer, double[]> positions = new HashMap<>();
     /** 마지막으로 월드를 그린 FOV (FovCaptureMixin) */
     public static volatile float lastFov = 70f;
 
@@ -47,7 +49,23 @@ public final class MobPlates {
                             Integer.parseInt(p[4]), Float.parseFloat(p[5]), p.length > 6 ? p[6] : "",
                             System.currentTimeMillis()));
                 }
-                case "mobx" -> mobs.remove(Integer.parseInt(p[1]));
+                case "mobx" -> {
+                    mobs.remove(Integer.parseInt(p[1]));
+                    positions.remove(Integer.parseInt(p[1]));
+                }
+                case "mobp" -> {
+                    int id = Integer.parseInt(p[1]);
+                    double x = Double.parseDouble(p[2]), y = Double.parseDouble(p[3]), z = Double.parseDouble(p[4]);
+                    double[] old = positions.get(id);
+                    long now = System.currentTimeMillis();
+                    if (old == null || now - (long) old[6] > 1000) {
+                        positions.put(id, new double[]{x, y, z, x, y, z, now});
+                    } else {
+                        // 지금 그리는 위치에서 새 위치로 부드럽게
+                        double[] cur = lerp(old, now);
+                        positions.put(id, new double[]{cur[0], cur[1], cur[2], x, y, z, now});
+                    }
+                }
                 default -> { }
             }
         } catch (RuntimeException ignored) {
@@ -60,6 +78,12 @@ public final class MobPlates {
     }
 
     private record Draw(double dist, float sx, float sy, float scale, Entity entity, Info info) {}
+
+    /** 서버 위치는 2틱(100ms)마다 와요 -> 그 사이를 이어서 그리기 */
+    private static double[] lerp(double[] p, long now) {
+        double t = Math.max(0, Math.min(1, (now - (long) p[6]) / 100.0));
+        return new double[]{p[0] + (p[3] - p[0]) * t, p[1] + (p[4] - p[1]) * t, p[2] + (p[5] - p[2]) * t};
+    }
 
     private static void render(GuiGraphics g, DeltaTracker delta) {
         if (mobs.isEmpty()) return;
@@ -80,15 +104,25 @@ public final class MobPlates {
         while (it.hasNext()) {
             Map.Entry<Integer, Info> en = it.next();
             Entity e = mc.level.getEntity(en.getKey());
-            if (e == null || !e.isAlive()) {
-                if (now - en.getValue().at() > 5000) it.remove();
+            Info info = en.getValue();
+            Vec3 pos;
+            double[] mp = positions.get(en.getKey());
+            if (e != null && e.isAlive()) {
+                pos = e.getPosition(pt).add(0, info.height() + 0.45, 0);
+            } else if (mp != null && now - (long) mp[6] < 3000) {
+                // ModelEngine 모델 몹: 원래 몸이 클라에 없어서 서버가 보낸 위치로
+                double[] c = lerp(mp, now);
+                pos = new Vec3(c[0], c[1] + info.height() + 0.45, c[2]);
+            } else {
+                if (now - info.at() > 5000) {
+                    it.remove();
+                    positions.remove(en.getKey());
+                }
                 continue;
             }
-            Info info = en.getValue();
-            Vec3 pos = e.getPosition(pt).add(0, info.height() + 0.45, 0);
             double dist = pos.distanceTo(cam);
             if (dist > MAX_DIST) continue;
-            if (!mc.player.hasLineOfSight(e)) continue;
+            if (e != null && e.isAlive() ? !mc.player.hasLineOfSight(e) : !visible(mc, pos.add(0, -info.height() * 0.5 - 0.45, 0))) continue;
 
             Vector3f rel = new Vector3f((float) (pos.x - cam.x), (float) (pos.y - cam.y), (float) (pos.z - cam.z));
             view.transform(rel);
@@ -100,7 +134,7 @@ public final class MobPlates {
             float sx = (nx * 0.5f + 0.5f) * sw;
             float sy = (1f - (ny * 0.5f + 0.5f)) * sh;
             float scale = (float) Math.max(0.55, Math.min(1.0, 1.15 - dist / 32.0));
-            draws.add(new Draw(dist, sx, sy, scale, e, info));
+            draws.add(new Draw(dist, sx, sy, scale, e != null && e.isAlive() ? e : null, info));
         }
         // 먼 것부터 그려서 가까운 몹이 위에
         draws.sort((a, b) -> Double.compare(b.dist(), a.dist()));
@@ -108,9 +142,17 @@ public final class MobPlates {
         for (Draw d : draws) drawPlate(g, font, d);
     }
 
+    /** 눈에서 그 위치까지 블록에 안 막혔는지 */
+    private static boolean visible(Minecraft mc, Vec3 target) {
+        Vec3 eye = mc.player.getEyePosition();
+        var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, target,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
     private static void drawPlate(GuiGraphics g, Font font, Draw d) {
         Info info = d.info();
-        String name = info.name().isEmpty() ? d.entity().getType().getDescription().getString() : info.name();
+        String name = info.name().isEmpty() ? (d.entity() == null ? "" : d.entity().getType().getDescription().getString()) : info.name();
         float ratio = Math.max(0f, Math.min(1f, info.hp() / info.max()));
 
         g.pose().pushMatrix();

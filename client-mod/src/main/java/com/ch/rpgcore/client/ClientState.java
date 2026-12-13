@@ -131,7 +131,7 @@ public final class ClientState {
                     skillMode = on;
                 }
                 case "upg" -> upgrade = parseUpgrade(p);
-                case "mob", "mobx" -> MobPlates.handle(p);
+                case "mob", "mobx", "mobp" -> MobPlates.handle(p);
                 case "dlg" -> DialogueScreen.show(p);
                 case "dlg_close" -> DialogueScreen.closeFromServer();
                 case "qt" -> QuestTracker.handle(p);
