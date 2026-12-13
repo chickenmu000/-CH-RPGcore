@@ -48,7 +48,8 @@ public final class PalBoxScreen extends Screen {
     private static final int PER_ROW = 8, ROWS = 2, SLOT = 28;
 
     private record Pal(String id, String name, String type, int rarity, String rarityName, String desc, String caught,
-                       int hunger, String working, String need, List<String[]> works, ItemStack icon, int grade) {}
+                       int hunger, String working, String need, List<String[]> works, ItemStack icon, int grade,
+                       boolean mount, int speed) {}
 
     private record Hit(int x, int y, int w, int h, Runnable action) {
         boolean in(double mx, double my) {
@@ -87,7 +88,10 @@ public final class PalBoxScreen extends Screen {
                     if (kv.length == 2) works.add(kv);
                 }
                 ItemStack icon = f[11].isEmpty() ? new ItemStack(Items.NAME_TAG) : ClientState.itemOf(f[11]);
-                s.pals.add(new Pal(f[0], f[1], f[2], parse(f[3], 1), f[4], f[5], f[6], parse(f[7], 100), f[8], f[9], works, icon, parse(f[12], 1)));
+                boolean mount = f.length > 13 && f[13].equals("1");
+                int speed = f.length > 14 ? parse(f[14], 0) : 0;
+                s.pals.add(new Pal(f[0], f[1], f[2], parse(f[3], 1), f[4], f[5], f[6], parse(f[7], 100), f[8], f[9], works, icon,
+                        parse(f[12], 1), mount, speed));
             }
         } catch (RuntimeException ignored) {
         }
@@ -165,6 +169,10 @@ public final class PalBoxScreen extends Screen {
         g.fill(x + 36, y + 4, x + w - 4, y + 30, CARD_HI);
         int rc = RARITY[Math.max(0, Math.min(6, p.rarity()))];
         g.drawString(font, p.rarityName(), x + 40, y + 6, rc, true);
+        if (p.mount()) {
+            String sp = "탑승 " + p.speed();
+            g.drawString(font, sp, x + w - 6 - font.width(sp), y + 6, p.speed() >= 80 ? 0xFFFFB347 : p.speed() >= 50 ? 0xFF6EC6FF : GRAY, true);
+        }
         g.fill(x + 38, y + 16, x + w - 6, y + 17, LINE);
         g.drawString(font, Component.literal(clip(p.name(), w - 46)), x + 40, y + 19, TEXT, true);
 
@@ -200,25 +208,32 @@ public final class PalBoxScreen extends Screen {
 
     private void drawWorks(GuiGraphics g, Pal p, int x, int y, int w, int mx, int my) {
         for (int i = 0; i < 6; i++) {
-            int ry = y + i * 19;
+            int ry = y + i * 17;
             String name = p != null && i < p.works().size() ? p.works().get(i)[0] : "-";
             int lv = p != null && i < p.works().size() ? parse(p.works().get(i)[1], 0) : 0;
             boolean on = lv > 0;
-            g.fill(x, ry, x + w, ry + 17, on ? CARD_HI : CARD);
+            g.fill(x, ry, x + w, ry + 16, on ? CARD_HI : CARD);
             g.renderItem(WORK_ICON[i], x + 3, ry);
             if (!on) g.fill(x + 3, ry, x + 19, ry + 16, 0xB01C2431);
-            g.drawString(font, name, x + 24, ry + 5, on ? TEXT : GRAY, on);
+            g.drawString(font, name, x + 24, ry + 4, on ? TEXT : GRAY, on);
             if (on) {
                 String l = "Lv " + lv;
-                g.drawString(font, l, x + w - 6 - font.width(l), ry + 5, TEXT, true);
+                g.drawString(font, l, x + w - 6 - font.width(l), ry + 4, TEXT, true);
             }
         }
         if (p == null) return;
-        int by = y + 6 * 19 + 4;
+        int by = y + 6 * 17 + 3;
         int bw = (w - 4) / 2;
         button(g, x, by, bw, 18, "이름 바꾸기", TEXT, mx, my, () -> send("palbox_rename|" + p.id()));
         boolean armed = p.id().equals(releaseArmed) && System.currentTimeMillis() - releaseAt < 3000;
         boolean busy = !p.working().isEmpty();
+        if (p.mount()) {
+            button(g, x, by + 21, w, 18, busy ? "일하는 중이라 탈 수 없어요" : "탑승하기  (속도 " + p.speed() + ")", busy ? GRAY : 0xFF7BD88F, mx, my, () -> {
+                if (busy) return;
+                send("palbox_ride|" + p.id());
+                Minecraft.getInstance().setScreen(null);
+            });
+        }
         button(g, x + bw + 4, by, bw, 18, armed ? "한 번 더!" : "놓아주기", busy ? GRAY : 0xFFFF7A6B, mx, my, () -> {
             if (busy) return;
             if (armed) {
