@@ -77,6 +77,28 @@ public final class InfoHud {
             coinIcon(g, x, y);
             g.drawString(font, formatMoney(m), x + 12, y + 1, TEXT, true);
         }
+
+        // 개척 레벨 (둘째 줄)
+        if (ResearchScreen.known()) {
+            int px = 6, py = y + 12;
+            int lv = ResearchScreen.level();
+            // 작은 다이아
+            for (int dy = -4; dy <= 4; dy++) {
+                int dx = 4 - Math.abs(dy);
+                g.fill(px + 4 - dx, py + 4 + dy, px + 5 + dx, py + 5 + dy, 0xFF5FD4F0);
+            }
+            String s = "Lv." + lv;
+            g.drawString(font, s, px + 12, py + 1, TEXT, true);
+            int bx = px + 12 + font.width(s) + 4, bw = 50;
+            long need = ResearchScreen.need();
+            double r = need <= 0 ? 1 : Math.min(1, (double) ResearchScreen.exp() / need);
+            g.fill(bx, py + 3, bx + bw, py + 6, 0x90000000);
+            g.fill(bx, py + 3, bx + (int) (bw * r), py + 6, need <= 0 ? GOLD : 0xFF5FD4F0);
+            if (ResearchScreen.points() > 0) {
+                String pt = "★" + ResearchScreen.points();
+                g.drawString(font, pt, bx + bw + 4, py + 1, GOLD, true);
+            }
+        }
     }
 
     /** 9x9 시계: 동그란 테두리 + 바늘 */

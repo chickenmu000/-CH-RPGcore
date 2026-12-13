@@ -138,6 +138,9 @@ public final class ClientState {
                 case "money" -> InfoHud.handle(p);
                 case "palw", "cap_chance" -> PalCapture.handle(p);
                 case "palbox" -> PalBoxScreen.show(p);
+                case "res" -> ResearchScreen.show(p);
+                case "res_msg" -> ResearchScreen.message(p);
+                case "plv" -> ResearchScreen.level(p);
                 case "upg_result" -> {
                     upgradeSuccess = p.length > 1 && p[1].equals("1");
                     upgradeResultAt = System.currentTimeMillis();
