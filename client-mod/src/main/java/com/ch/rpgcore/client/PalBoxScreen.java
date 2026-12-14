@@ -49,7 +49,7 @@ public final class PalBoxScreen extends Screen {
 
     private record Pal(String id, String name, String type, int rarity, String rarityName, String desc, String caught,
                        int hunger, String working, String need, List<String[]> works, ItemStack icon, int grade,
-                       boolean mount, int speed) {}
+                       boolean mount, int speed, int level, String hungerCut) {}
 
     private record Hit(int x, int y, int w, int h, Runnable action) {
         boolean in(double mx, double my) {
@@ -90,8 +90,10 @@ public final class PalBoxScreen extends Screen {
                 ItemStack icon = f[11].isEmpty() ? new ItemStack(Items.NAME_TAG) : ClientState.itemOf(f[11]);
                 boolean mount = f.length > 13 && f[13].equals("1");
                 int speed = f.length > 14 ? parse(f[14], 0) : 0;
+                int lv = f.length > 15 ? parse(f[15], 1) : 1;
+                String cut = f.length > 16 ? f[16] : "0";
                 s.pals.add(new Pal(f[0], f[1], f[2], parse(f[3], 1), f[4], f[5], f[6], parse(f[7], 100), f[8], f[9], works, icon,
-                        parse(f[12], 1), mount, speed));
+                        parse(f[12], 1), mount, speed, lv, cut));
             }
         } catch (RuntimeException ignored) {
         }
@@ -174,7 +176,9 @@ public final class PalBoxScreen extends Screen {
             g.drawString(font, sp, x + w - 6 - font.width(sp), y + 6, p.speed() >= 80 ? 0xFFFFB347 : p.speed() >= 50 ? 0xFF6EC6FF : GRAY, true);
         }
         g.fill(x + 38, y + 16, x + w - 6, y + 17, LINE);
-        g.drawString(font, Component.literal(clip(p.name(), w - 46)), x + 40, y + 19, TEXT, true);
+        String lvs = "Lv." + p.level();
+        g.drawString(font, Component.literal(clip(p.name(), w - 50 - font.width(lvs))), x + 40, y + 19, TEXT, true);
+        g.drawString(font, lvs, x + w - 6 - font.width(lvs), y + 19, 0xFF6EC6FF, true);
 
         // 아이콘 (원 안에 크게)
         int cx = x + w / 2, cy = y + 66, r = 26;
@@ -203,7 +207,8 @@ public final class PalBoxScreen extends Screen {
         g.fill(bx, ty + 2, bx + bw, ty + 6, 0xFF2A3342);
         int fillW = bw * Math.max(0, Math.min(100, p.hunger())) / 100;
         g.fill(bx, ty + 2, bx + fillW, ty + 6, p.hunger() <= 20 ? 0xFFE5534B : p.hunger() <= 50 ? 0xFFF2C14E : 0xFF5CC46A);
-        small(g, "배고픔 " + p.hunger() + "/100" + (p.working().isEmpty() ? "" : " · " + p.working()), x + w - 6, ty + 8, GRAY, true);
+        small(g, "배고픔 " + p.hunger() + "/100" + (p.hungerCut().equals("0") ? "" : " (-" + p.hungerCut() + "%)")
+                + (p.working().isEmpty() ? "" : " · " + p.working()), x + w - 6, ty + 8, GRAY, true);
     }
 
     private void drawWorks(GuiGraphics g, Pal p, int x, int y, int w, int mx, int my) {
