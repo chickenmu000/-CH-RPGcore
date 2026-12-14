@@ -59,46 +59,77 @@ public final class InfoHud {
         return String.format(Locale.ROOT, "%02d:%02d", hours, minutes);
     }
 
+    private static final int BOX = 0xB0121418;
+    private static final int BOX_EDGE = 0x40FFFFFF;
+
     private static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui) return;
         Font font = mc.font;
-        int x = 6, y = 6;
+        int pad = 5, ox = 4, oy = 4;
 
+        String time = clock(mc.level.getDayTime());
+        double m = money;
+        String moneyText = Double.isNaN(m) ? null : formatMoney(m);
+        boolean lvLine = ResearchScreen.known();
+        String lv = "Lv." + ResearchScreen.level();
+        String pt = ResearchScreen.points() > 0 ? "★" + ResearchScreen.points() : null;
+        int bw = 50;
+
+        // 박스 크기
+        int w1 = 12 + font.width(time) + (moneyText == null ? 0 : 10 + 12 + font.width(moneyText));
+        int w2 = lvLine ? 12 + font.width(lv) + 4 + bw + (pt == null ? 0 : 4 + font.width(pt)) : 0;
+        int w = Math.max(w1, w2) + pad * 2;
+        int h = (lvLine ? 21 : 9) + pad * 2;
+        roundBox(g, ox, oy, w, h);
+
+        int x = ox + pad, y = oy + pad;
         // 시계
         clockIcon(g, x, y);
-        String time = clock(mc.level.getDayTime());
         g.drawString(font, time, x + 12, y + 1, TEXT, true);
         x += 12 + font.width(time) + 10;
 
         // 소지금
-        double m = money;
-        if (!Double.isNaN(m)) {
+        if (moneyText != null) {
             coinIcon(g, x, y);
-            g.drawString(font, formatMoney(m), x + 12, y + 1, TEXT, true);
+            g.drawString(font, moneyText, x + 12, y + 1, TEXT, true);
         }
 
         // 개척 레벨 (둘째 줄)
-        if (ResearchScreen.known()) {
-            int px = 6, py = y + 12;
-            int lv = ResearchScreen.level();
-            // 작은 다이아
+        if (lvLine) {
+            int px = ox + pad, py = y + 12;
             for (int dy = -4; dy <= 4; dy++) {
                 int dx = 4 - Math.abs(dy);
                 g.fill(px + 4 - dx, py + 4 + dy, px + 5 + dx, py + 5 + dy, 0xFF5FD4F0);
             }
-            String s = "Lv." + lv;
-            g.drawString(font, s, px + 12, py + 1, TEXT, true);
-            int bx = px + 12 + font.width(s) + 4, bw = 50;
+            g.drawString(font, lv, px + 12, py + 1, TEXT, true);
+            int bx = px + 12 + font.width(lv) + 4;
             long need = ResearchScreen.need();
             double r = need <= 0 ? 1 : Math.min(1, (double) ResearchScreen.exp() / need);
             g.fill(bx, py + 3, bx + bw, py + 6, 0x90000000);
             g.fill(bx, py + 3, bx + (int) (bw * r), py + 6, need <= 0 ? GOLD : 0xFF5FD4F0);
-            if (ResearchScreen.points() > 0) {
-                String pt = "★" + ResearchScreen.points();
-                g.drawString(font, pt, bx + bw + 4, py + 1, GOLD, true);
-            }
+            if (pt != null) g.drawString(font, pt, bx + bw + 4, py + 1, GOLD, true);
         }
+    }
+
+    /** 둥근 모서리 반투명 박스 (모서리 2픽셀 깎기) + 얇은 테두리 */
+    private static void roundBox(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x + 2, y, x + w - 2, y + h, BOX);
+        g.fill(x, y + 2, x + 2, y + h - 2, BOX);
+        g.fill(x + w - 2, y + 2, x + w, y + h - 2, BOX);
+        g.fill(x + 1, y + 1, x + 2, y + 2, BOX);
+        g.fill(x + w - 2, y + 1, x + w - 1, y + 2, BOX);
+        g.fill(x + 1, y + h - 2, x + 2, y + h - 1, BOX);
+        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, BOX);
+        // 테두리
+        g.fill(x + 2, y, x + w - 2, y + 1, BOX_EDGE);
+        g.fill(x + 2, y + h - 1, x + w - 2, y + h, BOX_EDGE);
+        g.fill(x, y + 2, x + 1, y + h - 2, BOX_EDGE);
+        g.fill(x + w - 1, y + 2, x + w, y + h - 2, BOX_EDGE);
+        g.fill(x + 1, y + 1, x + 2, y + 2, BOX_EDGE);
+        g.fill(x + w - 2, y + 1, x + w - 1, y + 2, BOX_EDGE);
+        g.fill(x + 1, y + h - 2, x + 2, y + h - 1, BOX_EDGE);
+        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, BOX_EDGE);
     }
 
     /** 9x9 시계: 동그란 테두리 + 바늘 */
