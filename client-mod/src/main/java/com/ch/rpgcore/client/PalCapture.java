@@ -97,18 +97,24 @@ public final class PalCapture {
         if (ClientPlayNetworking.canSend(RpgPayload.TYPE)) ClientPlayNetworking.send(new RpgPayload(msg));
     }
 
-    /** 바라보는 야생 펠 (조준선 근처, 25칸) */
-    private static Entity target(Minecraft mc) {
-        if (wild.isEmpty() || mc.level == null || mc.player == null) return null;
+    /** 펠의 상자: 클라에 몸이 있으면 그 몸, ModelEngine 모델이면 서버가 보낸 위치로 (없으면 null) */
+    private static AABB box(Minecraft mc, int id) {
+        Entity e = mc.level.getEntity(id);
+        if (e != null && e.isAlive()) return e.getBoundingBox();
+        return MobPlates.modelBox(id);
+    }
+
+    /** 바라보는 야생 펠 번호 (조준선 근처, 25칸), 없으면 -1 */
+    private static int target(Minecraft mc) {
+        if (wild.isEmpty() || mc.level == null || mc.player == null) return -1;
         Vec3 eye = mc.player.getEyePosition(1f);
         Vec3 look = mc.player.getViewVector(1f);
         Vec3 end = eye.add(look.scale(RANGE));
-        Entity best = null;
+        int best = -1;
         double bestScore = Double.MAX_VALUE;
         for (int id : wild) {
-            Entity e = mc.level.getEntity(id);
-            if (e == null || !e.isAlive()) continue;
-            AABB box = e.getBoundingBox();
+            AABB box = box(mc, id);
+            if (box == null) continue;
             Vec3 center = box.getCenter();
             Vec3 to = center.subtract(eye);
             double dist = to.length();
@@ -119,7 +125,7 @@ public final class PalCapture {
             double score = angle + dist * 0.05;
             if (score < bestScore) {
                 bestScore = score;
-                best = e;
+                best = id;
             }
         }
         return best;
@@ -141,16 +147,16 @@ public final class PalCapture {
             if (!q) lockDrop = false;
         }
 
-        Entity t = target(mc);
-        hoverId = t == null ? -1 : t.getId();
+        int t = target(mc);
+        hoverId = t;
 
         if (!aiming) {
-            if (q && t != null && !lockDrop) {
+            if (q && t >= 0 && !lockDrop) {
                 while (drop.consumeClick()) { } // 펠을 보고 Q: 아이템을 버리지 않아요
                 if (qSince == 0) qSince = System.currentTimeMillis();
                 if (System.currentTimeMillis() - qSince >= HOLD_MS) {
                     aiming = true;
-                    aimId = t.getId();
+                    aimId = t;
                     waitRelease = true;
                     chance = "";
                     name = "";
@@ -163,15 +169,15 @@ public final class PalCapture {
         } else {
             while (drop.consumeClick()) { }
             // 다른 펠을 보면 그 펠로 바꾸기 (안 보고 있으면 마지막 펠 그대로)
-            if (t != null && t.getId() != aimId) {
-                aimId = t.getId();
+            if (t >= 0 && t != aimId) {
+                aimId = t;
                 chance = "";
                 name = "";
                 invalid = false;
                 send("cap_aim|" + aimId);
             }
-            Entity e = mc.level.getEntity(aimId);
-            if (e == null || !e.isAlive() || e.distanceTo(mc.player) > RANGE + 5) {
+            AABB ab = box(mc, aimId);
+            if (ab == null || Math.sqrt(ab.distanceToSqr(mc.player.position())) > RANGE + 5) {
                 reset();
                 mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal("§7대상이 사라졌어요"), false);
             } else {

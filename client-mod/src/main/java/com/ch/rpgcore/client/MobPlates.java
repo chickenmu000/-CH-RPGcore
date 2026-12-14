@@ -79,6 +79,17 @@ public final class MobPlates {
 
     private record Draw(double dist, float sx, float sy, float scale, Entity entity, Info info) {}
 
+    /** 클라에 몸이 없는 몹(ModelEngine)의 대략적인 상자: 서버가 보낸 위치 + 높이. 없으면 null */
+    public static net.minecraft.world.phys.AABB modelBox(int id) {
+        double[] p = positions.get(id);
+        if (p == null || System.currentTimeMillis() - (long) p[6] > 3000) return null;
+        double[] c = lerp(p, System.currentTimeMillis());
+        Info info = mobs.get(id);
+        double h = info == null || info.height() <= 0 ? 1.5 : info.height();
+        double r = Math.max(0.5, Math.min(1.5, h * 0.5));
+        return new net.minecraft.world.phys.AABB(c[0] - r, c[1], c[2] - r, c[0] + r, c[1] + h, c[2] + r);
+    }
+
     /** 서버 위치는 2틱(100ms)마다 와요 -> 그 사이를 이어서 그리기 */
     private static double[] lerp(double[] p, long now) {
         double t = Math.max(0, Math.min(1, (now - (long) p[6]) / 100.0));
