@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 펠 포획 (CH-Play).
- *   야생 펠을 보고 Q 꾹 (0.25초) -> 조준: 화면 가운데 아래에 포획 확률
+ *   야생 펠을 보고 Q 한 번 -> 조준: 화면 가운데 아래에 포획 확률 (펠에서 눈을 돌리면 꺼져요)
  *   우클릭 -> 취소 / Q 한 번 더 -> 스피어 던지기
  *   조준 중 다른 펠을 보면 그 펠로, 안 보고 있으면 마지막 펠의 확률이 계속 보여요
  * 펠을 보고 있지 않을 때 Q 는 원래대로 아이템 버리기예요.
@@ -135,70 +135,58 @@ public final class PalCapture {
     public static void tick(Minecraft mc) {
         if (mc.player == null || mc.level == null || mc.screen != null) {
             reset();
-            prevQ = false;
             return;
         }
         KeyMapping drop = mc.options.keyDrop;
-        boolean q = drop.isDown();
         ticks++;
-
-        if (lockDrop) {
-            while (drop.consumeClick()) { }
-            if (!q) lockDrop = false;
-        }
-
         int t = target(mc);
         hoverId = t;
 
         if (!aiming) {
-            if (q && t >= 0 && !lockDrop) {
-                while (drop.consumeClick()) { } // 펠을 보고 Q: 아이템을 버리지 않아요
-                if (qSince == 0) qSince = System.currentTimeMillis();
-                if (System.currentTimeMillis() - qSince >= HOLD_MS) {
-                    aiming = true;
-                    aimId = t;
-                    waitRelease = true;
-                    chance = "";
-                    name = "";
-                    invalid = false;
-                    send("cap_aim|" + aimId);
-                }
-            } else if (!q) {
-                qSince = 0;
-            }
-        } else {
-            while (drop.consumeClick()) { }
-            // 다른 펠을 보면 그 펠로 바꾸기 (안 보고 있으면 마지막 펠 그대로)
-            if (t >= 0 && t != aimId) {
+            // 펠을 보고 Q 한 번 = 포획 확률 보기 (아이템은 안 버려요). 펠을 안 보면 Q 는 원래대로 버리기
+            if (t >= 0 && drop.consumeClick()) {
+                while (drop.consumeClick()) { }
+                aiming = true;
                 aimId = t;
                 chance = "";
                 name = "";
+                need = "";
                 invalid = false;
                 send("cap_aim|" + aimId);
             }
-            AABB ab = box(mc, aimId);
-            if (ab == null || Math.sqrt(ab.distanceToSqr(mc.player.position())) > RANGE + 5) {
-                reset();
-                mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal("§7대상이 사라졌어요"), false);
-            } else {
-                // 우클릭 = 취소
-                boolean cancel = false;
-                while (mc.options.keyUse.consumeClick()) cancel = true;
-                if (cancel) {
-                    mc.options.keyUse.setDown(false);
-                    reset();
-                    lockDrop = q;
-                } else if (waitRelease) {
-                    if (!q) waitRelease = false;
-                } else if (q && !prevQ) {
-                    send("cap_throw|" + aimId);
-                    reset();
-                    lockDrop = true;
-                }
-                if (aiming && ticks % 8 == 0) send("cap_aim|" + aimId);
-            }
+            return;
         }
-        prevQ = q;
+
+        // 펠을 안 보고 있으면 정보 끄기
+        if (t < 0) {
+            reset();
+            return;
+        }
+        if (t != aimId) {
+            aimId = t;
+            chance = "";
+            name = "";
+            need = "";
+            invalid = false;
+            send("cap_aim|" + aimId);
+        }
+        // 우클릭 = 취소
+        boolean cancel = false;
+        while (mc.options.keyUse.consumeClick()) cancel = true;
+        if (cancel) {
+            mc.options.keyUse.setDown(false);
+            while (drop.consumeClick()) { }
+            reset();
+            return;
+        }
+        // Q 한 번 더 = 던지기
+        if (drop.consumeClick()) {
+            while (drop.consumeClick()) { }
+            send("cap_throw|" + aimId);
+            reset();
+            return;
+        }
+        if (ticks % 8 == 0) send("cap_aim|" + aimId);
     }
 
     public static void register() {
@@ -214,7 +202,7 @@ public final class PalCapture {
 
         if (!aiming) {
             if (hoverId >= 0) {
-                String hint = "Q 꾹: 포획 확률";
+                String hint = "Q: 포획 확률";
                 g.drawString(font, hint, cx - font.width(hint) / 2, cy + 12, 0xCCE6E6E6, true);
             }
             return;
@@ -250,7 +238,7 @@ public final class PalCapture {
             }
             color = v >= 60 ? 0xFF7FD67F : v >= 25 ? 0xFFF2C14E : 0xFFE5534B;
             line1 = (name.isEmpty() ? "" : name + "  ") + "포획 확률 " + chance + "%";
-            line2 = hasSphere ? "Q: 던지기   우클릭: 취소" : (need.isEmpty() ? "스피어가 없어요" : need);
+            line2 = !need.isEmpty() ? need : hasSphere ? "Q: 던지기   우클릭: 취소" : "스피어가 없어요";
         }
         net.minecraft.world.item.ItemStack ic = icon;
         int iconW = ic.isEmpty() ? 0 : 20;
@@ -260,6 +248,6 @@ public final class PalCapture {
         int lx = cx - (font.width(line1) + iconW) / 2;
         if (!ic.isEmpty()) g.renderItem(ic, lx, y - 4);
         g.drawString(font, line1, lx + iconW, y, color, true);
-        if (!line2.isEmpty()) g.drawString(font, line2, cx - font.width(line2) / 2, y + 11, hasSphere ? 0xFFB8BCC6 : 0xFFE5534B, false);
+        if (!line2.isEmpty()) g.drawString(font, line2, cx - font.width(line2) / 2, y + 11, hasSphere && need.isEmpty() ? 0xFFB8BCC6 : 0xFFE5534B, false);
     }
 }
