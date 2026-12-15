@@ -78,7 +78,8 @@ public final class RpgTooltip implements ClientTooltipComponent {
         String part = d.partName();
         g.drawString(font, part, x + 29, y + 20, Theme.TEXT_DIM, false);
         if (d.levelReq > 0) {
-            int lv = Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.experienceLevel;
+            int lv = ResearchScreen.known() ? ResearchScreen.level()
+                    : Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.experienceLevel;
             int lvColor = lv >= d.levelReq ? Theme.TEXT_DIM : 0xFFE5534B;
             g.drawString(font, "Lv." + d.levelReq, x + 29 + font.width(part) + 8, y + 20, lvColor, false);
         }

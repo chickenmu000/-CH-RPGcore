@@ -98,8 +98,9 @@ public final class EquipmentGuiListener implements Listener {
         }
 
         int lvReq = RpgItems.getLevelReq(clicked);
-        if (lvReq > 0 && p.getLevel() < lvReq) {
-            plugin.actionBar(p, "&cLv." + lvReq + " 부터 착용할 수 있어요. &7(지금 Lv." + p.getLevel() + ")");
+        int have = playerLevel(p);
+        if (lvReq > 0 && have < lvReq) {
+            plugin.actionBar(p, "&c개척 Lv." + lvReq + " 부터 착용할 수 있어요. &7(지금 Lv." + have + ")");
             p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
             return;
         }
@@ -141,5 +142,19 @@ public final class EquipmentGuiListener implements Listener {
         }
         for (EquipSlot s : EquipSlot.values()) if (s.type() == type) return s;
         throw new IllegalStateException("부위에 맞는 칸이 없어요: " + type);
+    }
+
+    /** 착용 레벨 = CH-Play 개척 레벨 (CH-Play 가 없으면 마인크래프트 레벨) */
+    public static int playerLevel(org.bukkit.entity.Player p) {
+        var cp = org.bukkit.Bukkit.getPluginManager().getPlugin("CH-Play");
+        if (cp != null && cp.isEnabled()) {
+            try {
+                Class<?> c = Class.forName("com.ch.play.tech.PioneerService", true, cp.getClass().getClassLoader());
+                Object r = c.getMethod("level", org.bukkit.entity.Player.class).invoke(null, p);
+                if (r instanceof Integer i && i >= 0) return i;
+            } catch (ReflectiveOperationException | LinkageError ignored) {
+            }
+        }
+        return p.getLevel();
     }
 }

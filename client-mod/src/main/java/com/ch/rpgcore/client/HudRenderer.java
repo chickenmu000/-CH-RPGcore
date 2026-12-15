@@ -230,9 +230,16 @@ public final class HudRenderer {
 
         // 경험치 (얇은 줄) + 레벨 (체력바 오른쪽)
         g.fill(x, xpY, x + w, xpY + 2, 0xFF141A10);
-        int xw = Math.round(w * Math.max(0f, Math.min(1f, player.experienceProgress)));
+        // 개척 레벨이 오면 그걸로 (CH-Play), 아니면 마인크래프트 레벨
+        float prog = player.experienceProgress;
+        int level = player.experienceLevel;
+        if (ResearchScreen.known()) {
+            level = ResearchScreen.level();
+            prog = ResearchScreen.need() <= 0 ? 1f : (float) Math.min(1.0, (double) ResearchScreen.exp() / ResearchScreen.need());
+        }
+        int xw = Math.round(w * Math.max(0f, Math.min(1f, prog)));
         if (xw > 0) g.fill(x, xpY, x + xw, xpY + 2, 0xFF7FD13B);
-        String lv = "Lv " + player.experienceLevel;
+        String lv = "Lv " + level;
         Theme.small(g, font, lv, x + w + 4 + font.width(lv) / 4, y + 3, 0xFF7FD13B);
     }
 
