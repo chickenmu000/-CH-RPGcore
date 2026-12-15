@@ -26,7 +26,8 @@ import java.util.*;
 
 /**
  * 머리 위 이름표 (UnlimitedNametags 대신, 직접 만든 가벼운 버전)
- *   글자 이름표(TextDisplay)를 플레이어 머리 위에 태워요. 바닐라 이름은 숨겨요.
+ *   글자 이름표(TextDisplay)를 매 틱 플레이어 머리 위로 옮겨요 (태우지 않아요 - 태우면 월드 이동 순간이동이 막혀요).
+ *   바닐라 이름은 숨겨요.
  *   config nametag.lines 의 줄을 위에서부터 보여줘요. PlaceholderAPI 가 있으면 %..% 를 바꿔요.
  *   빈 줄은 빼요 (예: 마을이 없으면 마을 줄이 없어져요).
  *   자기 이름표는 자기한테 안 보여요. 웅크리면 흐려지고, 투명 · 관전자면 숨겨요.
@@ -40,7 +41,7 @@ public final class Nametags implements Listener {
     private final CHRPGCore plugin;
     private final Map<UUID, TextDisplay> tags = new HashMap<>();
     private final Map<UUID, String> lastText = new HashMap<>();
-    private org.bukkit.scheduler.BukkitTask task;
+    private org.bukkit.scheduler.BukkitTask task, follow;
     private boolean papi;
 
     public Nametags(CHRPGCore plugin) {
@@ -67,11 +68,36 @@ public final class Nametags implements Listener {
         for (Player p : Bukkit.getOnlinePlayers()) attach(p);
         int every = Math.max(5, cfg().getInt("update-ticks", 20));
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::update, every, every);
+        follow = Bukkit.getScheduler().runTaskTimer(plugin, this::follow, 1L, 1L);
+    }
+
+    private org.bukkit.Location spot(Player p) {
+        return p.getLocation().add(0, p.getHeight(), 0);
+    }
+
+    /** 매 틱 머리 위로 (부드럽게 이어지게 teleport-duration) */
+    private void follow() {
+        for (Map.Entry<UUID, TextDisplay> en : new ArrayList<>(tags.entrySet())) {
+            Player p = Bukkit.getPlayer(en.getKey());
+            TextDisplay td = en.getValue();
+            if (p == null || !td.isValid()) continue;
+            if (td.getWorld() != p.getWorld()) {
+                attach(p);
+                continue;
+            }
+            org.bukkit.Location to = spot(p);
+            if (td.getLocation().distanceSquared(to) > 0.0004) {
+                if (td.getLocation().distanceSquared(to) > 64) td.setTeleportDuration(0);
+                else td.setTeleportDuration(2);
+                td.teleport(to);
+            }
+        }
     }
 
     public void stop() {
         if (task != null) task.cancel();
-        task = null;
+        if (follow != null) follow.cancel();
+        task = follow = null;
         for (TextDisplay td : tags.values()) if (td.isValid()) td.remove();
         tags.clear();
         lastText.clear();
@@ -115,7 +141,7 @@ public final class Nametags implements Listener {
         hideVanilla(p);
         if (hidden(p)) return;
         String t = text(p);
-        TextDisplay td = p.getWorld().spawn(p.getLocation().add(0, p.getHeight(), 0), TextDisplay.class, d -> {
+        TextDisplay td = p.getWorld().spawn(spot(p), TextDisplay.class, d -> {
             d.setPersistent(false);
             d.addScoreboardTag(TAG);
             d.text(AMP.deserialize(t));
@@ -131,8 +157,8 @@ public final class Nametags implements Listener {
             d.setTransformation(new Transformation(new Vector3f(0, y, 0), new AxisAngle4f(),
                     new Vector3f(scale, scale, scale), new AxisAngle4f()));
             d.setViewRange((float) (cfg().getDouble("view-distance", 32) / 64.0));
+            d.setTeleportDuration(2);
         });
-        p.addPassenger(td);
         p.hideEntity(plugin, td); // 자기 이름표는 안 보이게
         tags.put(p.getUniqueId(), td);
         lastText.put(p.getUniqueId(), t);
@@ -175,7 +201,7 @@ public final class Nametags implements Listener {
                 if (td != null) detach(p);
                 continue;
             }
-            if (td == null || !td.isValid() || !p.getPassengers().contains(td)) {
+            if (td == null || !td.isValid()) {
                 attach(p);
                 continue;
             }
@@ -200,11 +226,10 @@ public final class Nametags implements Listener {
         detach(e.getPlayer());
     }
 
-    /** 순간이동하면 이름표를 떼었다가 다시 붙여요 (태운 채로는 월드를 못 옮겨요) */
-    @EventHandler(priority = EventPriority.LOWEST)
+    /** 멀리 순간이동하면 이름표도 바로 옮겨요 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent e) {
         if (!tags.containsKey(e.getPlayer().getUniqueId())) return;
-        detach(e.getPlayer());
         reattach(e.getPlayer(), 2L);
     }
 
