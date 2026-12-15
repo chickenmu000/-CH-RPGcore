@@ -110,11 +110,20 @@ public final class CHRPGCore extends JavaPlugin {
         money = new com.ch.rpgcore.hook.MoneyHook(this);
         Bukkit.getScheduler().runTaskTimer(this, money::sync, 40L, 10L);
 
+        nametags = new com.ch.rpgcore.nametag.Nametags(this);
+        getServer().getPluginManager().registerEvents(nametags, this);
+        Bukkit.getScheduler().runTaskLater(this, nametags::start, 40L);
+
         getLogger().info("CH-RPGcore 켜짐 (장비 템플릿 " + templates.ids().size() + "개)");
     }
 
+    private com.ch.rpgcore.nametag.Nametags nametags;
+
+    public com.ch.rpgcore.nametag.Nametags nametags() { return nametags; }
+
     @Override
     public void onDisable() {
+        if (nametags != null) nametags.stop();
         if (combat != null) combat.exitAll(); // 손에 들던 아이템 돌려주기
         for (Player p : Bukkit.getOnlinePlayers()) {
             Object holder = p.getOpenInventory().getTopInventory().getHolder();
@@ -137,6 +146,7 @@ public final class CHRPGCore extends JavaPlugin {
             stats.recalc(p);
             skillEngine.sendSlots(p);
         }
+        if (nametags != null) nametags.reload();
     }
 
     // ── 접근자 ────────────────────────────────────────────────────────

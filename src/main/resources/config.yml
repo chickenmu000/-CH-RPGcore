@@ -44,3 +44,18 @@ effects:
 
 # 클라 모드(G키)와 통신하는 채널. 모드와 같아야 해요. 보통 바꿀 일 없음.
 client-channel: "chrpg:main"
+
+# 머리 위 이름표 (UnlimitedNametags 대신). 위 줄부터 보여요. 빈 줄은 빠져요.
+#   PlaceholderAPI 가 있으면 %..% 를 바꿔요 (CH-Play: %chplay_village% %chplay_level% 등)
+nametag:
+  enabled: true
+  lines:
+    - "&a%chplay_village%"
+    - "&f%player_name%"
+  hide-vanilla: true        # 바닐라 이름 숨기기 (스코어보드 팀)
+  background: "#40000000"   # 배경 (#AARRGGBB, 00 = 투명)
+  shadow: true
+  scale: 1.0
+  y-offset: 0.25            # 머리 위 높이
+  view-distance: 32         # 보이는 거리 (칸)
+  update-ticks: 20          # 글자 새로고침 (틱)

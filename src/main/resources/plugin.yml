@@ -1,8 +1,8 @@
 name: CH-RPGcore
-version: '1.17.0'
+version: '1.18.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
-softdepend: [MythicMobs, Vault, CH-Play]
+softdepend: [MythicMobs, Vault, CH-Play, PlaceholderAPI]
 description: RPG 스탯 + 부위별 장비창 + 스킬 시스템
 
 commands:
