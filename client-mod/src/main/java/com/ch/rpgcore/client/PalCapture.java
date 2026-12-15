@@ -144,8 +144,10 @@ public final class PalCapture {
 
         if (!aiming) {
             // 펠을 보고 Q 한 번 = 포획 확률 보기 (아이템은 안 버려요). 펠을 안 보면 Q 는 원래대로 버리기
-            if (t >= 0 && drop.consumeClick()) {
-                while (drop.consumeClick()) { }
+            // 스피어를 손에 들고 펠을 보면 바로 보여줘요 (Q 한 번 = 던지기)
+            boolean hand = t >= 0 && holdingSphere(mc);
+            if (t >= 0 && (hand || drop.consumeClick())) {
+                if (!hand) while (drop.consumeClick()) { }
                 aiming = true;
                 aimId = t;
                 chance = "";
@@ -187,6 +189,14 @@ public final class PalCapture {
             return;
         }
         if (ticks % 8 == 0) send("cap_aim|" + aimId);
+    }
+
+    /** 손에 든 게 CH-Play 스피어인지 (아이템 저장값 ch-play:sphere) */
+    private static boolean holdingSphere(Minecraft mc) {
+        var it = mc.player.getMainHandItem();
+        if (it.isEmpty()) return false;
+        var cd = it.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return cd != null && cd.copyTag().toString().contains("ch-play:sphere");
     }
 
     public static void register() {
