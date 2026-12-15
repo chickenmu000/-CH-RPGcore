@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PalCapture {
 
     private static final Set<Integer> wild = ConcurrentHashMap.newKeySet();
-    private static final double RANGE = 25;
+    private static final double RANGE = 12;
     private static final long HOLD_MS = 250;
 
     private static boolean aiming;
@@ -104,7 +104,7 @@ public final class PalCapture {
         return MobPlates.modelBox(id);
     }
 
-    /** 바라보는 야생 펠 번호 (조준선 근처, 25칸), 없으면 -1 */
+    /** 바라보는 야생 펠 번호 (조준선 근처, 12칸), 없으면 -1 */
     private static int target(Minecraft mc) {
         if (wild.isEmpty() || mc.level == null || mc.player == null) return -1;
         Vec3 eye = mc.player.getEyePosition(1f);
