@@ -82,7 +82,7 @@ public final class MobPlates {
     /** 클라에 몸이 없는 몹(ModelEngine)의 대략적인 상자: 서버가 보낸 위치 + 높이. 없으면 null */
     public static net.minecraft.world.phys.AABB modelBox(int id) {
         double[] p = positions.get(id);
-        if (p == null || System.currentTimeMillis() - (long) p[6] > 3000) return null;
+        if (p == null || System.currentTimeMillis() - (long) p[6] > 6000) return null;
         double[] c = lerp(p, System.currentTimeMillis());
         Info info = mobs.get(id);
         double h = info == null || info.height() <= 0 ? 1.5 : info.height();
@@ -120,12 +120,12 @@ public final class MobPlates {
             double[] mp = positions.get(en.getKey());
             if (e != null && e.isAlive()) {
                 pos = e.getPosition(pt).add(0, info.height() + 0.45, 0);
-            } else if (mp != null && now - (long) mp[6] < 3000) {
+            } else if (mp != null && now - (long) mp[6] < 6000) {
                 // ModelEngine 모델 몹: 원래 몸이 클라에 없어서 서버가 보낸 위치로
                 double[] c = lerp(mp, now);
                 pos = new Vec3(c[0], c[1] + info.height() + 0.45, c[2]);
             } else {
-                if (now - info.at() > 5000) {
+                if (now - info.at() > 5000 && (mp == null || now - (long) mp[6] > 6000)) {
                     it.remove();
                     positions.remove(en.getKey());
                 }
