@@ -69,6 +69,17 @@ chat:
   name-color: "&f"
   separator: " &7: &f"
   tab-list: true            # 탭 목록에도 칭호 + 별명
+  bubble:                   # 머리 위 말풍선
+    enabled: true
+    seconds: 4              # 기본 보이는 시간 (글이 길면 조금 더)
+    max-length: 60
+    background: "#E6FFFFFF" # 배경 (#AARRGGBB)
+    text-color: black
+    scale: 0.9
+    line-width: 140         # 줄바꿈 폭
+    view-distance: 24
+    show-self: false        # 내 말풍선을 나도 볼지
+    sound: true
 
 # 별명: /별명 <한글>  (한글만, 띄어쓰기 · 숫자 · 특수문자 X)
 nickname:

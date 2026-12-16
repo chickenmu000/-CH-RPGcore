@@ -122,6 +122,9 @@ public final class CHRPGCore extends JavaPlugin {
             }
         }
         for (Player p : Bukkit.getOnlinePlayers()) social.applyListName(p);
+        bubbles = new com.ch.rpgcore.social.ChatBubbles(this);
+        getServer().getPluginManager().registerEvents(bubbles, this);
+        bubbles.start();
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             try {
                 new com.ch.rpgcore.social.SocialExpansion(this).register();
@@ -139,6 +142,7 @@ public final class CHRPGCore extends JavaPlugin {
 
     private com.ch.rpgcore.nametag.Nametags nametags;
     private com.ch.rpgcore.social.SocialService social;
+    private com.ch.rpgcore.social.ChatBubbles bubbles;
 
     public com.ch.rpgcore.social.SocialService social() { return social; }
 
@@ -148,6 +152,7 @@ public final class CHRPGCore extends JavaPlugin {
     public void onDisable() {
         if (nametags != null) nametags.stop();
         if (social != null) social.shutdown();
+        if (bubbles != null) bubbles.stop();
         if (combat != null) combat.exitAll(); // 손에 들던 아이템 돌려주기
         for (Player p : Bukkit.getOnlinePlayers()) {
             Object holder = p.getOpenInventory().getTopInventory().getHolder();
