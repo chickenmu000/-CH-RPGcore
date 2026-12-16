@@ -1,5 +1,5 @@
 name: CH-RPGcore
-version: '1.18.2'
+version: '1.19.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
 softdepend: [MythicMobs, Vault, CH-Play, PlaceholderAPI]
@@ -68,6 +68,22 @@ commands:
     usage: /rpg <리로드|지급|아이템목록|장비화|스탯부여|스탯제거|장비보기>
     permission: chrpg.admin
 
+  별명:
+    description: 별명 바꾸기 (한글만)
+    aliases: [nick]
+    usage: /별명 <한글 별명>
+  별명관리:
+    description: 별명 관리 (관리자)
+    permission: chrpg.admin
+    usage: /별명관리 <닉> <별명|->
+  칭호:
+    description: 칭호 목록 · 달기
+    aliases: [title]
+    usage: /칭호
+  칭호관리:
+    description: 칭호 관리 (관리자)
+    permission: chrpg.admin
+    usage: /칭호관리 [추가|설명|삭제|지급|회수|모두|목록|리로드]
 permissions:
   chrpg.admin:
     description: CH-RPGcore 관리자 권한

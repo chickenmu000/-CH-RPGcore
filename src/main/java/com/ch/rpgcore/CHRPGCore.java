@@ -110,6 +110,26 @@ public final class CHRPGCore extends JavaPlugin {
         money = new com.ch.rpgcore.hook.MoneyHook(this);
         Bukkit.getScheduler().runTaskTimer(this, money::sync, 40L, 10L);
 
+        // 채팅 · 별명 · 칭호
+        social = new com.ch.rpgcore.social.SocialService(this);
+        social.load();
+        getServer().getPluginManager().registerEvents(social, this);
+        for (String name : new String[]{"별명", "별명관리", "칭호", "칭호관리"}) {
+            PluginCommand pc = getCommand(name);
+            if (pc != null) {
+                pc.setExecutor(social);
+                pc.setTabCompleter(social);
+            }
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) social.applyListName(p);
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            try {
+                new com.ch.rpgcore.social.SocialExpansion(this).register();
+            } catch (Throwable t) {
+                getLogger().warning("PlaceholderAPI 연결 실패: " + t.getMessage());
+            }
+        }
+
         nametags = new com.ch.rpgcore.nametag.Nametags(this);
         getServer().getPluginManager().registerEvents(nametags, this);
         Bukkit.getScheduler().runTaskLater(this, nametags::start, 40L);
@@ -118,12 +138,16 @@ public final class CHRPGCore extends JavaPlugin {
     }
 
     private com.ch.rpgcore.nametag.Nametags nametags;
+    private com.ch.rpgcore.social.SocialService social;
+
+    public com.ch.rpgcore.social.SocialService social() { return social; }
 
     public com.ch.rpgcore.nametag.Nametags nametags() { return nametags; }
 
     @Override
     public void onDisable() {
         if (nametags != null) nametags.stop();
+        if (social != null) social.shutdown();
         if (combat != null) combat.exitAll(); // 손에 들던 아이템 돌려주기
         for (Player p : Bukkit.getOnlinePlayers()) {
             Object holder = p.getOpenInventory().getTopInventory().getHolder();
@@ -147,6 +171,7 @@ public final class CHRPGCore extends JavaPlugin {
             skillEngine.sendSlots(p);
         }
         if (nametags != null) nametags.reload();
+        if (social != null) social.load();
     }
 
     // ── 접근자 ────────────────────────────────────────────────────────

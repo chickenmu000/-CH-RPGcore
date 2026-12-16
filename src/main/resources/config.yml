@@ -59,3 +59,27 @@ nametag:
   y-offset: 0.25            # 머리 위 높이
   view-distance: 32         # 보이는 거리 (칸)
   update-ticks: 20          # 글자 새로고침 (틱)
+
+# 채팅: "칭호 별명(마크닉) : 내용"
+chat:
+  enabled: true
+  name-color: "&f"
+  separator: " &7: &f"
+  tab-list: true            # 탭 목록에도 칭호 + 별명
+
+# 별명: /별명 <한글>  (한글만, 띄어쓰기 · 숫자 · 특수문자 X)
+nickname:
+  min: 2
+  max: 8
+  cooldown-hours: 0         # 다시 바꿀 수 있을 때까지 (0 = 바로)
+  banned: []                # 못 쓰는 단어
+
+# 디스코드 로그 (웹훅 주소를 넣으면 켜져요)
+discord:
+  webhook: ""
+  bot-name: "치킨월드 채팅"
+  chat-format: "{title}**{name}** : {message}"
+  log-join-quit: true
+  log-nickname: true
+  log-title: true
+  log-admin: true

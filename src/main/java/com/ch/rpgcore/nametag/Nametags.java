@@ -109,6 +109,12 @@ public final class Nametags implements Listener {
 
     private String fill(Player p, String line) {
         String s = line.replace("%player_name%", p.getName());
+        if (plugin.social() != null) {
+            s = s.replace("%chrpg_title%", plugin.social().titleText(p))
+                    .replace("%chrpg_nick%", plugin.social().nick(p.getUniqueId()))
+                    .replace("%chrpg_name%", plugin.social().shortName(p))
+                    .replace("%chrpg_display%", plugin.social().displayName(p));
+        }
         if (papi) {
             try {
                 s = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(p, s);
@@ -165,6 +171,17 @@ public final class Nametags implements Listener {
         selfShown.remove(p.getUniqueId());
         tags.put(p.getUniqueId(), td);
         lastText.put(p.getUniqueId(), t);
+    }
+
+    /** 글자 바로 새로고침 (칭호 · 별명 바뀔 때) */
+    public void refresh(Player p) {
+        lastText.remove(p.getUniqueId());
+        TextDisplay td = tags.get(p.getUniqueId());
+        if (td != null && td.isValid()) {
+            String t = text(p);
+            td.text(AMP.deserialize(t));
+            lastText.put(p.getUniqueId(), t);
+        }
     }
 
     private void detach(Player p) {
