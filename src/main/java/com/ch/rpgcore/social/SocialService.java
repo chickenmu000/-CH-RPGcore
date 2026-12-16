@@ -142,6 +142,26 @@ public final class SocialService implements Listener, TabExecutor {
         return t == null ? "" : t.display;
     }
 
+    /** 다른 플러그인(업적 등)에서 칭호 주기. 칭호가 없으면 만들어요. 새로 얻었으면 true */
+    public boolean grant(UUID id, String titleId, String display, String desc) {
+        Title t = titles.get(titleId);
+        if (t == null) {
+            t = new Title(titleId, display == null || display.isEmpty() ? "&7[" + titleId + "]" : display);
+            t.desc = desc == null ? "" : desc;
+            titles.put(titleId, t);
+            saveTitles();
+        }
+        Data d = data(id);
+        boolean fresh = d.owned.add(titleId);
+        save();
+        Player p = Bukkit.getPlayer(id);
+        if (fresh && p != null) {
+            msg(p, "&a새 칭호를 얻었어요: " + t.display + " &7(/칭호 에서 달 수 있어요)");
+            sendDiscord("🏆 " + md(displayName(p)) + " 칭호 획득: " + md(strip(t.display)), "title");
+        }
+        return fresh;
+    }
+
     // ------------------------------------------------------------------ 채팅
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
