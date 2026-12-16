@@ -49,7 +49,8 @@ public final class PalBoxScreen extends Screen {
 
     private record Pal(String id, String name, String type, int rarity, String rarityName, String desc, String caught,
                        int hunger, String working, String need, List<String[]> works, ItemStack icon, int grade,
-                       boolean mount, int speed, int level, String hungerCut, List<String[]> traits) {}
+                       boolean mount, int speed, int level, String hungerCut, List<String[]> traits,
+                       boolean walking, int affinity, int affinityPct) {}
 
     private record Hit(int x, int y, int w, int h, Runnable action) {
         boolean in(double mx, double my) {
@@ -98,7 +99,8 @@ public final class PalBoxScreen extends Screen {
                     if (kv.length >= 3) traits.add(kv);
                 }
                 s.pals.add(new Pal(f[0], f[1], f[2], parse(f[3], 1), f[4], f[5], f[6], parse(f[7], 100), f[8], f[9], works, icon,
-                        parse(f[12], 1), mount, speed, lv, cut, traits));
+                        parse(f[12], 1), mount, speed, lv, cut, traits,
+                        f.length > 18 && f[18].equals("1"), f.length > 19 ? parse(f[19], 0) : 0, f.length > 20 ? parse(f[20], 0) : 0));
             }
         } catch (RuntimeException ignored) {
         }
@@ -230,6 +232,8 @@ public final class PalBoxScreen extends Screen {
         }
         ty += 21;
         small(g, "포획일: " + p.caught(), x + w - 6, ty, GRAY, true);
+        String heart = "♥ " + p.affinity() + (p.affinity() >= 10 ? " MAX" : " (" + p.affinityPct() + "%)") + (p.walking() ? " · 산책 중" : "");
+        small(g, heart, x + 6 + font.width(heart) / 4, ty, 0xFFFF8FC8, false);
         ty += 7;
         // 배고픔 막대
         int bx = x + 6, bw = w - 12;
@@ -261,13 +265,20 @@ public final class PalBoxScreen extends Screen {
         button(g, x, by, bw, 18, "이름 바꾸기", TEXT, mx, my, () -> send("palbox_rename|" + p.id()));
         boolean armed = p.id().equals(releaseArmed) && System.currentTimeMillis() - releaseAt < 3000;
         boolean busy = !p.working().isEmpty();
+        int ww = p.mount() ? bw : w;
+        int wx = p.mount() ? x + bw + 4 : x;
         if (p.mount()) {
-            button(g, x, by + 21, w, 18, busy ? "일하는 중이라 탈 수 없어요" : "탑승하기  (속도 " + p.speed() + ")", busy ? GRAY : 0xFF7BD88F, mx, my, () -> {
+            button(g, x, by + 21, bw, 18, busy ? "탈 수 없어요" : "탑승 (" + p.speed() + ")", busy ? GRAY : 0xFF7BD88F, mx, my, () -> {
                 if (busy) return;
                 send("palbox_ride|" + p.id());
                 Minecraft.getInstance().setScreen(null);
             });
         }
+        button(g, wx, by + 21, ww, 18, busy ? "일하는 중" : p.walking() ? "산책 끝내기" : "함께 산책", busy ? GRAY : 0xFFFF8FC8, mx, my, () -> {
+            if (busy) return;
+            send("palbox_walk|" + p.id());
+            if (!p.walking()) Minecraft.getInstance().setScreen(null);
+        });
         button(g, x + bw + 4, by, bw, 18, armed ? "한 번 더!" : "놓아주기", busy ? GRAY : 0xFFFF7A6B, mx, my, () -> {
             if (busy) return;
             if (armed) {
