@@ -142,6 +142,8 @@ public final class ClientState {
                 case "stpick" -> StationScreen.pick(p);
                 case "strec" -> StationScreen.recipes(p);
                 case "st_gone" -> StationScreen.gone();
+                case "shop" -> ShopScreen.show(p);
+                case "shop_gone" -> ShopScreen.gone();
                 case "mytag" -> SelfTag.id = Integer.parseInt(p[1]);
                 case "res" -> ResearchScreen.show(p);
                 case "res_msg" -> ResearchScreen.message(p);
