@@ -258,7 +258,7 @@ public final class CHRPGCore extends JavaPlugin {
     // ── 메시지 ────────────────────────────────────────────────────────
 
     public void msg(CommandSender to, String text) {
-        to.sendMessage(RpgItems.color("&6[RPG] &f" + text));
+        to.sendMessage(RpgItems.color(getConfig().getString("prefix", "&6[System] &f") + text));
     }
 
     public void actionBar(Player p, String text) {
