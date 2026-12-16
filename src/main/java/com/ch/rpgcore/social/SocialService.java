@@ -137,6 +137,29 @@ public final class SocialService implements Listener, TabExecutor {
         return t == null || !owns(p, t) ? null : t;
     }
 
+    /** 오프라인도: 단 칭호 표시 (권한 칭호는 확인 못 해요) */
+    public String titleOf(UUID id) {
+        Data d = data.get(id);
+        if (d == null || d.title.isEmpty()) return "";
+        Title t = titles.get(d.title);
+        if (t == null) return "";
+        Player on = Bukkit.getPlayer(id);
+        if (on != null) return owns(on, t) ? t.display : "";
+        return t.everyone || d.owned.contains(t.id) ? t.display : "";
+    }
+
+    /** 별명 → UUID (없으면 null) */
+    public UUID byNick(String nick) {
+        for (Map.Entry<UUID, Data> en : data.entrySet()) if (nick.equals(en.getValue().nick)) return en.getKey();
+        return null;
+    }
+
+    /** 저장된 마크닉 → UUID (없으면 null) */
+    public UUID byName(String name) {
+        for (Map.Entry<UUID, Data> en : data.entrySet()) if (name.equalsIgnoreCase(en.getValue().name)) return en.getKey();
+        return null;
+    }
+
     public String titleText(Player p) {
         Title t = title(p);
         return t == null ? "" : t.display;
