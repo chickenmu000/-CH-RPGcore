@@ -50,7 +50,7 @@ public final class PalBoxScreen extends Screen {
     private record Pal(String id, String name, String type, int rarity, String rarityName, String desc, String caught,
                        int hunger, String working, String need, List<String[]> works, ItemStack icon, int grade,
                        boolean mount, int speed, int level, String hungerCut, List<String[]> traits,
-                       boolean walking, int affinity, int affinityPct) {}
+                       boolean walking, int affinity, int affinityPct, int fatigue, boolean sleeping) {}
 
     private record Hit(int x, int y, int w, int h, Runnable action) {
         boolean in(double mx, double my) {
@@ -100,7 +100,8 @@ public final class PalBoxScreen extends Screen {
                 }
                 s.pals.add(new Pal(f[0], f[1], f[2], parse(f[3], 1), f[4], f[5], f[6], parse(f[7], 100), f[8], f[9], works, icon,
                         parse(f[12], 1), mount, speed, lv, cut, traits,
-                        f.length > 18 && f[18].equals("1"), f.length > 19 ? parse(f[19], 0) : 0, f.length > 20 ? parse(f[20], 0) : 0));
+                        f.length > 18 && f[18].equals("1"), f.length > 19 ? parse(f[19], 0) : 0, f.length > 20 ? parse(f[20], 0) : 0,
+                        f.length > 21 ? parse(f[21], 0) : 0, f.length > 22 && f[22].equals("1")));
             }
         } catch (RuntimeException ignored) {
         }
@@ -241,6 +242,7 @@ public final class PalBoxScreen extends Screen {
         int fillW = bw * Math.max(0, Math.min(100, p.hunger())) / 100;
         g.fill(bx, ty + 2, bx + fillW, ty + 6, p.hunger() <= 20 ? 0xFFE5534B : p.hunger() <= 50 ? 0xFFF2C14E : 0xFF5CC46A);
         small(g, "배고픔 " + p.hunger() + "/100" + (p.hungerCut().equals("0") ? "" : " (-" + p.hungerCut() + "%)")
+                + " · " + (p.sleeping() ? "zZ 자는 중" : "피로 " + p.fatigue())
                 + (p.working().isEmpty() ? "" : " · " + p.working()), x + w - 6, ty + 8, GRAY, true);
     }
 
