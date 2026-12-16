@@ -11,7 +11,9 @@
     "InventoryLabelsMixin",
     "TooltipStyleMixin",
     "RpgTooltipMixin",
-    "FovCaptureMixin"
+    "FovCaptureMixin",
+    "SelfTagRenderMixin",
+    "SelfTagPosMixin"
   ],
   "injectors": {
     "defaultRequire": 1

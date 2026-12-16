@@ -138,6 +138,7 @@ public final class ClientState {
                 case "money" -> InfoHud.handle(p);
                 case "palw", "cap_chance" -> PalCapture.handle(p);
                 case "palbox" -> PalBoxScreen.show(p);
+                case "mytag" -> SelfTag.id = Integer.parseInt(p[1]);
                 case "res" -> ResearchScreen.show(p);
                 case "res_msg" -> ResearchScreen.message(p);
                 case "plv" -> ResearchScreen.level(p);

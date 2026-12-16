@@ -41,6 +41,8 @@ public final class Nametags implements Listener {
     private final CHRPGCore plugin;
     private final Map<UUID, TextDisplay> tags = new HashMap<>();
     private final Map<UUID, String> lastText = new HashMap<>();
+    /** 모드 있는 사람: 내 이름표 보이기 (3인칭에서만, 모드가 처리) */
+    private final Set<UUID> selfShown = new HashSet<>();
     private org.bukkit.scheduler.BukkitTask task, follow;
     private boolean papi;
 
@@ -159,7 +161,8 @@ public final class Nametags implements Listener {
             d.setViewRange((float) (cfg().getDouble("view-distance", 32) / 64.0));
             d.setTeleportDuration(2);
         });
-        p.hideEntity(plugin, td); // 자기 이름표는 안 보이게
+        p.hideEntity(plugin, td); // 자기 이름표는 안 보이게 (모드가 있으면 아래 update 에서 3인칭용으로 보여줘요)
+        selfShown.remove(p.getUniqueId());
         tags.put(p.getUniqueId(), td);
         lastText.put(p.getUniqueId(), t);
     }
@@ -211,6 +214,11 @@ public final class Nametags implements Listener {
                 lastText.put(p.getUniqueId(), t);
             }
             td.setTextOpacity(p.isSneaking() ? (byte) 0x60 : (byte) -1);
+            if (cfg().getBoolean("self-third-person", true) && plugin.clientChannel() != null
+                    && plugin.clientChannel().isModded(p) && selfShown.add(p.getUniqueId())) {
+                p.showEntity(plugin, td);
+                plugin.clientChannel().send(p, "mytag|" + td.getEntityId());
+            }
         }
     }
 
