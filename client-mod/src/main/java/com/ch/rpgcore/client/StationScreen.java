@@ -115,6 +115,7 @@ public final class StationScreen extends Screen {
 
     public static void show(String[] p) {
         Minecraft mc = Minecraft.getInstance();
+        if (!(mc.screen instanceof StationScreen) && !get(p, 19).equals("1")) return; // 닫은 뒤 늦게 온 새로고침
         StationScreen s = mc.screen instanceof StationScreen x ? x : new StationScreen();
         try {
             s.name = strip(get(p, 2));
