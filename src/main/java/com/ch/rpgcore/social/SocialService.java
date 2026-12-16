@@ -523,7 +523,7 @@ public final class SocialService implements Listener, TabExecutor {
             inv.setItem(49, item(Material.NAME_TAG, "&f지금: " + (cur == null ? "&7칭호 없음" : cur.display), List.of(
                     "&7채팅에 이렇게 보여요:",
                     (cur == null ? "" : cur.display + " ") + "&f" + (nick.isEmpty() ? viewer.getName() : nick + "&7(" + viewer.getName() + ")") + " &7: &f안녕하세요!",
-                    "", "&7별명은 &f/별명 <한글>&7 로 바꿔요")), false));
+                    "", "&7별명은 &f/별명 <한글>&7 로 바꿔요"), false));
             if (page > 0) {
                 inv.setItem(45, item(Material.ARROW, "&e◀ 이전", List.of(), false));
                 actions.put(45, () -> new Gui(viewer, page - 1).open());
