@@ -49,7 +49,7 @@ public final class PalBoxScreen extends Screen {
 
     private record Pal(String id, String name, String type, int rarity, String rarityName, String desc, String caught,
                        int hunger, String working, String need, List<String[]> works, ItemStack icon, int grade,
-                       boolean mount, int speed, int level, String hungerCut) {}
+                       boolean mount, int speed, int level, String hungerCut, List<String[]> traits) {}
 
     private record Hit(int x, int y, int w, int h, Runnable action) {
         boolean in(double mx, double my) {
@@ -92,8 +92,13 @@ public final class PalBoxScreen extends Screen {
                 int speed = f.length > 14 ? parse(f[14], 0) : 0;
                 int lv = f.length > 15 ? parse(f[15], 1) : 1;
                 String cut = f.length > 16 ? f[16] : "0";
+                List<String[]> traits = new ArrayList<>();
+                if (f.length > 17 && !f[17].isEmpty()) for (String t : f[17].split(",")) {
+                    String[] kv = t.split("\\^", -1);
+                    if (kv.length >= 3) traits.add(kv);
+                }
                 s.pals.add(new Pal(f[0], f[1], f[2], parse(f[3], 1), f[4], f[5], f[6], parse(f[7], 100), f[8], f[9], works, icon,
-                        parse(f[12], 1), mount, speed, lv, cut));
+                        parse(f[12], 1), mount, speed, lv, cut, traits));
             }
         } catch (RuntimeException ignored) {
         }
@@ -141,7 +146,7 @@ public final class PalBoxScreen extends Screen {
         g.fill(x + 8, y + 20, x + W - 8, y + 21, LINE);
 
         Pal sel = find(selected);
-        drawCard(g, sel, x + 8, y + 26, 152, 142);
+        drawCard(g, sel, x + 8, y + 26, 152, 142, mouseX, mouseY);
         drawWorks(g, sel, x + 166, y + 26, 146, mouseX, mouseY);
 
         // 구분선 + 보관함 칸
@@ -150,7 +155,7 @@ public final class PalBoxScreen extends Screen {
         drawSlots(g, x, sy + 5, mouseX, mouseY);
     }
 
-    private void drawCard(GuiGraphics g, Pal p, int x, int y, int w, int h) {
+    private void drawCard(GuiGraphics g, Pal p, int x, int y, int w, int h, int mx, int my) {
         g.fill(x, y, x + w, y + h, CARD);
         border(g, x, y, w, h, LINE);
         if (p == null) {
@@ -192,11 +197,35 @@ public final class PalBoxScreen extends Screen {
 
         // 설명 · 포획일 · 배고픔
         int ty = y + 98;
+        // 특성 (작은 태그, 마우스를 올리면 효과)
+        if (!p.traits().isEmpty()) {
+            int tx = x + 6, tyy = ty;
+            for (String[] t : p.traits()) {
+                int col;
+                try {
+                    col = 0xFF000000 | Integer.parseInt(t[1], 16);
+                } catch (RuntimeException e) {
+                    col = TEXT;
+                }
+                int tw = font.width(t[0]) + 6;
+                if (tx + tw > x + w - 4) break;
+                g.fill(tx, tyy, tx + tw, tyy + 10, 0xCC10151E);
+                g.fill(tx, tyy + 9, tx + tw, tyy + 10, col);
+                g.drawString(font, t[0], tx + 3, tyy + 1, col, false);
+                if (mx >= tx && mx < tx + tw && my >= tyy && my < tyy + 10) {
+                    List<FormattedCharSequence> tip = new ArrayList<>();
+                    tip.add(Component.literal(t[0]).withColor(col & 0xFFFFFF).getVisualOrderText());
+                    tip.addAll(font.split(Component.literal(t[2]), 180));
+                    g.setTooltipForNextFrame(font, tip, mx, my);
+                }
+                tx += tw + 3;
+            }
+        }
         if (!p.desc().isEmpty()) {
             List<FormattedCharSequence> lines = font.split(Component.literal(p.desc()), w - 12);
-            for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            for (int i = 0; i < Math.min(p.traits().isEmpty() ? 2 : 1, lines.size()); i++) {
                 FormattedCharSequence l = lines.get(i);
-                g.drawString(font, l, x + w - 6 - font.width(l), ty + i * 10, GOLD, true);
+                g.drawString(font, l, x + w - 6 - font.width(l), ty + (p.traits().isEmpty() ? 0 : 11) + i * 10, GOLD, true);
             }
         }
         ty += 21;
