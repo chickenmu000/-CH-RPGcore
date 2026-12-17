@@ -28,10 +28,10 @@ public final class EnchantScreen extends Screen {
     private static final int TEXT = 0xFFEDE7FF, GRAY = 0xFF9A90B8, FAINT = 0xFF5E5578;
     private static final int PURPLE = 0xFFB98CFF, GOLD = 0xFFF2C86B, GREEN = 0xFF7BD88F, RED = 0xFFFF7A6B, BLUE = 0xFF7CC8FF;
     private static final String L = "¦", F = "¤";
-    private static final int W = 330, H = 222;
+    private static final int W = 340, H = 236;
     private static final String RUNES = "ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリᑑ∷ᓭℸ⚍⍊∴⨅";
 
-    private record Sock(char kind, String name, int color, String rarity, String desc) {}
+    private record Sock(char kind, String name, int color, String rarity, String desc, boolean locked) {}
 
     private record Cost(String text, boolean ok) {}
 
@@ -42,7 +42,8 @@ public final class EnchantScreen extends Screen {
     private String name = "";
     private int sockets = -1, empty;
     private final List<Sock> socks = new ArrayList<>();
-    private final List<Cost> openCost = new ArrayList<>(), applyCost = new ArrayList<>();
+    private final List<Cost> openCost = new ArrayList<>(), applyCost = new ArrayList<>(), rerollCost = new ArrayList<>();
+    private int locks, rerollable;
     private String result = "";
     private int resultColor = PURPLE;
     private long resultAt, burstAt;
@@ -94,7 +95,7 @@ public final class EnchantScreen extends Screen {
             if (!body.isEmpty()) for (String r : body.split(L, -1)) {
                 String[] f = r.split(F, -1);
                 if (f.length < 5 || f[0].isEmpty()) continue;
-                s.socks.add(new Sock(f[0].charAt(0), strip(f[1]), colorOf(f[2], TEXT), f[3], strip(f[4])));
+                s.socks.add(new Sock(f[0].charAt(0), strip(f[1]), colorOf(f[2], TEXT), f[3], strip(f[4]), f.length > 5 && f[5].equals("1")));
             }
             parseCost(get(p, 6), s.openCost);
             parseCost(get(p, 7), s.applyCost);
@@ -111,6 +112,9 @@ public final class EnchantScreen extends Screen {
                 if (ok) s.burstAt = s.resultAt;
             }
             s.empty = num(get(p, 10));
+            parseCost(get(p, 11), s.rerollCost);
+            s.locks = num(get(p, 12));
+            s.rerollable = num(get(p, 13));
         } catch (RuntimeException ignored) {
         }
         if (mc.screen != s) mc.setScreen(s);
@@ -263,12 +267,14 @@ public final class EnchantScreen extends Screen {
         }
 
         // ---------------- 아래: 버튼
-        int by = y + H - 62, bw = (W - 28 - 8) / 2;
+        int by = y + H - 68, bw = (W - 28 - 12) / 3, bh = 58;
         boolean maxed = sockets >= 5;
-        button(g, x + 14, by, bw, 50, "소켓 개방", maxed ? "이미 최대 (5줄)" : sockets <= 0 ? "2~5줄 랜덤으로 열어요" : "더 많은 줄에 도전 (줄지 않아요)",
+        button(g, x + 14, by, bw, bh, "소켓 개방", maxed ? "이미 최대 (5줄)" : sockets <= 0 ? "2~5줄 랜덤" : "더 많은 줄 도전",
                 openCost, EDGE, PURPLE, sockets >= 0 && !maxed, mx, my, () -> act("ench_open"));
-        button(g, x + 14 + bw + 8, by, bw, 50, "인챈트 부여", sockets <= 0 ? "먼저 소켓을 여세요" : empty <= 0 ? "빈 소켓이 없어요" : "빈 소켓에 랜덤 인챈트",
+        button(g, x + 14 + bw + 6, by, bw, bh, "인챈트 부여", sockets <= 0 ? "먼저 소켓을 여세요" : empty <= 0 ? "빈 소켓이 없어요" : "빈 소켓에 랜덤",
                 applyCost, 0xFF3F6FA8, BLUE, sockets > 0 && empty > 0, mx, my, () -> act("ench_apply"));
+        button(g, x + 14 + (bw + 6) * 2, by, bw, bh, "재부여", rerollable <= 0 ? "다시 뽑을 인챈트 없음" : "잠금 " + locks + "개 · " + rerollable + "줄 다시 뽑기",
+                rerollCost, 0xFFA8823F, GOLD, sockets > 0 && rerollable > 0, mx, my, () -> act("ench_reroll"));
 
         // 결과 알림
         if (!result.isEmpty() && now - resultAt < 3500) {
@@ -300,21 +306,35 @@ public final class EnchantScreen extends Screen {
     }
 
     private void drawSock(GuiGraphics g, Sock s, int i, int x, int y, int w, int mx, int my, float t) {
-        boolean hover = mx >= x && mx < x + w && my >= y && my < y + 19;
+        boolean hover = mx >= x && mx < x + w - 18 && my >= y && my < y + 19;
         boolean filled = s.kind() != 'e';
         g.fill(x, y, x + w, y + 19, hover ? CARD_HI : CARD);
-        border(g, x, y, w, 19, filled ? mix(s.color(), 0xFF000000, 0.45f) : EDGE_SOFT);
+        border(g, x, y, w, 19, s.locked() ? GOLD : filled ? mix(s.color(), 0xFF000000, 0.45f) : EDGE_SOFT);
         g.fill(x, y, x + 2, y + 19, filled ? s.color() : FAINT);
         // 보석
         int gx = x + 7, gy = y + 4;
         gem(g, gx, gy, filled ? s.color() : 0xFF3E3656, filled, t + i);
         if (filled) {
-            g.drawString(font, clip(s.name(), w - 70), x + 22, y + 2, s.color(), true);
+            // 잠금 버튼
+            int lx = x + w - 16, ly = y + 3;
+            boolean lh = mx >= lx && mx < lx + 13 && my >= ly && my < ly + 13;
+            g.fill(lx, ly, lx + 13, ly + 13, s.locked() ? 0xFF4A3A12 : lh ? 0xFF2E2848 : 0xFF141024);
+            border(g, lx, ly, 13, 13, s.locked() ? GOLD : lh ? PURPLE : EDGE_SOFT);
+            lock(g, lx + 3, ly + 2, s.locked() ? GOLD : lh ? TEXT : FAINT, s.locked());
+            int idx = i;
+            hits.add(new Hit(lx, ly, 13, 13, () -> send("ench_lock|" + idx)));
+            if (lh) {
+                List<FormattedCharSequence> lt = List.of(Component.literal(s.locked() ? "잠금 풀기" : "잠그기 (재부여 때 안 바뀌어요)").withColor(0xF2C86B).getVisualOrderText(),
+                        Component.literal("잠글수록 재부여가 비싸져요").withColor(0x9A90B8).getVisualOrderText());
+                int mx3 = mx, my3 = my;
+                tips.add(() -> g.setTooltipForNextFrame(font, lt, mx3, my3));
+            }
+            g.drawString(font, clip(s.name(), w - 90), x + 22, y + 2, s.color(), true);
             small(g, clip(s.desc().isEmpty() ? "바닐라 인챈트" : s.desc(), (w - 26) * 2), x + 22, y + 12, GRAY, false);
             String tag = s.rarity();
             if (!tag.isEmpty()) {
                 int tw = font.width(tag) / 2 + 6;
-                int tx = x + w - tw - 4;
+                int tx = x + w - tw - 20;
                 g.fill(tx, y + 4, tx + tw, y + 11, mix(s.color(), 0xFF000000, 0.75f));
                 small(g, tag, tx + tw / 2, y + 5, s.color(), true);
             }
@@ -329,6 +349,18 @@ public final class EnchantScreen extends Screen {
             int mx2 = mx, my2 = my;
             tips.add(() -> g.setTooltipForNextFrame(font, tip, mx2, my2));
         }
+    }
+
+    /** 작은 자물쇠 (7x9) */
+    private static void lock(GuiGraphics g, int x, int y, int c, boolean closed) {
+        // 고리
+        g.fill(x + 1, y, x + 6, y + 1, c);
+        g.fill(x + 1, y, x + 2, y + 4, c);
+        if (closed) g.fill(x + 5, y, x + 6, y + 4, c);
+        else g.fill(x + 5, y, x + 6, y + 2, c);
+        // 몸통
+        g.fill(x, y + 4, x + 7, y + 9, c);
+        g.fill(x + 3, y + 5, x + 4, y + 7, 0xFF141024);
     }
 
     /** 작은 마름모 보석 */
@@ -361,9 +393,8 @@ public final class EnchantScreen extends Screen {
         int cy = y + 23;
         int col = 0;
         for (Cost c : cost) {
-            int cx = x + 8 + (col % 2) * (w / 2 - 4);
-            int yy = cy + (col / 2) * 7;
-            small(g, (c.ok() ? "✔ " : "✘ ") + c.text(), cx, yy, c.ok() ? GREEN : RED, false);
+            if (col >= 5) break;
+            small(g, (c.ok() ? "✔ " : "✘ ") + clip(c.text(), (w - 14) * 2), x + 8, cy + col * 7, c.ok() ? GREEN : RED, false);
             col++;
         }
         if (on) hits.add(new Hit(x, y, w, h, r));
