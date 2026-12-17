@@ -144,6 +144,7 @@ public final class ClientState {
                 case "st_gone" -> StationScreen.gone();
                 case "shop" -> ShopScreen.show(p);
                 case "shop_gone" -> ShopScreen.gone();
+                case "ench" -> EnchantScreen.show(p);
                 case "mytag" -> SelfTag.id = Integer.parseInt(p[1]);
                 case "res" -> ResearchScreen.show(p);
                 case "res_msg" -> ResearchScreen.message(p);
