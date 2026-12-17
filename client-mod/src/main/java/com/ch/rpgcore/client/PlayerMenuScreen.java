@@ -211,8 +211,8 @@ public final class PlayerMenuScreen extends Screen {
     private void drawMenu(GuiGraphics g, int x, int y, int w, int h, int mx, int my, float t) {
         header(g, x, y, w, "무엇을 할까요?", TEXT, false, mx, my);
         int ch = (h - 30) / 2 - 4;
-        bigCard(g, x, y + 22, w, ch, new ItemStack(Items.GOLD_INGOT), "거래하기", "돈이나 아이템을 보내요", GOLD, 0xFF4A3A16, mx, my, t,
-                () -> mode = Mode.TRADE);
+        bigCard(g, x, y + 22, w, ch, new ItemStack(Items.EMERALD), "거래하기", "수락하면 둘 다 거래창 · 아이템 + 돈", GOLD, 0xFF4A3A16, mx, my, t,
+                () -> send("pm_trade|" + target));
         bigCard(g, x, y + 22 + ch + 8, w, ch, new ItemStack(Items.SPYGLASS), "정보 보기", "레벨 · 장비 · 마을 · 커플", BLUE, 0xFF183A4A, mx, my, t,
                 () -> mode = Mode.INFO);
     }

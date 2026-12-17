@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.21.3";
+    public static final String VERSION = "1.21.4";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
