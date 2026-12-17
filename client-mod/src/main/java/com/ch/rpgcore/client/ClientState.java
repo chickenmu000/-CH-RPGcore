@@ -146,6 +146,8 @@ public final class ClientState {
                 case "shop_gone" -> ShopScreen.gone();
                 case "ench" -> EnchantScreen.show(p);
                 case "portal" -> PortalScreen.show(p);
+                case "pm" -> PlayerMenuScreen.show(p);
+                case "pm_msg" -> PlayerMenuScreen.message(p);
                 case "portal_msg" -> PortalScreen.message(p);
                 case "portal_close" -> PortalScreen.closeNow();
                 case "mytag" -> SelfTag.id = Integer.parseInt(p[1]);

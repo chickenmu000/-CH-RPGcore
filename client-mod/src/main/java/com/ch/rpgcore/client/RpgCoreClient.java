@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.21.2";
+    public static final String VERSION = "1.21.3";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
@@ -86,6 +86,7 @@ public final class RpgCoreClient implements ClientModInitializer {
     }
 
     private static void onStartTick(Minecraft mc) {
+        PlayerMenuScreen.tick(mc); // 다른 플레이어 휠 클릭 = 플레이어 메뉴
         PalCapture.tick(mc); // 펠 포획 Q 조준 (전투 모드보다 먼저)
         if (!ClientState.skillMode || mc.player == null || mc.screen != null) return;
         // 전투 모드: 인벤토리(E)·버리기(Q)·핫바 5~9 잠금 (서버도 막아요)
