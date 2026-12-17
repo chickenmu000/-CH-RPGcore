@@ -16,7 +16,7 @@ import java.util.List;
  * 작업장 · 제작대 · 목장 (CH-Play)
  *  서버: st|key|이름|부제|상태|속도|근처|진행%|가득|종류(0 작업 1 제작 2 목장)|칸|초|펠들|보관함|생산품|레시피|재료|재료칸|블록
  *        stpick|펠들 · strec|레시피들 · st_gone
- *  클라: st_take|i · st_takeall · st_out|i · st_pick · st_assign|id · st_recipes · st_recipe|id · st_fill · st_in|i · st_close
+ *  클라: st_goal|개수 · st_take|i · st_takeall · st_out|i · st_pick · st_assign|id · st_recipes · st_recipe|id · st_fill · st_in|i · st_close
  */
 public final class StationScreen extends Screen {
 
@@ -61,6 +61,8 @@ public final class StationScreen extends Screen {
     private Item recipe;
     private String recipeId = "";
     private int recipeSec;
+    // 만들 개수 (0 = 계속) · 만든 개수
+    private int goal, made;
     private final List<Item> ings = new ArrayList<>();
     private final List<Integer> ingHave = new ArrayList<>();
     private final List<Item> inputs = new ArrayList<>();
@@ -167,6 +169,8 @@ public final class StationScreen extends Screen {
             s.inputs.clear();
             for (String x : list(get(p, 17))) s.inputs.add(item(x.split(F, -1), 0));
             if (!get(p, 18).isEmpty()) s.block = ClientState.itemOf(get(p, 18));
+            s.goal = num(get(p, 20), 0);
+            s.made = num(get(p, 21), 0);
         } catch (RuntimeException ignored) {
         }
         if (mc.screen != s) mc.setScreen(s);
@@ -337,10 +341,26 @@ public final class StationScreen extends Screen {
             button(g, x + w - 40, cy + 5, 36, 16, "바꾸기", GOLD, mx, my, () -> send("st_recipes"));
         }
         cy += 29;
+        // 만들 개수
+        if (recipe != null) {
+            small(g, "만들 개수", x, cy + 5, GRAY, false);
+            String v = goal <= 0 ? "계속" : made + " / " + goal;
+            int bx = x + 30;
+            button(g, bx, cy, 18, 14, "-10", GRAY, mx, my, () -> send("st_goal|" + Math.max(0, goal - 10)));
+            button(g, bx + 20, cy, 14, 14, "-", GRAY, mx, my, () -> send("st_goal|" + Math.max(0, goal - 1)));
+            int vw = 40;
+            g.fill(bx + 36, cy, bx + 36 + vw, cy + 14, 0xFF10151E);
+            g.drawString(font, v, bx + 36 + vw / 2 - font.width(v) / 2, cy + 3, goal > 0 && made >= goal ? GREEN : GOLD, true);
+            button(g, bx + 38 + vw, cy, 14, 14, "+", GREEN, mx, my, () -> send("st_goal|" + (goal + 1)));
+            button(g, bx + 54 + vw, cy, 18, 14, "+10", GREEN, mx, my, () -> send("st_goal|" + (goal + 10)));
+            if (goal > 0) button(g, bx + 74 + vw, cy, x + w - (bx + 74 + vw), 14, "계속", GRAY, mx, my, () -> send("st_goal|0"));
+            cy += 18;
+        }
         // 재료
         for (int i = 0; i < ings.size(); i++) {
             Item it = ings.get(i);
-            int have = ingHave.get(i), need = it.stack().getCount();
+            int left = goal > 0 ? Math.max(0, goal - made) : 1;
+            int have = ingHave.get(i), need = it.stack().getCount() * Math.max(1, left);
             g.renderItem(it.stack(), x + 2, cy);
             String t = clip(it.name(), w - 70);
             g.drawString(font, t, x + 21, cy + 4, TEXT, false);
