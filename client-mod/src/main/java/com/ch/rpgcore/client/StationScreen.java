@@ -391,21 +391,30 @@ public final class StationScreen extends Screen {
     }
 
     private void drawStorage(GuiGraphics g, int x, int y, int w, int mx, int my) {
-        g.fill(x, y - 4, x + w, y - 3, LINE);
-        g.drawString(font, full ? "보관함 가득!" : "보관함", x, y + 7, full ? RED : GOLD, true);
-        int sx0 = x + 70, sz = 24;
-        for (int i = 0; i < 5; i++) {
-            int sx = sx0 + i * (sz + 4);
-            g.fill(sx, y, sx + sz, y + sz, 0xFF10151E);
-            border(g, sx, y, sz, sz, LINE);
+        int n = Math.max(5, storage.size());
+        boolean big = n > 5;
+        // 칸이 많으면 (낚시터) 작은 칸으로 두 줄
+        int sz = big ? 17 : 24, gap = big ? 1 : 4;
+        int perRow = big ? Math.max(1, (w - 70 - 76) / (sz + gap)) : 5;
+        int rows = (n + perRow - 1) / perRow;
+        int top = big ? y + 24 - rows * (sz + gap) : y;
+        g.fill(x, top - 4, x + w, top - 3, LINE);
+        g.drawString(font, full ? "보관함 가득!" : "보관함", x, top + 3, full ? RED : GOLD, true);
+        if (big) small(g, n + "칸", x, top + 14, GRAY, false);
+        int sx0 = x + 70;
+        for (int i = 0; i < n; i++) {
+            int sx = sx0 + (i % perRow) * (sz + gap), sy = top + (i / perRow) * (sz + gap);
+            g.fill(sx, sy, sx + sz, sy + sz, 0xFF10151E);
+            border(g, sx, sy, sz, sz, LINE);
             Item it = i < storage.size() ? storage.get(i) : null;
             if (it == null) continue;
-            g.renderItem(it.stack(), sx + 4, y + 4);
-            g.renderItemDecorations(font, it.stack(), sx + 4, y + 4);
+            int off = (sz - 16) / 2;
+            g.renderItem(it.stack(), sx + off, sy + off);
+            g.renderItemDecorations(font, it.stack(), sx + off, sy + off);
             int idx = i;
-            hits.add(new Hit(sx, y, sz, sz, () -> send("st_take|" + idx)));
-            if (mx >= sx && mx < sx + sz && my >= y && my < y + sz) {
-                border(g, sx, y, sz, sz, GOLD);
+            hits.add(new Hit(sx, sy, sz, sz, () -> send("st_take|" + idx)));
+            if (mx >= sx && mx < sx + sz && my >= sy && my < sy + sz) {
+                border(g, sx, sy, sz, sz, GOLD);
                 tips.add(() -> g.setTooltipForNextFrame(font, Component.literal(it.name() + " x" + it.stack().getCount() + "  (클릭: 받기)"), mx, my));
             }
         }
