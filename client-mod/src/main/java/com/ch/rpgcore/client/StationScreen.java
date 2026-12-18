@@ -288,7 +288,7 @@ public final class StationScreen extends Screen {
                 small(g, state, x + 25, cy + 22, sc, false);
                 // 배고픔 · 피로 막대
                 bar(g, x + 5, cy + 30, (w - 10) / 2 - 2, wk.hunger(), wk.hunger() <= 20 ? RED : wk.hunger() <= 50 ? GOLD : GREEN, "배고픔 " + wk.hunger());
-                bar(g, x + 5 + (w - 10) / 2 + 2, cy + 30, (w - 10) / 2 - 2, 100 - wk.fatigue(), wk.fatigue() >= 80 ? RED : wk.fatigue() >= 50 ? GOLD : BLUE, "피로 " + wk.fatigue());
+                bar(g, x + 5 + (w - 10) / 2 + 2, cy + 30, (w - 10) / 2 - 2, wk.fatigue(), wk.fatigue() <= 30 ? RED : wk.fatigue() <= 60 ? GOLD : BLUE, "피로도 " + wk.fatigue());
                 int idx = i;
                 button(g, x + w - 18, cy + 3, 14, 12, "✕", RED, mx, my, () -> send("st_out|" + idx));
             } else if (i < slots) {
@@ -453,8 +453,8 @@ public final class StationScreen extends Screen {
             g.renderItem(pk.icon(), px + 3, cy + 3);
             g.drawString(font, clip(pk.name(), 110), px + 23, cy + 3, TEXT, true);
             small(g, clip(pk.sub(), 260), px + 23, cy + 14, GRAY, false);
-            String f = "피로 " + pk.fatigue();
-            small(g, f, px + pw - 6 - font.width(f) / 2, cy + 4, pk.fatigue() >= 80 ? RED : GRAY, false);
+            String f = "피로도 " + pk.fatigue();
+            small(g, f, px + pw - 6 - font.width(f) / 2, cy + 4, pk.fatigue() <= 30 ? RED : GRAY, false);
             if (!pk.traits().isEmpty()) small(g, clip(pk.traits(), 120), px + pw - 6 - Math.min(60, font.width(pk.traits()) / 2), cy + 14, 0xFFD58CFF, false);
             String id = pk.id();
             hits.add(new Hit(px, cy, pw, 22, () -> {

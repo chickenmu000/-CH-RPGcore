@@ -242,7 +242,7 @@ public final class PalBoxScreen extends Screen {
         int fillW = bw * Math.max(0, Math.min(100, p.hunger())) / 100;
         g.fill(bx, ty + 2, bx + fillW, ty + 6, p.hunger() <= 20 ? 0xFFE5534B : p.hunger() <= 50 ? 0xFFF2C14E : 0xFF5CC46A);
         small(g, "배고픔 " + p.hunger() + "/100" + (p.hungerCut().equals("0") ? "" : " (-" + p.hungerCut() + "%)")
-                + " · " + (p.sleeping() ? "zZ 자는 중" : "피로 " + p.fatigue())
+                + " · " + (p.sleeping() ? "zZ 자는 중" : "피로도 " + p.fatigue())
                 + (p.working().isEmpty() ? "" : " · " + p.working()), x + w - 6, ty + 8, GRAY, true);
     }
 
