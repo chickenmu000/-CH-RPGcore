@@ -74,7 +74,8 @@ public final class StatManager {
         EnumMap<Stat, Double> sum = new EnumMap<>(Stat.class);
         for (Stat s : Stat.values()) sum.put(s, base.getOrDefault(s, 0.0));
         EnumMap<Stat, Double> pct = new EnumMap<>(Stat.class);
-        for (Map.Entry<EquipSlot, ItemStack> e : store.get(p.getUniqueId()).entrySet()) {
+        // 장비 스탯은 정해진 월드에서만 (config equipment-worlds, 기본 raid)
+        if (equipWorld(p.getWorld().getName())) for (Map.Entry<EquipSlot, ItemStack> e : store.get(p.getUniqueId()).entrySet()) {
             ItemStack item = e.getValue();
             // 칸에 맞지 않는 아이템은 무시 (아이템 부위를 나중에 바꾼 경우)
             if (RpgItems.getType(item) != e.getKey().type()) continue;
@@ -90,6 +91,14 @@ public final class StatManager {
             sum.put(st, st.percent() ? v + e.getValue() : v * (1 + e.getValue() / 100.0));
         }
         return sum;
+    }
+
+    /** 이 월드에서 장비 스탯이 적용되는지 */
+    public boolean equipWorld(String world) {
+        java.util.List<String> l = plugin.getConfig().getStringList("equipment-worlds");
+        if (l.isEmpty()) l = java.util.List.of("raid");
+        for (String w : l) if (w.equalsIgnoreCase(world) || w.equals("*")) return true;
+        return false;
     }
 
     /** 실제로 적용되는 값 (캡 적용). */

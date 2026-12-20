@@ -19,6 +19,14 @@ public final class PlayerListener implements Listener {
         this.plugin = plugin;
     }
 
+    /** 월드를 옮기면: 장비 스탯 다시 계산, 전투 모드 못 쓰는 곳이면 끄기 */
+    @EventHandler
+    public void onWorld(org.bukkit.event.player.PlayerChangedWorldEvent e) {
+        Player p = e.getPlayer();
+        if (plugin.combat().isActive(p) && !plugin.combat().allowed(p.getWorld().getName())) plugin.combat().exit(p, true);
+        plugin.stats().recalc(p);
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent e) {
         plugin.stats().recalc(e.getPlayer());

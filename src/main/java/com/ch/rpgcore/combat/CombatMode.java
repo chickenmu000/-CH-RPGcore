@@ -46,8 +46,21 @@ public final class CombatMode {
         else enter(p);
     }
 
+    /** 전투 모드를 켤 수 있는 월드 (config combat-worlds, 기본 world · town · raid) */
+    public boolean allowed(String world) {
+        List<String> l = plugin.getConfig().getStringList("combat-worlds");
+        if (l.isEmpty()) l = List.of("world", "town", "raid");
+        for (String w : l) if (w.equalsIgnoreCase(world) || w.equals("*")) return true;
+        return false;
+    }
+
     public void enter(Player p) {
         if (isActive(p) || p.isDead()) return;
+        if (!allowed(p.getWorld().getName())) {
+            plugin.actionBar(p, "&c이 월드에서는 전투 모드를 쓸 수 없어요");
+            plugin.clientChannel().send(p, "mode|0");
+            return;
+        }
         p.closeInventory();
         PlayerInventory inv = p.getInventory();
         int slot = inv.getHeldItemSlot();
