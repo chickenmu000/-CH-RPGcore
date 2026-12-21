@@ -146,6 +146,10 @@ public final class ClientState {
                 case "shop_gone" -> ShopScreen.gone();
                 case "ench" -> EnchantScreen.show(p);
                 case "portal" -> PortalScreen.show(p);
+                case "raid_open" -> RaidEntryScreen.show(p);
+                case "raid_msg" -> RaidEntryScreen.message(p);
+                case "raid_close" -> RaidEntryScreen.closeNow();
+                case "raid_hud", "raid_end" -> RaidHud.handle(p);
                 case "pm" -> PlayerMenuScreen.show(p);
                 case "pm_msg" -> PlayerMenuScreen.message(p);
                 case "portal_msg" -> PortalScreen.message(p);
