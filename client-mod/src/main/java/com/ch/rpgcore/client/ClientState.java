@@ -38,6 +38,7 @@ public final class ClientState {
     public static boolean upgradeSuccess = false;
 
     public static volatile List<StatLine> stats = List.of();
+    public static volatile long power = -1;
 
     // ── 스킬 칸 4개 ───────────────────────────────────────────────────
     /** 0~3 = 1~4키, 4 = R, 5 = F(궁극기), 6 = 좌클릭(기본공격), 7 = 우클릭 */
@@ -91,6 +92,9 @@ public final class ClientState {
                         pendingReadOnly = p.length >= 3 && p[2].equals("1");
                         pendingOwner = p.length >= 4 ? p[3] : "";
                     }
+                }
+                case "power" -> {
+                    try { power = Long.parseLong(p[1]); } catch (RuntimeException ignored) { power = -1; }
                 }
                 case "stats" -> {
                     List<StatLine> list = new ArrayList<>();

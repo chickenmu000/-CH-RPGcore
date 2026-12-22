@@ -83,11 +83,7 @@ public final class CombatListener implements Listener {
             }
         }
 
-        // 3) 방어력
-        if (victim instanceof Player pv) {
-            double defense = plugin.stats().get(pv, Stat.DEFENSE);
-            if (defense > 0) damage = damage * 100.0 / (100.0 + defense);
-        }
+        // (방어력은 없앴어요)
 
         e.setDamage(Math.max(0, damage));
     }

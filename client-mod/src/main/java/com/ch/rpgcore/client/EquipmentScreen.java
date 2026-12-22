@@ -128,7 +128,21 @@ public final class EquipmentScreen extends AbstractContainerScreen<ChestMenu> {
         g.fill(x + 9, y + 17, x + 21, y + 18, ACCENT);
 
         List<ClientState.StatLine> lines = ClientState.stats;
-        int rowY = y + 26;
+        int rowY = y + 24;
+        // 전투력 (레이드 기준)
+        long pw = ClientState.power;
+        if (pw >= 0) {
+            g.fill(x + 7, rowY - 2, x + SIDE_W - 8, rowY + 19, 0x30E8C27A);
+            g.drawString(font, "전투력", x + 11, rowY + 1, 0xFFE8C27A, false);
+            String pv = String.format("%,d", pw);
+            g.pose().pushMatrix();
+            g.pose().translate(x + SIDE_W - 11, rowY);
+            g.pose().scale(1.25f, 1.25f);
+            g.drawString(font, pv, -font.width(pv), 0, 0xFFFFD86B, true);
+            g.pose().popMatrix();
+            small(g, "레이드 월드 기준", x + 11 + 30, rowY + 12, TEXT_FAINT);
+            rowY += 24;
+        }
         for (ClientState.StatLine line : lines) {
             g.fill(x + 9, rowY, x + 11, rowY + 8, 0xFF000000 | line.rgb());
             g.drawString(font, line.name(), x + 15, rowY, TEXT_DIM, false);

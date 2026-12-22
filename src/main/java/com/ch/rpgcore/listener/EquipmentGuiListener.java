@@ -97,13 +97,7 @@ public final class EquipmentGuiListener implements Listener {
             return;
         }
 
-        int lvReq = RpgItems.getLevelReq(clicked);
-        int have = playerLevel(p);
-        if (lvReq > 0 && have < lvReq) {
-            plugin.actionBar(p, "&c개척 Lv." + lvReq + " 부터 착용할 수 있어요. &7(지금 Lv." + have + ")");
-            p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
-            return;
-        }
+        // 착용 레벨 제한은 없앴어요
 
         UUID id = p.getUniqueId();
         EquipSlot target = pickSlot(id, type);

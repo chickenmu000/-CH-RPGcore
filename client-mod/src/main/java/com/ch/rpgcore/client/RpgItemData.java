@@ -62,10 +62,11 @@ public final class RpgItemData {
         d.type = t.getStringOr("ch-rpgcore:type", "");
         d.grade = t.getStringOr("ch-rpgcore:grade", "");
         d.weapon = t.getStringOr("ch-rpgcore:weapon_type", "");
-        d.levelReq = t.getIntOr("ch-rpgcore:level_req", 0);
+        d.levelReq = 0; // 착용 레벨 제한은 없앴어요
         d.enhance = t.getIntOr("ch-rpgcore:enhance", 0);
         d.untradeable = t.getByteOr("ch-rpgcore:untradeable", (byte) 0) == 1;
         for (StatDef def : STATS) {
+            if (def.key().equals("defense")) continue; // 방어력은 없앴어요
             double v = t.getDoubleOr("ch-rpgcore:stat_" + def.key(), 0);
             if (v != 0) d.stats.add(new StatValue(def, v));
         }
@@ -75,7 +76,7 @@ public final class RpgItemData {
                 String[] kv = part.split(":");
                 if (kv.length != 2) continue;
                 StatDef def = byEnum(kv[0]);
-                if (def == null) continue;
+                if (def == null || def.key().equals("defense")) continue;
                 try {
                     d.options.add(new StatValue(def, Double.parseDouble(kv[1])));
                 } catch (NumberFormatException ignored) {
@@ -156,7 +157,7 @@ public final class RpgItemData {
         if (stats.isEmpty()) return null;
         String want = switch (type) {
             case "WEAPON" -> has("attack") ? "attack" : "magic";
-            case "HAT", "TOP", "BOTTOM", "SHOES" -> "defense";
+            case "HAT", "TOP", "BOTTOM", "SHOES" -> "health";
             default -> "";
         };
         for (StatValue s : stats) if (s.def().key().equals(want)) return s;

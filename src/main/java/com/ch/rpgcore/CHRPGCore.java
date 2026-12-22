@@ -87,6 +87,9 @@ public final class CHRPGCore extends JavaPlugin {
             }
         }
 
+        PluginCommand rn = getCommand("장비이름");
+        if (rn != null) rn.setExecutor(new com.ch.rpgcore.command.RenameCommand(this));
+
         Commands cmd = new Commands(this);
         for (String name : new String[]{"장비", "장비생성", "스탯", "rpg"}) {
             PluginCommand pc = getCommand(name);
@@ -251,13 +254,15 @@ public final class CHRPGCore extends JavaPlugin {
     /** viewer 의 화면에 owner 의 스탯을 보내요 (클라 모드용). */
     public void sendStats(Player viewer, Player owner) {
         StringBuilder sb = new StringBuilder("stats");
-        java.util.EnumMap<Stat, Double> t = stats.all(owner);
-        for (Stat s : Stat.values()) {
+        // 어느 월드에서 열든 레이드 월드 기준 스탯을 보여줘요
+        java.util.EnumMap<Stat, Double> t = stats.raidStats(owner);
+        for (Stat s : Stat.shown()) {
             sb.append('|').append(s.display())
               .append('~').append(s.format(t.getOrDefault(s, 0.0)))
               .append('~').append(String.format("%06X", s.rgb()));
         }
         clientChannel.send(viewer, sb.toString());
+        clientChannel.send(viewer, "power|" + com.ch.rpgcore.stat.StatManager.power(t));
     }
 
     // ── 메시지 ────────────────────────────────────────────────────────

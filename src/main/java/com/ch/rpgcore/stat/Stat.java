@@ -29,6 +29,14 @@ public enum Stat {
         this.rgb = rgb;
     }
 
+    /** 숨긴 스탯 (방어력은 없앴어요: 계산 · 표시에서 빠져요) */
+    public boolean hidden() { return this == DEFENSE; }
+
+    /** 보이는 스탯만 */
+    public static Stat[] shown() {
+        return java.util.Arrays.stream(values()).filter(s -> !s.hidden()).toArray(Stat[]::new);
+    }
+
     /** 클라 모드 화면용 색 (RGB). */
     public int rgb() { return rgb; }
 

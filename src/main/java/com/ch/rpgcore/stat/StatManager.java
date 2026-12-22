@@ -71,11 +71,16 @@ public final class StatManager {
 
     /** 스탯 합계 (캡 적용 전). */
     public EnumMap<Stat, Double> rawTotals(Player p) {
+        return rawTotals(p, false);
+    }
+
+    /** raid = true 면 지금 월드와 상관없이 레이드 월드 기준 (장비 스탯 포함) */
+    public EnumMap<Stat, Double> rawTotals(Player p, boolean raid) {
         EnumMap<Stat, Double> sum = new EnumMap<>(Stat.class);
-        for (Stat s : Stat.values()) sum.put(s, base.getOrDefault(s, 0.0));
+        for (Stat s : Stat.values()) sum.put(s, s.hidden() ? 0.0 : base.getOrDefault(s, 0.0));
         EnumMap<Stat, Double> pct = new EnumMap<>(Stat.class);
         // 장비 스탯은 정해진 월드에서만 (config equipment-worlds, 기본 raid)
-        if (equipWorld(p.getWorld().getName())) for (Map.Entry<EquipSlot, ItemStack> e : store.get(p.getUniqueId()).entrySet()) {
+        if (raid || equipWorld(p.getWorld().getName())) for (Map.Entry<EquipSlot, ItemStack> e : store.get(p.getUniqueId()).entrySet()) {
             ItemStack item = e.getValue();
             // 칸에 맞지 않는 아이템은 무시 (아이템 부위를 나중에 바꾼 경우)
             if (RpgItems.getType(item) != e.getKey().type()) continue;
@@ -127,6 +132,35 @@ public final class StatManager {
         totals.put(p.getUniqueId(), t);
         apply(p, t);
         return t;
+    }
+
+    /** 레이드 월드에서 적용될 스탯 (장비창 표시 · 전투력용, 실제 적용은 안 해요) */
+    public EnumMap<Stat, Double> raidStats(Player p) {
+        EnumMap<Stat, Double> t = new EnumMap<>(Stat.class);
+        for (Map.Entry<Stat, Double> e : rawTotals(p, true).entrySet()) {
+            double v = e.getValue();
+            Double cap = caps.get(e.getKey());
+            if (cap != null) v = Math.min(v, cap);
+            t.put(e.getKey(), v);
+        }
+        return t;
+    }
+
+    /**
+     * 전투력 (레이드 기준 스탯)
+     * = ((공격력 + 마력) × 3 + 체력 × 0.5) × (1 + 치명타확률% × 치명타피해% + 회피% + 이동속도%)
+     */
+    public long power(Player p) {
+        return power(raidStats(p));
+    }
+
+    public static long power(Map<Stat, Double> t) {
+        double atk = t.getOrDefault(Stat.ATTACK, 0.0), mag = t.getOrDefault(Stat.MAGIC, 0.0), hp = t.getOrDefault(Stat.HEALTH, 0.0);
+        double cc = Math.max(0, Math.min(100, t.getOrDefault(Stat.CRIT_CHANCE, 0.0))) / 100.0;
+        double cd = Math.max(0, t.getOrDefault(Stat.CRIT_DAMAGE, 0.0)) / 100.0;
+        double ev = Math.max(0, t.getOrDefault(Stat.EVASION, 0.0)) / 100.0;
+        double sp = Math.max(0, t.getOrDefault(Stat.SPEED, 0.0)) / 100.0;
+        return Math.round(((atk + mag) * 3 + hp * 0.5) * (1 + cc * cd + ev + sp));
     }
 
     public void forget(UUID uuid) {

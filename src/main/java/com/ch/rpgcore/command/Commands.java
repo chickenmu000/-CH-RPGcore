@@ -73,7 +73,8 @@ public final class Commands implements TabExecutor {
         }
         EnumMap<Stat, Double> t = plugin.stats().all(target);
         sender.sendMessage(RpgItems.color("&6&l── " + target.getName() + " 님의 스탯 ──"));
-        for (Stat s : Stat.values()) {
+        sender.sendMessage(RpgItems.color(" &6전투력&7: &e" + String.format("%,d", plugin.stats().power(target)) + " &8(레이드 기준)"));
+        for (Stat s : Stat.shown()) {
             sender.sendMessage(RpgItems.color(" " + s.color() + s.display() + "&7: &f" + s.format(t.getOrDefault(s, 0.0))));
         }
         double k = plugin.stats().hpScale(target);
@@ -224,7 +225,7 @@ public final class Commands implements TabExecutor {
                 }
                 Stat stat = Stat.parse(args[1]);
                 if (stat == null) {
-                    plugin.msg(sender, "&c스탯은 " + Arrays.stream(Stat.values()).map(Stat::korean)
+                    plugin.msg(sender, "&c스탯은 " + Arrays.stream(Stat.shown()).map(Stat::korean)
                             .collect(Collectors.joining(", ")) + " 중 하나예요.");
                     return;
                 }
@@ -382,7 +383,7 @@ public final class Commands implements TabExecutor {
                     case "등급" -> Arrays.stream(Grade.values()).forEach(g -> out.add(g.korean()));
                     case "무기종류" -> Arrays.stream(com.ch.rpgcore.equip.WeaponType.values()).forEach(w -> out.add(w.korean()));
                     case "거래불가" -> out.addAll(List.of("켜기", "끄기"));
-                    case "스탯부여", "스탯제거" -> Arrays.stream(Stat.values()).forEach(s -> out.add(s.korean()));
+                    case "스탯부여", "스탯제거" -> Arrays.stream(Stat.shown()).forEach(s -> out.add(s.korean()));
                     default -> { }
                 }
             } else if (args.length == 3 && args[0].equals("지급")) {

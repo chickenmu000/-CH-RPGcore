@@ -157,11 +157,25 @@ public final class RpgItems {
         return copy;
     }
 
+    private static String stripColor(String s) {
+        return s == null ? "" : s.replaceAll("(?i)&#[0-9a-f]{6}|&[0-9a-fk-or]", "");
+    }
+
+    /** 장비 이름 바꾸기 (/장비이름). & 색 코드 가능 */
+    public static void rename(ItemStack item, String name) {
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(baseNameKey, PersistentDataType.STRING, name);
+        meta.displayName(color(name).decoration(TextDecoration.ITALIC, false));
+        item.setItemMeta(meta);
+        refresh(item);
+    }
+
     public static Map<Stat, Double> getStats(ItemStack item) {
         Map<Stat, Double> out = new EnumMap<>(Stat.class);
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) return out;
         PersistentDataContainer pdc = item.getItemMeta().getPersistentDataContainer();
         for (Stat s : Stat.values()) {
+            if (s.hidden()) continue;
             Double v = pdc.get(statKeys.get(s), PersistentDataType.DOUBLE);
             if (v != null && v != 0) out.put(s, v);
         }
@@ -187,7 +201,7 @@ public final class RpgItems {
             String[] kv = part.split(":");
             if (kv.length != 2) continue;
             Stat st = Stat.parse(kv[0]);
-            if (st == null) continue;
+            if (st == null || st.hidden()) continue;
             try {
                 out.add(new Option(st, Double.parseDouble(kv[1])));
             } catch (NumberFormatException ignored) {
@@ -295,13 +309,23 @@ public final class RpgItems {
         if (grade != null || enhance > 0) {
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             String baseName = pdc.get(baseNameKey, PersistentDataType.STRING);
+            if (baseName != null && meta.displayName() != null) {
+                String now = PlainTextComponentSerializer.plainText().serialize(meta.displayName())
+                        .replaceFirst("^\\+\\d+\\s+", "");
+                // 이름이 바뀌었으면 (모루 등) 그 이름을 기억해요
+                if (!now.isBlank() && !now.equals(baseName) && !now.equals(stripColor(baseName))) {
+                    baseName = now;
+                    pdc.set(baseNameKey, PersistentDataType.STRING, baseName);
+                }
+            }
             if (baseName == null && meta.displayName() != null) {
                 baseName = PlainTextComponentSerializer.plainText().serialize(meta.displayName())
                         .replaceFirst("^\\+\\d+\\s+", "");
                 pdc.set(baseNameKey, PersistentDataType.STRING, baseName);
             }
-            Component name = baseName != null ? Component.text(baseName) : Component.translatable(item.translationKey());
-            if (grade != null) name = name.color(grade.color());
+            Component name = baseName != null ? (baseName.indexOf('&') >= 0 ? color(baseName) : Component.text(baseName))
+                    : Component.translatable(item.translationKey());
+            if (grade != null && (baseName == null || baseName.indexOf('&') < 0)) name = name.color(grade.color());
             if (enhance > 0) {
                 name = Component.text("+" + enhance + " ").color(TextColor.color(0xF5D76E)).append(name);
             }
@@ -314,8 +338,7 @@ public final class RpgItems {
             if (grade != null) head = head.append(Component.text("◆ " + grade.korean()).color(grade.color()));
             if (type != null) {
                 WeaponType wt = type == ItemType.WEAPON ? getWeaponType(item) : null;
-                int lv = getLevelReq(item);
-                String label = type.korean() + (wt != null ? " · " + wt.korean() : "") + (lv > 0 ? " · Lv." + lv : "");
+                String label = type.korean() + (wt != null ? " · " + wt.korean() : "");
                 head = head.append(Component.text((grade != null ? " · " : "") + label)
                         .color(TextColor.color(0x8A8A96)));
             }

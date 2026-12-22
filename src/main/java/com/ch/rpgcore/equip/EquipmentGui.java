@@ -82,10 +82,12 @@ public final class EquipmentGui implements InventoryHolder {
     }
 
     private ItemStack statsItem(Player p) {
-        EnumMap<Stat, Double> t = plugin.stats().all(p);
+        EnumMap<Stat, Double> t = plugin.stats().raidStats(p);
         List<String> lore = new ArrayList<>();
+        lore.add("&6전투력 &e&l" + String.format("%,d", com.ch.rpgcore.stat.StatManager.power(t)));
+        lore.add("&8레이드 월드 기준");
         lore.add("");
-        for (Stat s : Stat.values()) {
+        for (Stat s : Stat.shown()) {
             lore.add(s.color() + s.display() + "&7: &f" + s.format(t.getOrDefault(s, 0.0)));
         }
         lore.add("");
