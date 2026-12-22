@@ -21,7 +21,7 @@ import java.util.UUID;
 
 /**
  * 레이드 입장 화면 (CH-Play)
- *  raid_open|ID|단계|보스|권장레벨|파티장?|오늘|최대|이름~uuid~상태;..|아이템,..|안내|제한초
+ *  raid_open|ID|단계|보스|권장레벨|파티장?|오늘|최대|이름~uuid~상태;..|아이템,..|안내|제한초|페이지|전체|잠김|잠김글
  *  보스 그림: 리소스팩 assets/chplay/textures/gui/raid/<ID>.png (16:9, 없으면 기본 배경)
  */
 public final class RaidEntryScreen extends Screen {
@@ -31,7 +31,10 @@ public final class RaidEntryScreen extends Screen {
     private record Mate(String name, UUID id, String status) {}
 
     private String id = "", stage = "", boss = "", note = "", message = "";
-    private int level, today, dailyMax, timeLimit;
+    private int level, today, dailyMax, timeLimit, page = 1, pages = 1;
+    private boolean locked;
+    private String lockText = "";
+    private int lx, ly, lw2, lh2; // 왼쪽 그림 칸 (화살표 판정용)
     private boolean leader, sent, closing;
     private long messageAt;
     private final List<Mate> mates = new ArrayList<>();
@@ -80,6 +83,10 @@ public final class RaidEntryScreen extends Screen {
         }
         s.note = strip(get(p, 10));
         s.timeLimit = num(get(p, 11));
+        s.page = Math.max(1, num(get(p, 12)));
+        s.pages = Math.max(1, num(get(p, 13)));
+        s.locked = get(p, 14).equals("1");
+        s.lockText = strip(get(p, 15));
         s.sent = false;
         if (mc.screen != s) mc.setScreen(s);
     }
@@ -144,8 +151,30 @@ public final class RaidEntryScreen extends Screen {
             g.drawString(font, b, -font.width(b) / 2, 0, 0x60D8E8F0, false);
             g.pose().popMatrix();
         }
+        if (locked) {
+            g.fill(x, y, x + lw, y + H, 0xB0000000);
+            String lk = lockText.isEmpty() ? "🔒 잠김" : lockText;
+            g.pose().pushMatrix();
+            g.pose().translate(x + lw / 2f, y + H * 0.38f);
+            g.pose().scale(1.4f, 1.4f);
+            g.drawString(font, lk, -font.width(lk) / 2, 0, 0xFFFFB07A, true);
+            g.pose().popMatrix();
+        }
         // 아래 어둡게
         g.fillGradient(x, y + H - 90, x + lw, y + H, 0x00000000, 0xF0000000);
+        // 페이지 · 화살표
+        lx = x;
+        ly = y;
+        lw2 = lw;
+        lh2 = H;
+        String pg = page + " / " + pages;
+        int pw = font.width(pg) + 12;
+        g.fill(x + 6, y + 6, x + 6 + pw, y + 18, 0xB0000000);
+        g.drawString(font, pg, x + 12, y + 8, 0xFFE8C27A, false);
+        if (pages > 1) {
+            arrow(g, x + 4, y + H / 2 - 14, true, mx, my);
+            arrow(g, x + lw - 24, y + H / 2 - 14, false, mx, my);
+        }
         int cy = y + H - 62;
         g.pose().pushMatrix();
         g.pose().translate(x + lw / 2f, cy);
@@ -207,12 +236,12 @@ public final class RaidEntryScreen extends Screen {
         by = y + H - 34;
         bw = rw - 12;
         bh = 26;
-        boolean on = leader && !sent;
+        boolean on = leader && !sent && !locked;
         boolean hover = on && mx >= bx && mx < bx + bw && my >= by && my < by + bh;
         int top = on ? (hover ? 0xFFE0B86A : 0xFFC99A48) : 0xFF3A3640, bot = on ? (hover ? 0xFFA87830 : 0xFF8A6024) : 0xFF26232C;
         g.fillGradient(bx, by, bx + bw, by + bh, top, bot);
         border(g, bx, by, bw, bh, on ? 0xFFF2D08A : 0xFF4A4654);
-        String label = sent ? "입장 중..." : leader ? "입장하기" : "파티장만 입장";
+        String label = locked ? "🔒 잠김" : sent ? "입장 중..." : leader ? "입장하기" : "파티장만 입장";
         g.drawString(font, label, bx + bw / 2 - font.width(label) / 2, by + 9, on ? 0xFF2A1A08 : GRAY, false);
 
         // 알림
@@ -223,7 +252,34 @@ public final class RaidEntryScreen extends Screen {
             border(g, mxp - mw / 2, myp, mw, 14, RED);
             g.drawString(font, m, mxp - font.width(m) / 2, myp + 3, 0xFFFFD6D0, false);
         }
-        small(g, "ESC 로 닫기", x + lw / 2, y + H - 8, FAINT, true);
+        small(g, "◀ ▶ 또는 A · D 로 넘기기  ·  ESC 로 닫기", x + lw / 2, y + H - 8, FAINT, true);
+    }
+
+    private void arrow(GuiGraphics g, int ax, int ay, boolean left, int mx, int my) {
+        boolean hv = mx >= ax && mx < ax + 20 && my >= ay && my < ay + 28;
+        g.fill(ax, ay, ax + 20, ay + 28, hv ? 0xC0302A20 : 0x90000000);
+        String t = left ? "◀" : "▶";
+        g.drawString(font, t, ax + 10 - font.width(t) / 2, ay + 10, hv ? 0xFFFFE08A : 0xFFE8C27A, true);
+    }
+
+    private void flip(int dir) {
+        if (pages <= 1) return;
+        send("raid_page|" + (dir > 0 ? "+1" : "-1"));
+        if (minecraft != null && minecraft.player != null)
+            minecraft.player.playSound(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 0.3f, 1f);
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
+        if (e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT || e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_A) {
+            flip(-1);
+            return true;
+        }
+        if (e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT || e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_D) {
+            flip(1);
+            return true;
+        }
+        return super.keyPressed(e);
     }
 
     private void face(GuiGraphics g, UUID id, int x, int y, int size) {
@@ -270,7 +326,17 @@ public final class RaidEntryScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
-        if (leader && !sent && e.x() >= bx && e.x() < bx + bw && e.y() >= by && e.y() < by + bh) {
+        if (pages > 1 && e.y() >= ly + lh2 / 2 - 14 && e.y() < ly + lh2 / 2 + 14) {
+            if (e.x() >= lx + 4 && e.x() < lx + 24) {
+                flip(-1);
+                return true;
+            }
+            if (e.x() >= lx + lw2 - 24 && e.x() < lx + lw2 - 4) {
+                flip(1);
+                return true;
+            }
+        }
+        if (leader && !sent && !locked && e.x() >= bx && e.x() < bx + bw && e.y() >= by && e.y() < by + bh) {
             sent = true;
             send("raid_enter|" + id);
             if (minecraft != null && minecraft.player != null)
