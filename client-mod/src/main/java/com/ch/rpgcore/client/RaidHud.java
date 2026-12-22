@@ -149,13 +149,6 @@ public final class RaidHud {
         g.drawString(f, num, x + W / 2 - f.width(num) / 2, y + 2, 0xFFFFFFFF, true);
         String xl = "x" + rem;
         g.drawString(f, xl, x + W - f.width(xl) - 3, y + 2, 0xFFFFFFFF, true);
-        // 들어간 딜 숫자 (바 오른쪽 아래, 1.2초 뒤 사라짐)
-        long ago = now - hitAt;
-        if (dealt > 0 && ago < 1200) {
-            String dn = "-" + String.format("%,d", dealt);
-            int a = ago < 800 ? 255 : (int) (255 * (1200 - ago) / 400.0);
-            g.drawString(f, dn, x + W - f.width(dn), y + H + 4, (Math.max(8, a) << 24) | 0xFFD66B, true);
-        }
         // 남은 시간
         long left = Math.max(0, secLeft - (now - secAt) / 1000);
         String t = String.format("%d:%02d", left / 60, left % 60);
