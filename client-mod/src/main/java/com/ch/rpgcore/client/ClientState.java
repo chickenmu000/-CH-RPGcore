@@ -235,6 +235,7 @@ public final class ClientState {
         hpScale = 1.0;
         hasServerHp = false;
         MobPlates.mobs.clear();
+        MobPlates.clearLag();
         QuestTracker.quests = java.util.List.of();
         InfoHud.money = Double.NaN;
         PalCapture.clear();
