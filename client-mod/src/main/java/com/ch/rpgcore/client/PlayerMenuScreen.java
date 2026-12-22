@@ -42,6 +42,7 @@ public final class PlayerMenuScreen extends Screen {
     private UUID target;
     private String name = "", nick = "", title = "", village = "", partner = "";
     private int level, hp, maxHp;
+    private long power = -1;
     private long balance;
     private boolean eco;
     private Mode mode = Mode.MENU;
@@ -97,6 +98,7 @@ public final class PlayerMenuScreen extends Screen {
         s.partner = strip(get(p, 9));
         try { s.balance = Long.parseLong(get(p, 10).trim()); } catch (RuntimeException ignored) {}
         s.eco = get(p, 11).equals("1");
+        try { s.power = Long.parseLong(get(p, 12).trim()); } catch (RuntimeException ignored) { s.power = -1; }
         mc.setScreen(s);
     }
 
@@ -236,6 +238,10 @@ public final class PlayerMenuScreen extends Screen {
         int yy = y + 22;
         row(g, x, yy, w, "레벨", String.valueOf(level), BLUE);
         yy += 16;
+        if (power >= 0) {
+            row(g, x, yy, w, "전투력", String.format("%,d", power), GOLD);
+            yy += 16;
+        }
         // 체력 막대
         g.drawString(font, "체력", x + 6, yy + 2, GRAY, false);
         int bx = x + 50, bw = w - 60;
