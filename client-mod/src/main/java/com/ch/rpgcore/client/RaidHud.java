@@ -32,6 +32,7 @@ public final class RaidHud {
     private static long secLeft;
     private static long secAt;
     private static List<Mate> mates = new ArrayList<>();
+    private static String gimmick = "";
     /** 흰색으로 깎이는 연출용 */
     private static double shown = -1;
     private static long shownAt;
@@ -70,6 +71,7 @@ public final class RaidHud {
             }
         }
         mates = l;
+        gimmick = p.length > 8 ? p[8] : "";
         if (shown < 0 || hp > shown) shown = hp;
         active = true;
         lastHud = System.currentTimeMillis();
@@ -137,6 +139,16 @@ public final class RaidHud {
         g.fill(tx, ty, tx + tw, ty + 1, 0xFF4A4458);
         g.fill(tx, ty + 11, tx + tw, ty + 12, 0xFF4A4458);
         g.drawString(f, t, tx + 7, ty + 2, left <= 60 ? 0xFFFF6B6B : 0xFFE8E4F0, true);
+        // 기믹 안내
+        if (!gimmick.isEmpty()) {
+            String gm = "◆ " + gimmick + " ◆";
+            int gw = f.width(gm) + 16, gx = x + W / 2 - gw / 2, gy = ty + 16;
+            boolean blink = (now / 400) % 2 == 0;
+            g.fill(gx, gy, gx + gw, gy + 13, 0xC0140E06);
+            g.fill(gx, gy, gx + gw, gy + 1, 0xFFC9A25A);
+            g.fill(gx, gy + 12, gx + gw, gy + 13, 0xFFC9A25A);
+            g.drawString(f, gm, gx + 8, gy + 3, blink ? 0xFFFFE08A : 0xFFE8C27A, true);
+        }
     }
 
     private static void diamond(GuiGraphics g, int cx, int cy, int c) {
