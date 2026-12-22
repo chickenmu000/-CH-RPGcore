@@ -33,12 +33,13 @@ public final class RaidHud {
     private static long secAt;
     private static List<Mate> mates = new ArrayList<>();
     private static String gimmick = "";
-    /** 흰색으로 깎이는 연출용 */
+    /** 체력바가 잠깐 버텼다가 줄어드는 연출: 보여주는 체력, 마지막으로 맞은 시각, 이번에 들어간 딜 */
     private static double shown = -1;
-    private static long shownAt;
+    private static long shownAt, hitAt, lastHp = -1, dealt;
+    private static final long HOLD = 400;
 
-    /** 줄 색 (위 → 아래로 바뀌어요) */
-    private static final int[] COLORS = {0xFFC81E2B, 0xFF8E2DD6, 0xFF2D6FD6, 0xFF25A85A, 0xFFE0861F, 0xFFD62D8E, 0xFF1FB5C9, 0xFFB5A01F};
+    /** 줄이 하나 깎일 때마다 빨강 → 보라 → 주황 순서로 돌아요 */
+    private static final int[] COLORS = {0xFFC81E2B, 0xFF8E2DD6, 0xFFE0861F};
 
     public static boolean active() {
         return active && System.currentTimeMillis() - lastHud < 5000;
@@ -48,6 +49,8 @@ public final class RaidHud {
         if (p[0].equals("raid_end")) {
             active = false;
             shown = -1;
+            lastHp = -1;
+            dealt = 0;
             return;
         }
         if (p.length < 8) return;
@@ -72,6 +75,13 @@ public final class RaidHud {
         }
         mates = l;
         gimmick = p.length > 8 ? p[8] : "";
+        long now = System.currentTimeMillis();
+        if (lastHp >= 0 && hp < lastHp) {
+            if (now - hitAt > 1200) dealt = 0;
+            dealt += lastHp - hp;
+            hitAt = now;
+        }
+        lastHp = hp;
         if (shown < 0 || hp > shown) shown = hp;
         active = true;
         lastHud = System.currentTimeMillis();
@@ -92,19 +102,26 @@ public final class RaidHud {
 
     // ------------------------------------------------------------------ 보스 체력바
 
+    /** 남은 줄 수 → 색. 깎인 줄 수 기준이라 첫 줄은 항상 빨강 */
+    private static int color(int rem) {
+        return COLORS[Math.floorMod(lines - rem, COLORS.length)];
+    }
+
     private static void bossBar(GuiGraphics g, Font f) {
         int W = Math.min(300, g.guiWidth() - 80), H = 11;
         int x = (g.guiWidth() - W) / 2, y = 22;
         long now = System.currentTimeMillis();
-        // 깎인 만큼 하얀색이 천천히 따라와요
+        // 맞으면 0.4초 동안은 바가 그대로고 들어간 딜만 하얗게 보여줘요. 그 뒤에 쭉 줄어들어요
         double dt = Math.min(0.2, (now - shownAt) / 1000.0);
         shownAt = now;
-        if (shown > hp) shown = Math.max(hp, shown - Math.max(max * 0.004, (shown - hp) * 4 * dt));
+        if (shown > hp && now - hitAt > HOLD)
+            shown = Math.max(hp, shown - Math.max(max * 0.002, (shown - hp) * 8 * dt));
         double per = (double) max / lines;
-        int rem = hp <= 0 ? 0 : (int) Math.ceil(hp / per);
-        double cur = hp <= 0 ? 0 : (hp - (rem - 1) * per) / per;
-        int col = COLORS[Math.floorMod(rem - 1, COLORS.length)];
-        int under = rem > 1 ? COLORS[Math.floorMod(rem - 2, COLORS.length)] : 0xFF1A1418;
+        double v = Math.max(0, shown);
+        int rem = v <= 0 ? 0 : (int) Math.ceil(v / per - 1e-9);
+        double cur = v <= 0 ? 0 : (v - (rem - 1) * per) / per;
+        int col = color(rem);
+        int under = rem > 1 ? color(rem - 1) : 0xFF1A1418;
 
         // 이름 (왼쪽 위)
         g.drawString(f, boss, x + 2, y - 11, 0xFFF2EEE6, true);
@@ -117,20 +134,28 @@ public final class RaidHud {
         // 아래 줄 색 → 현재 줄
         g.fill(x, y, x + W, y + H, under);
         int fw = (int) Math.round(W * cur);
-        if (shown > hp) {
-            double sc = Math.min(1, (shown - (rem - 1) * per) / per);
-            int sw = (int) Math.round(W * sc);
-            if (sw > fw) g.fill(x + fw, y, x + sw, y + H, 0xFFF4EEF4);
-        }
         g.fill(x, y, x + fw, y + H, col);
+        if (shown > hp) {
+            // 이번 줄 안에서 들어간 딜 구간
+            double from = Math.max(0, (hp - (rem - 1) * per) / per);
+            int hw = (int) Math.round(W * from);
+            if (fw > hw) g.fill(x + hw, y, x + fw, y + H, now - hitAt <= HOLD ? 0xEEF4EEF4 : 0x99F4EEF4);
+        }
         // 윤기
         g.fill(x, y, x + fw, y + 2, 0x40FFFFFF);
         g.fill(x, y + H - 2, x + W, y + H, 0x30000000);
         // 숫자 · 줄 수
-        String num = hp + "/" + max;
+        String num = Math.round(v) + "/" + max;
         g.drawString(f, num, x + W / 2 - f.width(num) / 2, y + 2, 0xFFFFFFFF, true);
         String xl = "x" + rem;
         g.drawString(f, xl, x + W - f.width(xl) - 3, y + 2, 0xFFFFFFFF, true);
+        // 들어간 딜 숫자 (바 오른쪽 아래, 1.2초 뒤 사라짐)
+        long ago = now - hitAt;
+        if (dealt > 0 && ago < 1200) {
+            String dn = "-" + String.format("%,d", dealt);
+            int a = ago < 800 ? 255 : (int) (255 * (1200 - ago) / 400.0);
+            g.drawString(f, dn, x + W - f.width(dn), y + H + 4, (Math.max(8, a) << 24) | 0xFFD66B, true);
+        }
         // 남은 시간
         long left = Math.max(0, secLeft - (now - secAt) / 1000);
         String t = String.format("%d:%02d", left / 60, left % 60);
