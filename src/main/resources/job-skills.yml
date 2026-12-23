@@ -646,7 +646,7 @@ skills:
   upgrade-damage: 26
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
+  rev: 4
 - id: staff_cryo_prison
   name: 크라이오 프리즌
   kind: 일반
@@ -664,7 +664,7 @@ skills:
   upgrade-damage: 19
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
+  rev: 4
 - id: staff_hailpiercer
   name: 헤일피어서
   kind: 일반
@@ -700,7 +700,7 @@ skills:
   upgrade-damage: 102
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
+  rev: 4
 - id: staff_mana_barrier
   name: 마나 배리어
   kind: 패시브
