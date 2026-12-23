@@ -1,5 +1,5 @@
 name: CH-RPGcore
-version: '1.24.4'
+version: '1.25.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
 softdepend: [MythicMobs, Vault, CH-Play, PlaceholderAPI]
@@ -37,6 +37,10 @@ commands:
     description: 어빌리티 스톤 지급 (스킬 강화 재료)
     usage: /어빌리티스톤 <플레이어> [개수]
     permission: chrpg.admin
+  설정:
+    description: 스킬 이펙트 · 소리 설정 (클라이언트 모드)
+    aliases: [settings]
+    usage: /설정
   스킬생성:
     description: 스킬 만들기 (이름 띄어쓰기 가능)
     usage: /스킬생성 <이름>

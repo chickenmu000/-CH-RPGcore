@@ -13,7 +13,9 @@
     "RpgTooltipMixin",
     "FovCaptureMixin",
     "SelfTagRenderMixin",
-    "SelfTagPosMixin"
+    "SelfTagPosMixin",
+    "EffectRenderMixin",
+    "EffectPacketMixin"
   ],
   "injectors": {
     "defaultRequire": 1

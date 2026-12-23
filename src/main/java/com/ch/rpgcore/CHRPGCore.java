@@ -74,6 +74,13 @@ public final class CHRPGCore extends JavaPlugin {
         combat = new CombatMode(this);
         mythic = new MythicHook(this);
         mythic.init();
+        if (getServer().getPluginManager().getPlugin("MythicMobs") != null) {
+            try {
+                getServer().getPluginManager().registerEvents(new com.ch.rpgcore.fx.FxOwnerListener(this), this);
+            } catch (Throwable t) {
+                getLogger().warning("스킬 이펙트 주인 알림을 켜지 못했어요: " + t);
+            }
+        }
 
         getServer().getPluginManager().registerEvents(new EquipmentGuiListener(this), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
@@ -92,6 +99,17 @@ public final class CHRPGCore extends JavaPlugin {
                 pc.setTabCompleter(skillCmd);
             }
         }
+
+        PluginCommand fx = getCommand("설정");
+        if (fx != null) fx.setExecutor((sender, c, l, a) -> {
+            if (!(sender instanceof Player p)) return true;
+            if (!clientChannel.isModded(p)) {
+                msg(p, "&c이 설정은 전용 런처(클라이언트 모드)에서만 쓸 수 있어요.");
+                return true;
+            }
+            clientChannel.send(p, "fx_open");
+            return true;
+        });
 
         PluginCommand rn = getCommand("장비이름");
         if (rn != null) rn.setExecutor(new com.ch.rpgcore.command.RenameCommand(this));
