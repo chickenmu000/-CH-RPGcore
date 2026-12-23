@@ -51,6 +51,8 @@ public final class SkillEngine {
     }
 
     private final Map<UUID, Long> lastCastAt = new HashMap<>();
+    /** 쿨타임 끝나면 쓰려고 예약한 칸 (uuid:칸) */
+    private final Set<String> buffered = new HashSet<>();
 
     /** 20초 안에 쓴 스킬 (MythicMobs 스킬의 damage 를 스탯 피해로 바꿀 때) */
     public Skill recentSkill(Player p) {
@@ -92,6 +94,17 @@ public final class SkillEngine {
         }
         long now = System.currentTimeMillis();
         long remain = d.remaining(SkillManager.key(s.name()), now);
+        if (remain > 0 && remain <= 300) {
+            // 쿨타임이 곧 끝나면 버리지 않고 끝나는 순간 써요 (통신 지연으로 씹히는 것 방지)
+            String k = p.getUniqueId() + ":" + slot;
+            if (buffered.add(k)) {
+                org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    buffered.remove(k);
+                    cast(p, slot);
+                }, Math.max(1, (remain + 49) / 50));
+            }
+            return;
+        }
         if (remain > 0) {
             if (slot != 6) { // 기본공격(좌클릭)은 연타가 많아서 쿨타임 알림 생략
                 plugin.actionBar(p, "&7" + s.name() + " 쿨타임 " + String.format(Locale.ROOT, "%.1f", remain / 1000.0) + "초");

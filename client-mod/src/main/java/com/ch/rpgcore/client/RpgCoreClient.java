@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.22.1";
+    public static final String VERSION = "1.22.2";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
@@ -100,18 +100,74 @@ public final class RpgCoreClient implements ClientModInitializer {
         }
         // 1~4
         for (int i = 0; i < 4; i++) {
-            while (mc.options.keyHotbarSlots[i].consumeClick()) send("cast|" + i);
+            while (mc.options.keyHotbarSlots[i].consumeClick()) press(i);
         }
         // R
-        while (skillRKey.consumeClick()) send("cast|4");
+        while (skillRKey.consumeClick()) press(4);
         // F (원래: 왼손으로 바꾸기)
-        while (mc.options.keySwapOffhand.consumeClick()) send("cast|5");
+        while (mc.options.keySwapOffhand.consumeClick()) press(5);
         // 좌클릭 (원래: 공격·캐기) — 누르고 있어도 블록이 안 캐지게 눌림 해제
-        while (mc.options.keyAttack.consumeClick()) send("cast|6");
+        while (mc.options.keyAttack.consumeClick()) press(6);
         mc.options.keyAttack.setDown(false);
+        // 기본공격은 꾹 누르고 있으면 쿨타임마다 계속 나가요
+        long now = System.currentTimeMillis();
+        if (held(mc, mc.options.keyAttack)) {
+            ClientState.SkillSlot b = ClientState.skills[6];
+            if (!b.empty() && now >= autoAt && now >= b.cooldownEnd) {
+                send("cast|6");
+                autoAt = now + 120; // 서버 쿨타임 답이 오기 전에 또 보내지 않게
+            }
+        }
         // 우클릭 (원래: 아이템 사용)
-        while (mc.options.keyUse.consumeClick()) send("cast|7");
+        while (mc.options.keyUse.consumeClick()) press(7);
         mc.options.keyUse.setDown(false);
+        // 쿨타임 중에 누른 스킬: 쿨타임이 끝나면 바로 나가요 (누르고 1초 안이면)
+        for (int i = 0; i < pendingAt.length; i++) {
+            if (pendingAt[i] == 0) continue;
+            if (now - pendingAt[i] > 1000) {
+                pendingAt[i] = 0;
+                continue;
+            }
+            if (now >= ClientState.skills[i].cooldownEnd) {
+                pendingAt[i] = 0;
+                send("cast|" + i);
+            }
+        }
+    }
+
+    private static final long[] pendingAt = new long[ClientState.SKILL_SLOTS];
+    private static long autoAt;
+
+    /** 스킬 칸 누르기: 쿨타임 중이면 끝나자마자 쓰도록 기억해 둬요 */
+    private static void press(int slot) {
+        ClientState.SkillSlot s = ClientState.skills[slot];
+        long now = System.currentTimeMillis();
+        if (!s.empty() && s.cooldownEnd > now) {
+            pendingAt[slot] = now;
+            if (slot == 6) return; // 기본공격은 쿨타임 알림 없이
+        }
+        send("cast|" + slot);
+    }
+
+    /** 키(마우스 포함)를 실제로 누르고 있는지 — setDown(false) 와 상관없이 */
+    private static boolean held(Minecraft mc, net.minecraft.client.KeyMapping key) {
+        try {
+            String name = key.saveString();
+            long win = mc.getWindow().handle();
+            if (name.startsWith("key.mouse.")) {
+                int btn = switch (name) {
+                    case "key.mouse.left" -> org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT;
+                    case "key.mouse.right" -> org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                    case "key.mouse.middle" -> org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_MIDDLE;
+                    default -> Integer.parseInt(name.substring("key.mouse.".length())) - 1;
+                };
+                return org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, btn) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+            }
+            int code = com.mojang.blaze3d.platform.InputConstants.getKey(name).getValue();
+            return code > 0 && org.lwjgl.glfw.GLFW.glfwGetKey(win, code) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private static void onEndTick(Minecraft mc) {
