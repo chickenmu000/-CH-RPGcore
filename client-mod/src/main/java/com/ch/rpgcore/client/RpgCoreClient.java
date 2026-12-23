@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.22.3";
+    public static final String VERSION = "1.23.0";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
@@ -71,6 +71,7 @@ public final class RpgCoreClient implements ClientModInitializer {
         MobPlates.register();
         QuestTracker.register();
         InfoHud.register();
+        BuffHud.register();
         PalCapture.register();
 
         // RPG 장비 카드형 툴팁

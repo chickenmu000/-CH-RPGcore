@@ -55,7 +55,9 @@ public final class SkillEngine {
 
     /** 강화로 늘어난 비율 (회복량 등에 써요) */
     public double upgradeMul(Player p, Skill s) {
-        if (s == null || s.coefficient() <= 0) return 1;
+        if (s == null) return 1;
+        // 피해 없는 회복 스킬: 단계마다 회복량 +단계당%
+        if (s.coefficient() <= 0) return 1 + plugin.skills().data(p.getUniqueId()).level(s) * s.upDamage() / 100.0;
         return coefficientOf(p, s) / s.coefficient();
     }
 

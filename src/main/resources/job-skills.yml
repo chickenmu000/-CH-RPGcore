@@ -12,11 +12,11 @@ skills:
   description:
   - 3연타 콤보. 갈수록 더 세게 베어요.
   mythic-skill: CHJ_sword_furious_slash
-  coefficient: 180
-  upgrade-damage: 5
+  coefficient: 120
+  upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_furious_strike
   name: 분노의 일격
   kind: 일반
@@ -30,11 +30,11 @@ skills:
   description:
   - 적을 띄우고 공중에서 벤 뒤 내려찍어요. (누를 때마다 다음 단계)
   mythic-skill: CHJ_sword_furious_strike
-  coefficient: 260
-  upgrade-damage: 8
+  coefficient: 340
+  upgrade-damage: 10
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_whirlwind
   name: 회오리
   kind: 일반
@@ -48,11 +48,11 @@ skills:
   description:
   - 회전하며 주변을 계속 베고 먼 적을 끌어당겨요.
   mythic-skill: CHJ_sword_whirlwind
-  coefficient: 420
-  upgrade-damage: 13
+  coefficient: 520
+  upgrade-damage: 16
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_leaping_slash
   name: 도약 베기
   kind: 일반
@@ -66,11 +66,11 @@ skills:
   description:
   - 앞으로 뛰어올라 내려찍어 착지 지점을 폭발시켜요.
   mythic-skill: CHJ_sword_leaping_slash
-  coefficient: 300
-  upgrade-damage: 9
+  coefficient: 380
+  upgrade-damage: 11
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_hellblade
   name: 헬블레이드
   kind: 궁극기
@@ -84,11 +84,11 @@ skills:
   description:
   - 검을 땅에 꽂아 주변을 휩쓰는 충격파를 일으켜요.
   mythic-skill: CHJ_sword_hellblade
-  coefficient: 1200
-  upgrade-damage: 36
+  coefficient: 2500
+  upgrade-damage: 75
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_rage
   name: 격노
   kind: 패시브
@@ -106,7 +106,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: damaged
-  rev: 1
+  rev: 3
 - id: sword_slice_and_dice
   name: 난도질
   kind: 기본공격
@@ -120,11 +120,11 @@ skills:
   description:
   - 빠르게 두 번 베고 강하게 찔러요.
   mythic-skill: CHJ_sword_slice_and_dice
-  coefficient: 150
-  upgrade-damage: 4
+  coefficient: 90
+  upgrade-damage: 3
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_cutthroat
   name: 목 긋기 연격
   kind: 일반
@@ -138,11 +138,11 @@ skills:
   description:
   - 돌진 → X자 베기 후 후퇴 → 회전 돌진. 2초 안에 이어서 누르면 다음 단계, 3단계까지 쓰면 재사용 5초예요.
   mythic-skill: CHJ_sword_cutthroat
-  coefficient: 320
-  upgrade-damage: 10
+  coefficient: 400
+  upgrade-damage: 12
   upgrade-cooldown: 1
   trigger: ''
-  rev: 2
+  rev: 3
 - id: sword_smokebomb
   name: 연막탄
   kind: 일반
@@ -156,11 +156,11 @@ skills:
   description:
   - 연막 안의 적을 느리게 하고 시야를 가려요.
   mythic-skill: CHJ_sword_smokebomb
-  coefficient: 200
-  upgrade-damage: 6
+  coefficient: 540
+  upgrade-damage: 16
   upgrade-cooldown: 1.5
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_grappling
   name: 갈고리
   kind: 일반
@@ -178,7 +178,7 @@ skills:
   upgrade-damage: 4
   upgrade-cooldown: 1.5
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_vicious_cuts
   name: 잔혹한 베기
   kind: 일반
@@ -192,11 +192,11 @@ skills:
   description:
   - 5초 동안 공격에 출혈 피해가 붙어요.
   mythic-skill: CHJ_sword_vicious_cuts
-  coefficient: 120
-  upgrade-damage: 4
+  coefficient: 400
+  upgrade-damage: 12
   upgrade-cooldown: 1.5
   trigger: ''
-  rev: 1
+  rev: 3
 - id: sword_mark_of_death
   name: 죽음의 표식
   kind: 궁극기
@@ -210,11 +210,11 @@ skills:
   description:
   - 표식을 새기고 3번 순간이동 공격, 끝나면 표식이 터져요. (재사용 15초)
   mythic-skill: CHJ_sword_mark_of_death
-  coefficient: 1100
-  upgrade-damage: 33
+  coefficient: 1300
+  upgrade-damage: 39
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: bow_quickshot
   name: 속사
   kind: 기본공격
@@ -228,11 +228,11 @@ skills:
   description:
   - 주변 적 2명에게 튀는 화살. 3번째 적중마다 잠깐 빨라져요.
   mythic-skill: CHJ_bow_quickshot
-  coefficient: 70
-  upgrade-damage: 2
+  coefficient: 40
+  upgrade-damage: 1
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: bow_volleystep
   name: 볼리스텝
   kind: 일반
@@ -246,11 +246,11 @@ skills:
   description:
   - 화살 5발을 퍼뜨려 쏘고 마지막에 뒤로 물러나요.
   mythic-skill: CHJ_bow_volleystep
-  coefficient: 250
-  upgrade-damage: 8
+  coefficient: 300
+  upgrade-damage: 9
   upgrade-cooldown: 1
   trigger: ''
-  rev: 2
+  rev: 3
 - id: bow_windwalker
   name: 윈드워커
   kind: 일반
@@ -268,7 +268,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
-  rev: 1
+  rev: 3
 - id: bow_rain_of_arrows
   name: 화살비
   kind: 일반
@@ -282,11 +282,11 @@ skills:
   description:
   - 지정한 곳에 화살비를 내려 피해를 주고 느리게 해요.
   mythic-skill: CHJ_bow_rain_of_arrows
-  coefficient: 350
-  upgrade-damage: 10
+  coefficient: 800
+  upgrade-damage: 24
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: bow_cyclone
   name: 사이클론 샷
   kind: 일반
@@ -300,11 +300,11 @@ skills:
   description:
   - 맞은 곳에 회오리를 만들어 적을 끌어당겨요.
   mythic-skill: CHJ_bow_cyclone
-  coefficient: 320
-  upgrade-damage: 10
+  coefficient: 550
+  upgrade-damage: 16
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: bow_aeroglaive
   name: 에어로글레이브
   kind: 궁극기
@@ -318,11 +318,11 @@ skills:
   description:
   - 땅을 파고드는 강력한 화살로 넓은 범위에 큰 피해를 줘요.
   mythic-skill: CHJ_bow_aeroglaive
-  coefficient: 1000
-  upgrade-damage: 30
+  coefficient: 2550
+  upgrade-damage: 76
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: staff_fireball
   name: 파이어볼
   kind: 기본공격
@@ -336,11 +336,11 @@ skills:
   description:
   - 맞으면 터지는 화염구를 날려요.
   mythic-skill: CHJ_staff_fireball
-  coefficient: 90
+  coefficient: 100
   upgrade-damage: 3
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: staff_icepiercer
   name: 아이스 피어서
   kind: 일반
@@ -354,11 +354,11 @@ skills:
   description:
   - 얼음 가시 3개를 띄우고 하나씩 발사해요. 맞은 적은 느려져요. (재충전 10초)
   mythic-skill: CHJ_staff_icepiercer
-  coefficient: 240
-  upgrade-damage: 7
+  coefficient: 540
+  upgrade-damage: 16
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: staff_icewall
   name: 얼음벽
   kind: 일반
@@ -376,7 +376,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
-  rev: 1
+  rev: 3
 - id: staff_electro_beam
   name: 전격 광선
   kind: 일반
@@ -390,11 +390,11 @@ skills:
   description:
   - 직선으로 강한 전격 광선을 쏴요.
   mythic-skill: CHJ_staff_electro_beam
-  coefficient: 500
-  upgrade-damage: 15
+  coefficient: 1600
+  upgrade-damage: 48
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: staff_meteor
   name: 메테오
   kind: 궁극기
@@ -408,11 +408,11 @@ skills:
   description:
   - 하늘에서 운석을 떨어뜨려 넓은 범위에 큰 피해를 줘요.
   mythic-skill: CHJ_staff_meteor
-  coefficient: 1300
-  upgrade-damage: 39
+  coefficient: 2950
+  upgrade-damage: 88
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: staff_comet
   name: 비전 혜성
   kind: 패시브
@@ -426,11 +426,11 @@ skills:
   description:
   - 옆에 혜성이 떠 있다가 파이어볼이 맞은 곳에 떨어져요.
   mythic-skill: mage_comet_of_arcane_r
-  coefficient: 150
-  upgrade-damage: 4
+  coefficient: 250
+  upgrade-damage: 8
   upgrade-cooldown: 0
   trigger: timer:5
-  rev: 1
+  rev: 3
 - id: harp_sound_wave
   name: 음파
   kind: 기본공격
@@ -444,11 +444,11 @@ skills:
   description:
   - 음파를 쏴 적은 느리게 하고, 아군이 맞으면 마력 비례로 회복시켜요.
   mythic-skill: CHJ_harp_sound_wave
-  coefficient: 80
-  upgrade-damage: 2
+  coefficient: 100
+  upgrade-damage: 3
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: harp_vibrative_strike
   name: 진동 타격
   kind: 일반
@@ -462,11 +462,11 @@ skills:
   description:
   - 큰 진동을 일으켜 적을 기절시켜요.
   mythic-skill: CHJ_harp_vibrative_strike
-  coefficient: 220
-  upgrade-damage: 7
+  coefficient: 120
+  upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: ''
-  rev: 1
+  rev: 3
 - id: harp_rhapsody
   name: 랩소디
   kind: 일반
@@ -474,17 +474,17 @@ skills:
   jobs:
   - 하프
   base-damage: 0
-  cooldown: 12
+  cooldown: 25
   icon: NETHER_STAR
   icon-tex: harp_rhapsody
   description:
-  - 새들과 함께 나와 주변 아군을 빠르게 해요.
+  - 주변 8칸 아군의 공격력·마력 +15%, 이동속도 증가 (10초). 같은 버프는 겹치지 않아요.
   mythic-skill: CHJ_harp_rhapsody
   coefficient: 0
   upgrade-damage: 0
-  upgrade-cooldown: 1.5
+  upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: harp_serenade
   name: 천상의 세레나데
   kind: 일반
@@ -496,13 +496,13 @@ skills:
   icon: NETHER_STAR
   icon-tex: harp_serenade
   description:
-  - 천사를 불러 아래의 아군을 회복시켜요.
+  - 천사를 불러 아래의 아군을 회복시켜요. 강화하면 회복량 +3%씩.
   mythic-skill: CHJ_harp_serenade
   coefficient: 0
-  upgrade-damage: 0
+  upgrade-damage: 3
   upgrade-cooldown: 1.5
   trigger: ''
-  rev: 1
+  rev: 3
 - id: harp_symphony
   name: 파멸의 교향곡
   kind: 궁극기
@@ -516,11 +516,11 @@ skills:
   description:
   - 선율의 원으로 적을 느리게 하고, 가운데 음자리표가 크게 폭발해요.
   mythic-skill: CHJ_harp_symphony
-  coefficient: 900
-  upgrade-damage: 27
+  coefficient: 1450
+  upgrade-damage: 44
   upgrade-cooldown: 1
   trigger: ''
-  rev: 1
+  rev: 3
 - id: harp_shield
   name: 조화의 방패
   kind: 패시브
@@ -538,4 +538,292 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 0
   trigger: timer:30
-  rev: 1
+  rev: 3
+- id: bow_explosive_arrow
+  name: 폭발 화살
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 6
+  icon: NETHER_STAR
+  icon-tex: bow_explosive_arrow
+  description:
+  - 1.2초 조준 후 관통하는 폭발 화살. 지나가며 작게, 땅에 닿으면 크게 터져요.
+  mythic-skill: CHJ_bow_explosive_arrow
+  coefficient: 480
+  upgrade-damage: 14
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: bow_arrow_shower
+  name: 화살 소나기
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 8
+  icon: NETHER_STAR
+  icon-tex: bow_arrow_shower
+  description:
+  - 보는 곳에 5초 동안 화살비를 쏟아부어요.
+  mythic-skill: CHJ_bow_arrow_shower
+  coefficient: 560
+  upgrade-damage: 17
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: bow_hurricane_shot
+  name: 허리케인 샷
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 12
+  icon: NETHER_STAR
+  icon-tex: bow_hurricane_shot
+  description:
+  - 2초 충전 후 적을 밀어내는 강력한 회오리 화살.
+  mythic-skill: CHJ_bow_hurricane_shot
+  coefficient: 900
+  upgrade-damage: 27
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: staff_sorcery_combo
+  name: 소서리 콤보
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 0.3
+  icon: NETHER_STAR
+  icon-tex: staff_sorcery_combo
+  description:
+  - 화염구 → 화염구 → 뒤로 순간이동하며 얼음 가시 → 번개 낙하, 4단 콤보.
+  mythic-skill: CHJ_staff_sorcery_combo
+  coefficient: 200
+  upgrade-damage: 6
+  upgrade-cooldown: 0
+  trigger: ''
+  rev: 3
+- id: staff_teleport_strike
+  name: 텔레포트 스트라이크
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 6
+  icon: NETHER_STAR
+  icon-tex: staff_teleport_strike
+  description:
+  - 앞으로 순간이동하고 끝에서 번개 폭발로 적을 기절시켜요.
+  mythic-skill: CHJ_staff_teleport_strike
+  coefficient: 300
+  upgrade-damage: 9
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: staff_blazing_barrage
+  name: 블레이징 버라지
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 10
+  icon: NETHER_STAR
+  icon-tex: staff_blazing_barrage
+  description:
+  - 뒤에 마법진 6개를 띄워 화염구를 연사하고, 큰 화염구를 부채꼴로 터뜨려요. 맞으면 불이 붙어요.
+  mythic-skill: CHJ_staff_blazing_barrage
+  coefficient: 880
+  upgrade-damage: 26
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: staff_cryo_prison
+  name: 크라이오 프리즌
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 14
+  icon: NETHER_STAR
+  icon-tex: staff_cryo_prison
+  description:
+  - 얼음 결정에 적을 6초 가둬요. 결정이 깨질 때 추가 피해.
+  mythic-skill: CHJ_staff_cryo_prison
+  coefficient: 630
+  upgrade-damage: 19
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: staff_hailpiercer
+  name: 헤일피어서
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 12
+  icon: NETHER_STAR
+  icon-tex: staff_hailpiercer
+  description:
+  - 1.5초 동안 적을 끌어당긴 뒤 거대한 얼음 가시 3개를 솟구치게 해요.
+  mythic-skill: CHJ_staff_hailpiercer
+  coefficient: 800
+  upgrade-damage: 24
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: staff_meteor_of_doom
+  name: 메테오 오브 둠
+  kind: 궁극기
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 40
+  icon: NETHER_STAR
+  icon-tex: staff_meteor_of_doom
+  description:
+  - 공중으로 떠올라 거대한 운석을 날려 십자 모양으로 불타는 균열을 만들어요.
+  mythic-skill: CHJ_staff_meteor_of_doom
+  coefficient: 3400
+  upgrade-damage: 102
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: staff_mana_barrier
+  name: 마나 배리어
+  kind: 패시브
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 0
+  icon: NETHER_STAR
+  icon-tex: staff_mana_barrier
+  description:
+  - 7초마다 공격 1번을 막아 주는 보호막이 생겨요.
+  mythic-skill: Mana_Barrier
+  coefficient: 0
+  upgrade-damage: 0
+  upgrade-cooldown: 0
+  trigger: timer:10
+  rev: 3
+- id: harp_sacred_combo
+  name: 성스러운 연타
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 0.3
+  icon: NETHER_STAR
+  icon-tex: harp_sacred_combo
+  description:
+  - 철퇴 4연타. 매 타격마다 주변 아군을 마력 비례로 회복시켜요.
+  mythic-skill: CHJ_harp_sacred_combo
+  coefficient: 160
+  upgrade-damage: 5
+  upgrade-cooldown: 0
+  trigger: ''
+  rev: 3
+- id: harp_cruciform
+  name: 십자 심판
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 10
+  icon: NETHER_STAR
+  icon-tex: harp_cruciform
+  description:
+  - 느리게 나아가는 X자 빛의 파동이 여러 번 때리고, 끝에서 터지며 기절시켜요.
+  mythic-skill: CHJ_harp_cruciform
+  coefficient: 520
+  upgrade-damage: 16
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: harp_orbs
+  name: 축복의 구슬
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 14
+  icon: NETHER_STAR
+  icon-tex: harp_orbs
+  description:
+  - 빛 구슬이 내려와요. 아군이 닿으면 회복돼요. 강화하면 회복량 +3%씩.
+  mythic-skill: CHJ_harp_orbs
+  coefficient: 0
+  upgrade-damage: 3
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: harp_bell
+  name: 정화의 종
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 20
+  icon: NETHER_STAR
+  icon-tex: harp_bell
+  description:
+  - '종을 3번 칠 수 있어요: 회복 → 해로운 효과 해제·적 둔화 → 아군 1회 무적. 강화하면 회복량 +3%씩.'
+  mythic-skill: CHJ_harp_bell
+  coefficient: 0
+  upgrade-damage: 3
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: harp_sanctuary
+  name: 성역의 빛
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 16
+  icon: NETHER_STAR
+  icon-tex: harp_sanctuary
+  description:
+  - 빛기둥이 내려와 장판 안 아군은 회복·저항, 적은 피해·둔화.
+  mythic-skill: CHJ_harp_sanctuary
+  coefficient: 400
+  upgrade-damage: 12
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: harp_revelation
+  name: 신성한 계시
+  kind: 패시브
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 0
+  icon: NETHER_STAR
+  icon-tex: harp_revelation
+  description:
+  - 10초마다 다음 기본공격이 빛의 파동이 되어 적을 기절시키고 아군을 회복해요.
+  mythic-skill: Divine_Revelation
+  coefficient: 150
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: timer:10
+  rev: 3

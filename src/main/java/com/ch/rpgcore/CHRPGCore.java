@@ -65,6 +65,8 @@ public final class CHRPGCore extends JavaPlugin {
         int installed = skills.installJobSkills(false);
         if (installed > 0) getLogger().info("기본 직업 스킬 " + installed + "개를 skills.yml 에 넣었어요.");
         skillEngine = new SkillEngine(this);
+        buffs = new com.ch.rpgcore.buff.BuffManager(this);
+        buffs.start();
         jobSkills = new com.ch.rpgcore.skill.JobSkillService(this);
         getServer().getPluginManager().registerEvents(jobSkills, this);
         jobSkills.start();
@@ -222,6 +224,11 @@ public final class CHRPGCore extends JavaPlugin {
     }
 
     private com.ch.rpgcore.skill.JobSkillService jobSkills;
+    private com.ch.rpgcore.buff.BuffManager buffs;
+
+    public com.ch.rpgcore.buff.BuffManager buffs() {
+        return buffs;
+    }
 
     public com.ch.rpgcore.skill.JobSkillService jobSkills() {
         return jobSkills;

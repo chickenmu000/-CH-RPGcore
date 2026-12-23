@@ -141,6 +141,7 @@ public final class ClientState {
                 case "skui" -> SkillScreen.show(p);
                 case "skup" -> SkillScreen.result(p);
                 case "skmsg" -> SkillScreen.message(p);
+                case "buffs" -> BuffHud.handle(p);
                 case "mob", "mobx", "mobp" -> MobPlates.handle(p);
                 case "dlg" -> DialogueScreen.show(p);
                 case "dlg_close" -> DialogueScreen.closeFromServer();

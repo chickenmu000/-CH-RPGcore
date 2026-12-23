@@ -56,6 +56,7 @@ public final class PlayerListener implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         plugin.equipment().unload(e.getPlayer().getUniqueId());
         plugin.stats().forget(e.getPlayer().getUniqueId());
+        if (plugin.buffs() != null) plugin.buffs().clear(e.getPlayer().getUniqueId());
         plugin.clientChannel().forget(e.getPlayer().getUniqueId());
         plugin.skills().unload(e.getPlayer().getUniqueId());
         plugin.skillEngine().forget(e.getPlayer().getUniqueId());

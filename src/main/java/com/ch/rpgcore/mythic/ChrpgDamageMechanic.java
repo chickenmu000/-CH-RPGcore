@@ -34,11 +34,11 @@ import java.io.File;
         description = "CH-RPGcore 스탯(공격력/마력)으로 피해를 줘요")
 public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntitySkill {
 
-    private final double ratio;
+    private final io.lumine.mythic.api.skills.placeholders.PlaceholderDouble ratio;
     private final String statOption;
     private final double baseOption;
     /** 어느 스킬의 피해인지 (직업 스킬 id). 강화 단계·기준 스탯을 그 스킬에서 가져와요 */
-    private final String skillOption;
+    private final io.lumine.mythic.api.skills.placeholders.PlaceholderString skillOption;
 
     /** MythicMobs 5.13 이상은 이 생성자로 만들어요 */
     public ChrpgDamageMechanic(io.lumine.mythic.bukkit.events.MythicMechanicLoadEvent event) {
@@ -48,10 +48,11 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
 
     public ChrpgDamageMechanic(SkillExecutor manager, File file, String line, MythicLineConfig mlc) {
         super(manager, file, line, mlc);
-        this.ratio = mlc.getDouble(new String[]{"ratio", "r", "percent"}, 100);
+        // 스킬 파라미터도 돼요: ratio=<skill.damage>, sk=<skill.sk>
+        this.ratio = mlc.getPlaceholderDouble(new String[]{"ratio", "r", "percent"}, 100);
         this.statOption = mlc.getString(new String[]{"stat", "s"}, "auto");
         this.baseOption = mlc.getDouble(new String[]{"base", "b"}, -1);
-        this.skillOption = mlc.getString(new String[]{"sk", "skill"}, null);
+        this.skillOption = mlc.getPlaceholderString(new String[]{"sk", "skill"}, "");
     }
 
     @Override
@@ -69,7 +70,9 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
         if (!(casterEntity instanceof Player player)) return SkillResult.SUCCESS;
         if (!(targetEntity instanceof LivingEntity living) || targetEntity instanceof Player) return SkillResult.SUCCESS;
 
-        Skill last = skillOption != null ? core.skills().get(skillOption) : null;
+        String skId = skillOption.get(data, target);
+        double ratio = this.ratio.get(data, target);
+        Skill last = skId != null && !skId.isBlank() && !skId.startsWith("<") ? core.skills().get(skId) : null;
         if (last == null) last = core.skillEngine().lastCast(player);
         Stat stat = Stat.parse(statOption);
         if (stat != Stat.ATTACK && stat != Stat.MAGIC) {

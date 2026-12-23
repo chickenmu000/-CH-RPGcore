@@ -30,9 +30,9 @@ import java.io.File;
         description = "CH-RPGcore 스탯(마력 등)으로 플레이어를 회복해요")
 public class ChrpgHealMechanic extends SkillMechanic implements ITargetedEntitySkill {
 
-    private final double ratio;
+    private final io.lumine.mythic.api.skills.placeholders.PlaceholderDouble ratio;
     private final String statOption;
-    private final String skillOption;
+    private final io.lumine.mythic.api.skills.placeholders.PlaceholderString skillOption;
     private final boolean self;
 
     public ChrpgHealMechanic(io.lumine.mythic.bukkit.events.MythicMechanicLoadEvent event) {
@@ -42,9 +42,10 @@ public class ChrpgHealMechanic extends SkillMechanic implements ITargetedEntityS
 
     public ChrpgHealMechanic(SkillExecutor manager, File file, String line, MythicLineConfig mlc) {
         super(manager, file, line, mlc);
-        this.ratio = mlc.getDouble(new String[]{"ratio", "r", "percent"}, 100);
+        // 스킬 파라미터도 돼요: ratio=<skill.damage>, sk=<skill.sk>
+        this.ratio = mlc.getPlaceholderDouble(new String[]{"ratio", "r", "percent"}, 100);
         this.statOption = mlc.getString(new String[]{"stat", "s"}, "auto");
-        this.skillOption = mlc.getString(new String[]{"sk", "skill"}, null);
+        this.skillOption = mlc.getPlaceholderString(new String[]{"sk", "skill"}, "");
         this.self = mlc.getBoolean(new String[]{"self"}, false);
     }
 
@@ -62,7 +63,9 @@ public class ChrpgHealMechanic extends SkillMechanic implements ITargetedEntityS
         if (!(target.getBukkitEntity() instanceof Player t) || t.isDead()) return SkillResult.SUCCESS;
         if (t.equals(caster) && !self) return SkillResult.SUCCESS;
 
-        Skill sk = skillOption != null ? core.skills().get(skillOption) : null;
+        String skId = skillOption.get(data, target);
+        double ratio = this.ratio.get(data, target);
+        Skill sk = skId != null && !skId.isBlank() && !skId.startsWith("<") ? core.skills().get(skId) : null;
         if (sk == null) sk = core.skillEngine().lastCast(caster);
         Stat stat = Stat.parse(statOption);
         if (stat != Stat.ATTACK && stat != Stat.MAGIC) stat = core.skillEngine().damageStat(caster, sk);

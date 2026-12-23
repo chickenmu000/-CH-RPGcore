@@ -125,6 +125,9 @@ public final class StatManager {
         EnumMap<Stat, Double> t = new EnumMap<>(Stat.class);
         for (Map.Entry<Stat, Double> e : raw.entrySet()) {
             double v = e.getValue();
+            // 아군 버프 (공격력 +15% 등)
+            com.ch.rpgcore.CHRPGCore core = com.ch.rpgcore.CHRPGCore.get();
+            if (core != null && core.buffs() != null) v *= 1 + core.buffs().percent(p, e.getKey()) / 100.0;
             Double cap = caps.get(e.getKey());
             if (cap != null) v = Math.min(v, cap);
             t.put(e.getKey(), v);
