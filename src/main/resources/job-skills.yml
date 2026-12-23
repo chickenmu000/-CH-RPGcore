@@ -460,13 +460,13 @@ skills:
   icon: NETHER_STAR
   icon-tex: harp_vibrative_strike
   description:
-  - 큰 진동을 일으켜 적을 기절시켜요.
+  - 큰 진동을 일으켜 적을 기절시켜요. (레이드 보스는 기절 안 해요)
   mythic-skill: CHJ_harp_vibrative_strike
   coefficient: 120
   upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: ''
-  rev: 3
+  rev: 4
 - id: harp_rhapsody
   name: 랩소디
   kind: 일반
@@ -622,13 +622,13 @@ skills:
   icon: NETHER_STAR
   icon-tex: staff_teleport_strike
   description:
-  - 앞으로 순간이동하고 끝에서 번개 폭발로 적을 기절시켜요.
+  - 앞으로 순간이동하고 끝에서 번개 폭발로 적을 기절시켜요. (레이드 보스는 기절 안 해요)
   mythic-skill: CHJ_staff_teleport_strike
   coefficient: 300
   upgrade-damage: 9
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
+  rev: 4
 - id: staff_blazing_barrage
   name: 블레이징 버라지
   kind: 일반
@@ -748,13 +748,13 @@ skills:
   icon: NETHER_STAR
   icon-tex: harp_cruciform
   description:
-  - 느리게 나아가는 X자 빛의 파동이 여러 번 때리고, 끝에서 터지며 기절시켜요.
+  - 느리게 나아가는 X자 빛의 파동이 여러 번 때리고, 끝에서 터지며 기절시켜요. (레이드 보스는 기절 안 해요)
   mythic-skill: CHJ_harp_cruciform
   coefficient: 520
   upgrade-damage: 16
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
+  rev: 4
 - id: harp_orbs
   name: 축복의 구슬
   kind: 일반
@@ -820,10 +820,10 @@ skills:
   icon: NETHER_STAR
   icon-tex: harp_revelation
   description:
-  - 10초마다 다음 기본공격이 빛의 파동이 되어 적을 기절시키고 아군을 회복해요.
+  - 10초마다 다음 기본공격이 빛의 파동이 되어 적을 기절시키고 아군을 회복해요. (레이드 보스는 기절 안 해요)
   mythic-skill: Divine_Revelation
   coefficient: 150
   upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: timer:10
-  rev: 3
+  rev: 4
