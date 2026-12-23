@@ -394,7 +394,7 @@ skills:
   icon: NETHER_STAR
   icon-tex: harp_sound_wave
   description:
-  - 음파를 쏴 적을 느리게 해요.
+  - 음파를 쏴 적은 느리게 하고, 아군이 맞으면 마력 비례로 회복시켜요.
   mythic-skill: CHJ_harp_sound_wave
   upgrade-damage: 4
   upgrade-cooldown: 0
