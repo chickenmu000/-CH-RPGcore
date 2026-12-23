@@ -27,6 +27,8 @@ public final class ClientState {
         public int fails, pity;
         public long gold, balance;
         public boolean goldOk, hasEconomy, canUpgrade;
+        /** +최대 강화 무기를 다음 등급으로 승급하는 화면 (CH-upgrade 1.4.0+) */
+        public boolean promote;
         public int levelBefore, levelAfter;
         public List<UpgMat> mats = List.of();
         public List<UpgStat> stats = List.of();
@@ -36,6 +38,7 @@ public final class ClientState {
     /** 강화 결과 연출: 시각, 성공 여부 */
     public static long upgradeResultAt = 0;
     public static boolean upgradeSuccess = false;
+    public static boolean upgradePromoted = false;
 
     public static volatile List<StatLine> stats = List.of();
     public static volatile long power = -1;
@@ -173,6 +176,7 @@ public final class ClientState {
                 case "plv" -> ResearchScreen.level(p);
                 case "upg_result" -> {
                     upgradeSuccess = p.length > 1 && p[1].equals("1");
+                    upgradePromoted = p.length > 2 && p[2].equals("promote");
                     upgradeResultAt = System.currentTimeMillis();
                 }
                 case "hp" -> hpScale = Math.max(1.0, Double.parseDouble(p[1]));
@@ -233,6 +237,7 @@ public final class ClientState {
         }
         u.stats = stats;
         u.canUpgrade = p.length > 16 && p[16].equals("1");
+        u.promote = p.length > 17 && p[17].equals("1");
         return u;
     }
 

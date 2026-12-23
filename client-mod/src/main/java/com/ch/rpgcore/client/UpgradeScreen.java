@@ -167,11 +167,12 @@ public final class UpgradeScreen extends AbstractContainerScreen<ChestMenu> {
             g.drawString(font, name, mid - font.width(name) / 2, ty, Theme.TEXT, true);
         }
         ty += 11;
-        String step = u.isMax ? "최대 강화 (+" + u.cur + ")" : u.cur + "강 → " + (u.cur + 1) + "강";
+        String step = u.promote ? "+" + u.cur + " → 다음 등급 승급"
+                : u.isMax ? "최대 강화 (+" + u.cur + ")" : u.cur + "강 → " + (u.cur + 1) + "강";
         g.drawString(font, step, mid - font.width(step) / 2, ty, Theme.TEXT_DIM, false);
         ty += 11;
         if (!u.isMax) {
-            String chance = "강화 성공 확률 " + u.chance + "%";
+            String chance = (u.promote ? "승급 성공 확률 " : "강화 성공 확률 ") + u.chance + "%";
             g.drawString(font, chance, mid - font.width(chance) / 2, ty, GOLD, true);
         }
         ty += 12;
@@ -181,11 +182,14 @@ public final class UpgradeScreen extends AbstractContainerScreen<ChestMenu> {
         int bx = mid - bw / 2;
         g.fill(bx - 1, ty - 1, bx + bw + 1, ty + 5, Theme.BORDER);
         g.fill(bx, ty, bx + bw, ty + 4, 0xFF0E1A26);
-        if (u.pity > 0) {
+        if (u.promote) {
+            g.fill(bx, ty, bx + bw, ty + 4, GOLD);
+        } else if (u.pity > 0) {
             int fw = Math.round(bw * Math.min(1f, u.fails / (float) u.pity));
             if (fw > 0) g.fill(bx, ty, bx + fw, ty + 4, CYAN);
         }
-        String will = u.isMax ? "" : u.pity <= 0 ? "대장장이의 의지 없음"
+        String will = u.promote ? "승급하면 강화는 +0 부터 다시 시작해요"
+                : u.isMax ? "" : u.pity <= 0 ? "대장장이의 의지 없음"
                 : u.fails >= u.pity ? "대장장이의 의지 가득! 다음 강화 100%"
                 : "대장장이의 의지 " + Math.min(u.fails, u.pity) + " / " + u.pity;
         Theme.small(g, font, will, mid, ty + 7, u.pity > 0 && u.fails >= u.pity ? CYAN : Theme.TEXT_FAINT);
@@ -211,7 +215,7 @@ public final class UpgradeScreen extends AbstractContainerScreen<ChestMenu> {
 
         // 골드
         if (!u.isMax) {
-            g.drawString(font, "소모 골드", x + 9, ty, Theme.TEXT_DIM, false);
+            g.drawString(font, u.promote ? "승급 골드" : "소모 골드", x + 9, ty, Theme.TEXT_DIM, false);
             String gold = u.gold <= 0 ? "0" : !u.hasEconomy ? "-" : String.format(Locale.ROOT, "%,d", u.gold);
             g.drawString(font, gold, x + CW - 10 - font.width(gold) - 8, ty, u.goldOk ? GOLD : RED, false);
             g.fill(x + CW - 14, ty + 1, x + CW - 9, ty + 6, GOLD); // 동전
@@ -225,7 +229,7 @@ public final class UpgradeScreen extends AbstractContainerScreen<ChestMenu> {
         boolean hover = can && inButton(mx, my);
         g.fill(btnX - 1, btnY - 1, btnX + btnW + 1, btnY + btnH + 1, can ? Theme.ACCENT : Theme.BORDER);
         g.fill(btnX, btnY, btnX + btnW, btnY + btnH, can ? (hover ? 0xFF3A3220 : 0xFF2A2418) : 0xFF18181C);
-        String label = u.isMax ? "최대 강화" : "강화 하기";
+        String label = u.promote ? "승급 하기" : u.isMax ? "최대 강화" : "강화 하기";
         g.drawString(font, label, mid - font.width(label) / 2, btnY + 5, can ? Theme.TEXT : Theme.TEXT_FAINT, false);
 
         // 결과 연출
@@ -236,7 +240,7 @@ public final class UpgradeScreen extends AbstractContainerScreen<ChestMenu> {
             int color = (alpha << 24) | ((ClientState.upgradeSuccess ? GOLD : RED) & 0xFFFFFF);
             int flash = (Math.round(a * 60) << 24) | ((ClientState.upgradeSuccess ? GOLD : RED) & 0xFFFFFF);
             g.fill(mid - box / 2 - 2, iy - 2, mid + box / 2 + 2, iy + box + 2, flash);
-            String msg = ClientState.upgradeSuccess ? "강화 성공!" : "강화 실패";
+            String msg = ClientState.upgradePromoted ? "승급 성공!" : ClientState.upgradeSuccess ? "강화 성공!" : "강화 실패";
             g.pose().pushMatrix();
             g.pose().translate(mid, iy + box / 2f - 6);
             g.pose().scale(1.5f, 1.5f);
@@ -256,14 +260,14 @@ public final class UpgradeScreen extends AbstractContainerScreen<ChestMenu> {
         panel(g, x, y, RW, "세부 능력치");
         if (u.selected < 0) return;
         int ty = y + HEAD + 6;
-        ty = statBox(g, x, ty, "강화 전 능력치", u.levelBefore, u.stats, false);
+        ty = statBox(g, x, ty, u.promote ? "승급 전 능력치" : "강화 전 능력치", u.levelBefore, u.stats, false);
         if (!u.isMax) {
             // 화살표
             int mid = x + RW / 2;
             g.fill(mid - 1, ty + 1, mid + 1, ty + 6, Theme.TEXT_DIM);
             for (int i = 0; i < 4; i++) g.fill(mid - 3 + i, ty + 6 + i, mid + 3 - i, ty + 7 + i, Theme.TEXT_DIM);
             ty += 14;
-            statBox(g, x, ty, "강화 후 능력치", u.levelAfter, u.stats, true);
+            statBox(g, x, ty, u.promote ? "승급 후 능력치 (+0)" : "강화 후 능력치", u.levelAfter, u.stats, true);
         }
     }
 
