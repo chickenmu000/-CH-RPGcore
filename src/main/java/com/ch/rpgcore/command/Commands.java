@@ -238,14 +238,32 @@ public final class Commands implements TabExecutor {
                         return;
                     }
                 }
-                ItemStack hand = hand(p);
-                if (hand == null) return;
+                // 손이 비어 있으면 장비창에 낀 무기에 넣어요 (스탯은 장비창에 낀 장비만 계산돼요)
+                ItemStack hand = p.getInventory().getItemInMainHand();
+                boolean equipped = false;
+                if (hand.getType().isAir()) {
+                    hand = plugin.equipment().get(p.getUniqueId(), com.ch.rpgcore.equip.EquipSlot.WEAPON);
+                    if (hand == null || hand.getType().isAir()) {
+                        plugin.msg(sender, "&c손에 장비를 들거나, 장비창에 무기를 껴 주세요.");
+                        return;
+                    }
+                    hand = hand.clone();
+                    equipped = true;
+                }
                 if (!RpgItems.isEquipment(hand)) {
                     plugin.msg(sender, "&c먼저 &f/rpg 장비화 <부위> &c로 장비로 지정해 주세요.");
                     return;
                 }
                 RpgItems.setStat(hand, stat, value);
-                p.getInventory().setItemInMainHand(hand);
+                if (equipped) {
+                    plugin.equipment().set(p.getUniqueId(), com.ch.rpgcore.equip.EquipSlot.WEAPON, hand);
+                    plugin.stats().recalc(p);
+                    plugin.sendStats(p, p);
+                    plugin.msg(sender, "&7(장비창에 낀 무기에 넣었어요)");
+                } else {
+                    p.getInventory().setItemInMainHand(hand);
+                    plugin.msg(sender, "&7손에 든 장비에 넣었어요. &f장비창에 껴야&7 스탯이 적용돼요. (손을 비우고 쓰면 낀 무기에 바로 넣어요)");
+                }
                 plugin.msg(sender, remove || value == 0
                         ? "&e" + stat.display() + " 스탯을 지웠어요."
                         : "&a" + stat.display() + " 을(를) " + stat.format(value) + " (으)로 설정했어요.");
