@@ -40,6 +40,8 @@ public final class Skill {
     private String iconTex = null;
     /** 패시브 발동: damaged (맞을 때) / timer:틱 */
     private String trigger = "";
+    /** 기본 직업 스킬 수정 번호 (jar 쪽이 더 크면 쿨타임·설명을 새 값으로) */
+    private int rev = 0;
 
     public Skill(String name) {
         this.name = name;
@@ -60,6 +62,8 @@ public final class Skill {
     public void upCooldown(double v) { upCooldown = Math.max(0, v); }
     public String iconTex() { return iconTex; }
     public void iconTex(String v) { iconTex = v == null || v.isBlank() ? null : v.trim(); }
+    public int rev() { return rev; }
+    public void rev(int v) { rev = v; }
     public String trigger() { return trigger; }
     public void trigger(String v) { trigger = v == null ? "" : v.trim().toLowerCase(java.util.Locale.ROOT); }
     public String name() { return name; }
@@ -162,6 +166,7 @@ public final class Skill {
         m.put("upgrade-cooldown", upCooldown);
         if (iconTex != null) m.put("icon-tex", iconTex);
         if (!trigger.isEmpty()) m.put("trigger", trigger);
+        if (rev > 0) m.put("rev", rev);
         return m;
     }
 
@@ -191,6 +196,7 @@ public final class Skill {
         s.upCooldown = num(m.get("upgrade-cooldown"), 0);
         if (m.get("icon-tex") != null) s.iconTex(String.valueOf(m.get("icon-tex")));
         if (m.get("trigger") != null) s.trigger(String.valueOf(m.get("trigger")));
+        s.rev = (int) num(m.get("rev"), 0);
         Object d = m.get("description");
         if (d instanceof List<?> dl) {
             for (Object o : dl) s.description.add(String.valueOf(o));

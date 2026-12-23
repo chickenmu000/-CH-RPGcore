@@ -145,6 +145,15 @@ public final class SkillManager {
                         old.upDamage(s.upDamage());
                         n++;
                     }
+                    // 기본값이 고쳐진 스킬: 쿨타임 · 설명 · MythicMobs 연결만 새로 (계수는 그대로)
+                    if (s.rev() > old.rev()) {
+                        old.cooldown(s.cooldown());
+                        old.upCooldown(s.upCooldown());
+                        old.description(s.description());
+                        old.mythicSkill(s.mythicSkill());
+                        old.rev(s.rev());
+                        n++;
+                    }
                     continue;
                 }
                 if (old != null) skills.remove(key(old.name()));

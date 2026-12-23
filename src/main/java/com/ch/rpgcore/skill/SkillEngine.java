@@ -40,6 +40,19 @@ public final class SkillEngine {
         return s.coefficient() + plugin.skills().data(p.getUniqueId()).level(s) * s.upDamage();
     }
 
+    /** 스킬에 쿨타임 걸기 (baseMs 에 쿨감 적용). 그 스킬이 꽂힌 칸에 쿨타임 표시도 보내요 */
+    public void forceCooldown(Player p, Skill s, long baseMs) {
+        double cdr = Math.max(0, Math.min(95, plugin.stats().get(p, Stat.COOLDOWN)));
+        double up = Math.min(60, plugin.skills().data(p.getUniqueId()).level(s) * s.upCooldown());
+        long cd = Math.round(baseMs * (1 - cdr / 100.0) * (1 - up / 100.0));
+        SkillManager.Data d = plugin.skills().data(p);
+        long now = System.currentTimeMillis();
+        String key = SkillManager.key(s.name());
+        if (d.remaining(key, now) >= cd) return;
+        d.cooldownEnds.put(key, now + cd);
+        for (int i = 0; i < SkillManager.SLOTS; i++) if (plugin.skills().slotSkill(d, i) == s) sendCooldown(p, i, cd, cd);
+    }
+
     /** 강화로 늘어난 비율 (회복량 등에 써요) */
     public double upgradeMul(Player p, Skill s) {
         if (s == null || s.coefficient() <= 0) return 1;

@@ -16,6 +16,7 @@ skills:
   upgrade-damage: 5
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: sword_furious_strike
   name: 분노의 일격
   kind: 일반
@@ -33,6 +34,7 @@ skills:
   upgrade-damage: 8
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: sword_whirlwind
   name: 회오리
   kind: 일반
@@ -50,6 +52,7 @@ skills:
   upgrade-damage: 13
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: sword_leaping_slash
   name: 도약 베기
   kind: 일반
@@ -67,6 +70,7 @@ skills:
   upgrade-damage: 9
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: sword_hellblade
   name: 헬블레이드
   kind: 궁극기
@@ -84,6 +88,7 @@ skills:
   upgrade-damage: 36
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: sword_rage
   name: 격노
   kind: 패시브
@@ -101,6 +106,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: damaged
+  rev: 1
 - id: sword_slice_and_dice
   name: 난도질
   kind: 기본공격
@@ -118,6 +124,7 @@ skills:
   upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: sword_cutthroat
   name: 목 긋기 연격
   kind: 일반
@@ -125,16 +132,17 @@ skills:
   jobs:
   - 검
   base-damage: 0
-  cooldown: 1.5
+  cooldown: 0.25
   icon: NETHER_STAR
   icon-tex: sword_cutthroat
   description:
-  - 돌진 → X자 베기 후 후퇴 → 회전 돌진, 3단 콤보예요.
+  - 돌진 → X자 베기 후 후퇴 → 회전 돌진. 2초 안에 이어서 누르면 다음 단계, 3단계까지 쓰면 재사용 5초예요.
   mythic-skill: CHJ_sword_cutthroat
   coefficient: 320
   upgrade-damage: 10
-  upgrade-cooldown: 0
+  upgrade-cooldown: 1
   trigger: ''
+  rev: 2
 - id: sword_smokebomb
   name: 연막탄
   kind: 일반
@@ -152,6 +160,7 @@ skills:
   upgrade-damage: 6
   upgrade-cooldown: 1.5
   trigger: ''
+  rev: 1
 - id: sword_grappling
   name: 갈고리
   kind: 일반
@@ -169,6 +178,7 @@ skills:
   upgrade-damage: 4
   upgrade-cooldown: 1.5
   trigger: ''
+  rev: 1
 - id: sword_vicious_cuts
   name: 잔혹한 베기
   kind: 일반
@@ -186,6 +196,7 @@ skills:
   upgrade-damage: 4
   upgrade-cooldown: 1.5
   trigger: ''
+  rev: 1
 - id: sword_mark_of_death
   name: 죽음의 표식
   kind: 궁극기
@@ -203,6 +214,7 @@ skills:
   upgrade-damage: 33
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: bow_quickshot
   name: 속사
   kind: 기본공격
@@ -220,6 +232,7 @@ skills:
   upgrade-damage: 2
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: bow_volleystep
   name: 볼리스텝
   kind: 일반
@@ -227,16 +240,17 @@ skills:
   jobs:
   - 활
   base-damage: 0
-  cooldown: 0.5
+  cooldown: 5
   icon: NETHER_STAR
   icon-tex: bow_volleystep
   description:
-  - 화살 5발을 퍼뜨려 쏘고 마지막에 뒤로 물러나요. (재사용 5초)
+  - 화살 5발을 퍼뜨려 쏘고 마지막에 뒤로 물러나요.
   mythic-skill: CHJ_bow_volleystep
   coefficient: 250
   upgrade-damage: 8
-  upgrade-cooldown: 0
+  upgrade-cooldown: 1
   trigger: ''
+  rev: 2
 - id: bow_windwalker
   name: 윈드워커
   kind: 일반
@@ -254,6 +268,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
+  rev: 1
 - id: bow_rain_of_arrows
   name: 화살비
   kind: 일반
@@ -271,6 +286,7 @@ skills:
   upgrade-damage: 10
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: bow_cyclone
   name: 사이클론 샷
   kind: 일반
@@ -288,6 +304,7 @@ skills:
   upgrade-damage: 10
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: bow_aeroglaive
   name: 에어로글레이브
   kind: 궁극기
@@ -305,6 +322,7 @@ skills:
   upgrade-damage: 30
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: staff_fireball
   name: 파이어볼
   kind: 기본공격
@@ -322,6 +340,7 @@ skills:
   upgrade-damage: 3
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: staff_icepiercer
   name: 아이스 피어서
   kind: 일반
@@ -339,6 +358,7 @@ skills:
   upgrade-damage: 7
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: staff_icewall
   name: 얼음벽
   kind: 일반
@@ -356,6 +376,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
+  rev: 1
 - id: staff_electro_beam
   name: 전격 광선
   kind: 일반
@@ -373,6 +394,7 @@ skills:
   upgrade-damage: 15
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: staff_meteor
   name: 메테오
   kind: 궁극기
@@ -390,6 +412,7 @@ skills:
   upgrade-damage: 39
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: staff_comet
   name: 비전 혜성
   kind: 패시브
@@ -407,6 +430,7 @@ skills:
   upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: timer:5
+  rev: 1
 - id: harp_sound_wave
   name: 음파
   kind: 기본공격
@@ -424,6 +448,7 @@ skills:
   upgrade-damage: 2
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: harp_vibrative_strike
   name: 진동 타격
   kind: 일반
@@ -441,6 +466,7 @@ skills:
   upgrade-damage: 7
   upgrade-cooldown: 0
   trigger: ''
+  rev: 1
 - id: harp_rhapsody
   name: 랩소디
   kind: 일반
@@ -458,6 +484,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
+  rev: 1
 - id: harp_serenade
   name: 천상의 세레나데
   kind: 일반
@@ -475,6 +502,7 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
+  rev: 1
 - id: harp_symphony
   name: 파멸의 교향곡
   kind: 궁극기
@@ -492,6 +520,7 @@ skills:
   upgrade-damage: 27
   upgrade-cooldown: 1
   trigger: ''
+  rev: 1
 - id: harp_shield
   name: 조화의 방패
   kind: 패시브
@@ -509,3 +538,4 @@ skills:
   upgrade-damage: 0
   upgrade-cooldown: 0
   trigger: timer:30
+  rev: 1
