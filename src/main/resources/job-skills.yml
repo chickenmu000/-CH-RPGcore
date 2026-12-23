@@ -640,7 +640,7 @@ skills:
   icon: NETHER_STAR
   icon-tex: staff_blazing_barrage
   description:
-  - 뒤에 마법진 6개를 띄워 화염구를 연사하고, 큰 화염구를 부채꼴로 터뜨려요. 맞으면 불이 붙어요.
+  - 뒤에 마법진 6개를 띄워 화염구를 연사하고, 큰 화염구를 부채꼴로 터뜨려요.
   mythic-skill: CHJ_staff_blazing_barrage
   coefficient: 880
   upgrade-damage: 26
@@ -658,7 +658,7 @@ skills:
   icon: NETHER_STAR
   icon-tex: staff_cryo_prison
   description:
-  - 얼음 결정에 적을 6초 가둬요. 결정이 깨질 때 추가 피해.
+  - 얼음 결정에 적을 6초 가둬요 (레이드 보스는 안 얼어요). 결정이 깨질 때 추가 피해.
   mythic-skill: CHJ_staff_cryo_prison
   coefficient: 630
   upgrade-damage: 19
@@ -694,7 +694,7 @@ skills:
   icon: NETHER_STAR
   icon-tex: staff_meteor_of_doom
   description:
-  - 공중으로 떠올라 거대한 운석을 날려 십자 모양으로 불타는 균열을 만들어요.
+  - 공중으로 떠올라 거대한 운석을 날려 십자 모양의 균열을 만들어요.
   mythic-skill: CHJ_staff_meteor_of_doom
   coefficient: 3400
   upgrade-damage: 102
