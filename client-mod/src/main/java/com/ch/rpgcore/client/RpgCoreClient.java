@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RpgCoreClient implements ClientModInitializer {
 
-    public static final String VERSION = "1.22.2";
+    public static final String VERSION = "1.22.3";
 
     private static KeyMapping equipmentKey;
     private static KeyMapping skillKey;
@@ -143,8 +143,9 @@ public final class RpgCoreClient implements ClientModInitializer {
         ClientState.SkillSlot s = ClientState.skills[slot];
         long now = System.currentTimeMillis();
         if (!s.empty() && s.cooldownEnd > now) {
+            // 쿨타임 중: 보내지 않고 기억만 (끝나는 순간 한 번 나가요). 쿨타임은 스킬 바에 보여요
             pendingAt[slot] = now;
-            if (slot == 6) return; // 기본공격은 쿨타임 알림 없이
+            return;
         }
         send("cast|" + slot);
     }
