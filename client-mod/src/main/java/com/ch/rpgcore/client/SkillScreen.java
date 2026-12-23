@@ -246,7 +246,8 @@ public final class SkillScreen extends Screen {
             SkillIcons.draw(g, s.spec, lx + 9, ry + 3, 16);
             String nm = s.name + (s.lv > 0 ? "  +" + s.lv : "");
             g.drawString(font, clip(nm, lw - 44), lx + 31, ry + 3, equipped ? GREEN : TEXT, false);
-            small(g, kindName(s.kind) + (s.kind == 'P' ? "  · 늘 켜져 있어요" : "  · " + s.cd + "초"), lx + 31, ry + 14, kindColor(s.kind), false);
+            small(g, kindName(s.kind) + (s.kind == 'P' ? "  · 늘 켜져 있어요" : "  · " + s.cd + "초")
+                    + (s.mul.equals("0") ? "" : "  · " + s.mul + "%"), lx + 31, ry + 14, kindColor(s.kind), false);
             if (equipped) small(g, "장착", lx + lw - 16, ry + 4, GREEN, true);
         }
         g.disableScissor();
@@ -303,11 +304,12 @@ public final class SkillScreen extends Screen {
             g.drawString(font, s.name, ix + 40, iy + 2, TEXT, true);
             String lvText = "+" + s.lv + " / " + maxLv;
             g.drawString(font, lvText, rx + rw - 8 - font.width(lvText), iy + 2, s.lv >= maxLv ? GOLD : jc, true);
-            small(g, kindName(s.kind) + "   " + s.stat + " 비례"
+            small(g, kindName(s.kind)
                     + (s.kind == 'P' ? "" : "   쿨타임 " + s.cd + "초" + (s.cd.equals(s.baseCd) ? "" : " (기본 " + s.baseCd + "초)")),
                     ix + 40, iy + 16, kindColor(s.kind), false);
-            small(g, "피해 " + s.mul + "%" + (s.upD.equals("0") ? "" : "  (단계마다 +" + s.upD + "%)")
-                    + (s.upC.equals("0") ? "" : "   쿨타임 단계마다 -" + s.upC + "%"), ix + 40, iy + 24, DIM, false);
+            boolean dmg = !s.mul.equals("0");
+            small(g, (dmg ? s.stat + " 계수 " + s.mul + "%" + (s.upD.equals("0") ? "" : "  (단계마다 +" + s.upD + "%p)") : "피해 없음")
+                    + (s.upC.equals("0") ? "" : "   쿨타임 단계마다 -" + s.upC + "%"), ix + 40, iy + 24, dmg ? 0xFFFFB86B : DIM, false);
 
             // 설명
             int ty = iy + 40;

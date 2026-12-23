@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 public final class SkillCommands implements TabExecutor {
 
     private static final List<String> FIELDS = List.of(
-            "미식스킬", "종류", "직업", "기준", "기본피해", "쿨타임", "아이콘", "설명추가", "설명초기화");
+            "미식스킬", "종류", "직업", "기준", "계수", "강화계수", "강화쿨감", "기본피해", "쿨타임", "아이콘", "설명추가", "설명초기화");
 
     private final CHRPGCore plugin;
     /** 관리자별로 고른 스킬 이름 */
@@ -197,6 +197,9 @@ public final class SkillCommands implements TabExecutor {
                     }
                 }
                 case "기본피해" -> s.baseDamage(Math.max(0, Double.parseDouble(value)));
+                case "계수" -> s.coefficient(Double.parseDouble(value.replace("%", "")));
+                case "강화계수" -> s.upDamage(Double.parseDouble(value.replace("%", "").replace("p", "")));
+                case "강화쿨감" -> s.upCooldown(Double.parseDouble(value.replace("%", "")));
                 case "쿨타임" -> s.cooldown(Math.max(0, Double.parseDouble(value.replace("초", ""))));
                 case "미식스킬" -> {
                     s.mythicSkill(value);
@@ -255,7 +258,9 @@ public final class SkillCommands implements TabExecutor {
                 : "&c없음 &7(/스킬설정 미식스킬 <이름>)")));
         to.sendMessage(RpgItems.color(" &7피해 기준: &f" + s.scalingText()
                 + "  &7기본피해: &f" + Skill.fmt(s.baseDamage()) + "  &7쿨타임: &f" + Skill.fmt(s.cooldown()) + "초"));
-        to.sendMessage(RpgItems.color(" &8피해 = (기본피해 + 기준 스탯) × chrpgdamage{ratio=..}%"));
+        to.sendMessage(RpgItems.color(" &7계수: &f" + Skill.fmt(s.coefficient()) + "%  &7강화 단계마다 &f+" + Skill.fmt(s.upDamage())
+                + "%p  &7쿨감 &f" + Skill.fmt(s.upCooldown()) + "%"));
+        to.sendMessage(RpgItems.color(" &8피해 = (기준 스탯 × 계수% + 기본피해) × chrpgdamage{ratio=..}% (한 스킬의 ratio 합 = 100)"));
         to.sendMessage(RpgItems.color(" &7아이콘: &f" + s.icon().name() + (s.hasIconItem() ? " &8(손에 든 아이템 그대로)" : "")));
     }
 

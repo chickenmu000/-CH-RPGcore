@@ -12,7 +12,8 @@ skills:
   description:
   - 3연타 콤보. 갈수록 더 세게 베어요.
   mythic-skill: CHJ_sword_furious_slash
-  upgrade-damage: 4
+  coefficient: 180
+  upgrade-damage: 5
   upgrade-cooldown: 0
   trigger: ''
 - id: sword_furious_strike
@@ -28,7 +29,8 @@ skills:
   description:
   - 적을 띄우고 공중에서 벤 뒤 내려찍어요. (누를 때마다 다음 단계)
   mythic-skill: CHJ_sword_furious_strike
-  upgrade-damage: 4
+  coefficient: 260
+  upgrade-damage: 8
   upgrade-cooldown: 0
   trigger: ''
 - id: sword_whirlwind
@@ -44,7 +46,8 @@ skills:
   description:
   - 회전하며 주변을 계속 베고 먼 적을 끌어당겨요.
   mythic-skill: CHJ_sword_whirlwind
-  upgrade-damage: 3
+  coefficient: 420
+  upgrade-damage: 13
   upgrade-cooldown: 1
   trigger: ''
 - id: sword_leaping_slash
@@ -60,7 +63,8 @@ skills:
   description:
   - 앞으로 뛰어올라 내려찍어 착지 지점을 폭발시켜요.
   mythic-skill: CHJ_sword_leaping_slash
-  upgrade-damage: 4
+  coefficient: 300
+  upgrade-damage: 9
   upgrade-cooldown: 1
   trigger: ''
 - id: sword_hellblade
@@ -76,7 +80,8 @@ skills:
   description:
   - 검을 땅에 꽂아 주변을 휩쓰는 충격파를 일으켜요.
   mythic-skill: CHJ_sword_hellblade
-  upgrade-damage: 3
+  coefficient: 1200
+  upgrade-damage: 36
   upgrade-cooldown: 1
   trigger: ''
 - id: sword_rage
@@ -92,6 +97,7 @@ skills:
   description:
   - 체력 30% 아래에서 맞으면 저항·속도 버프를 받고 주변 적을 밀쳐요.
   mythic-skill: warrior_rage_r
+  coefficient: 0
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: damaged
@@ -108,6 +114,7 @@ skills:
   description:
   - 빠르게 두 번 베고 강하게 찔러요.
   mythic-skill: CHJ_sword_slice_and_dice
+  coefficient: 150
   upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: ''
@@ -124,7 +131,8 @@ skills:
   description:
   - 돌진 → X자 베기 후 후퇴 → 회전 돌진, 3단 콤보예요.
   mythic-skill: CHJ_sword_cutthroat
-  upgrade-damage: 4
+  coefficient: 320
+  upgrade-damage: 10
   upgrade-cooldown: 0
   trigger: ''
 - id: sword_smokebomb
@@ -140,7 +148,8 @@ skills:
   description:
   - 연막 안의 적을 느리게 하고 시야를 가려요.
   mythic-skill: CHJ_sword_smokebomb
-  upgrade-damage: 3
+  coefficient: 200
+  upgrade-damage: 6
   upgrade-cooldown: 1.5
   trigger: ''
 - id: sword_grappling
@@ -156,7 +165,8 @@ skills:
   description:
   - 적에게 맞으면 끌어오고, 지형에 맞으면 그쪽으로 날아가요.
   mythic-skill: CHJ_sword_grappling
-  upgrade-damage: 3
+  coefficient: 150
+  upgrade-damage: 4
   upgrade-cooldown: 1.5
   trigger: ''
 - id: sword_vicious_cuts
@@ -172,7 +182,8 @@ skills:
   description:
   - 5초 동안 공격에 출혈 피해가 붙어요.
   mythic-skill: CHJ_sword_vicious_cuts
-  upgrade-damage: 3
+  coefficient: 120
+  upgrade-damage: 4
   upgrade-cooldown: 1.5
   trigger: ''
 - id: sword_mark_of_death
@@ -188,7 +199,8 @@ skills:
   description:
   - 표식을 새기고 3번 순간이동 공격, 끝나면 표식이 터져요. (재사용 15초)
   mythic-skill: CHJ_sword_mark_of_death
-  upgrade-damage: 3
+  coefficient: 1100
+  upgrade-damage: 33
   upgrade-cooldown: 0
   trigger: ''
 - id: bow_quickshot
@@ -204,7 +216,8 @@ skills:
   description:
   - 주변 적 2명에게 튀는 화살. 3번째 적중마다 잠깐 빨라져요.
   mythic-skill: CHJ_bow_quickshot
-  upgrade-damage: 4
+  coefficient: 70
+  upgrade-damage: 2
   upgrade-cooldown: 0
   trigger: ''
 - id: bow_volleystep
@@ -220,7 +233,8 @@ skills:
   description:
   - 화살 5발을 퍼뜨려 쏘고 마지막에 뒤로 물러나요. (재사용 5초)
   mythic-skill: CHJ_bow_volleystep
-  upgrade-damage: 4
+  coefficient: 250
+  upgrade-damage: 8
   upgrade-cooldown: 0
   trigger: ''
 - id: bow_windwalker
@@ -236,6 +250,7 @@ skills:
   description:
   - 높이 뛰어올라 활공해요.
   mythic-skill: CHJ_bow_windwalker
+  coefficient: 0
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
@@ -252,7 +267,8 @@ skills:
   description:
   - 지정한 곳에 화살비를 내려 피해를 주고 느리게 해요.
   mythic-skill: CHJ_bow_rain_of_arrows
-  upgrade-damage: 4
+  coefficient: 350
+  upgrade-damage: 10
   upgrade-cooldown: 1
   trigger: ''
 - id: bow_cyclone
@@ -268,7 +284,8 @@ skills:
   description:
   - 맞은 곳에 회오리를 만들어 적을 끌어당겨요.
   mythic-skill: CHJ_bow_cyclone
-  upgrade-damage: 4
+  coefficient: 320
+  upgrade-damage: 10
   upgrade-cooldown: 1
   trigger: ''
 - id: bow_aeroglaive
@@ -284,7 +301,8 @@ skills:
   description:
   - 땅을 파고드는 강력한 화살로 넓은 범위에 큰 피해를 줘요.
   mythic-skill: CHJ_bow_aeroglaive
-  upgrade-damage: 3
+  coefficient: 1000
+  upgrade-damage: 30
   upgrade-cooldown: 1
   trigger: ''
 - id: staff_fireball
@@ -300,7 +318,8 @@ skills:
   description:
   - 맞으면 터지는 화염구를 날려요.
   mythic-skill: CHJ_staff_fireball
-  upgrade-damage: 4
+  coefficient: 90
+  upgrade-damage: 3
   upgrade-cooldown: 0
   trigger: ''
 - id: staff_icepiercer
@@ -316,7 +335,8 @@ skills:
   description:
   - 얼음 가시 3개를 띄우고 하나씩 발사해요. 맞은 적은 느려져요. (재충전 10초)
   mythic-skill: CHJ_staff_icepiercer
-  upgrade-damage: 4
+  coefficient: 240
+  upgrade-damage: 7
   upgrade-cooldown: 0
   trigger: ''
 - id: staff_icewall
@@ -332,6 +352,7 @@ skills:
   description:
   - 거대한 얼음벽을 세워 적을 막고 느리게 해요.
   mythic-skill: CHJ_staff_icewall
+  coefficient: 0
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
@@ -348,7 +369,8 @@ skills:
   description:
   - 직선으로 강한 전격 광선을 쏴요.
   mythic-skill: CHJ_staff_electro_beam
-  upgrade-damage: 4
+  coefficient: 500
+  upgrade-damage: 15
   upgrade-cooldown: 1
   trigger: ''
 - id: staff_meteor
@@ -364,7 +386,8 @@ skills:
   description:
   - 하늘에서 운석을 떨어뜨려 넓은 범위에 큰 피해를 줘요.
   mythic-skill: CHJ_staff_meteor
-  upgrade-damage: 3
+  coefficient: 1300
+  upgrade-damage: 39
   upgrade-cooldown: 1
   trigger: ''
 - id: staff_comet
@@ -380,6 +403,7 @@ skills:
   description:
   - 옆에 혜성이 떠 있다가 파이어볼이 맞은 곳에 떨어져요.
   mythic-skill: mage_comet_of_arcane_r
+  coefficient: 150
   upgrade-damage: 4
   upgrade-cooldown: 0
   trigger: timer:5
@@ -396,7 +420,8 @@ skills:
   description:
   - 음파를 쏴 적은 느리게 하고, 아군이 맞으면 마력 비례로 회복시켜요.
   mythic-skill: CHJ_harp_sound_wave
-  upgrade-damage: 4
+  coefficient: 80
+  upgrade-damage: 2
   upgrade-cooldown: 0
   trigger: ''
 - id: harp_vibrative_strike
@@ -412,7 +437,8 @@ skills:
   description:
   - 큰 진동을 일으켜 적을 기절시켜요.
   mythic-skill: CHJ_harp_vibrative_strike
-  upgrade-damage: 4
+  coefficient: 220
+  upgrade-damage: 7
   upgrade-cooldown: 0
   trigger: ''
 - id: harp_rhapsody
@@ -428,6 +454,7 @@ skills:
   description:
   - 새들과 함께 나와 주변 아군을 빠르게 해요.
   mythic-skill: CHJ_harp_rhapsody
+  coefficient: 0
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
@@ -444,6 +471,7 @@ skills:
   description:
   - 천사를 불러 아래의 아군을 회복시켜요.
   mythic-skill: CHJ_harp_serenade
+  coefficient: 0
   upgrade-damage: 0
   upgrade-cooldown: 1.5
   trigger: ''
@@ -460,7 +488,8 @@ skills:
   description:
   - 선율의 원으로 적을 느리게 하고, 가운데 음자리표가 크게 폭발해요.
   mythic-skill: CHJ_harp_symphony
-  upgrade-damage: 3
+  coefficient: 900
+  upgrade-damage: 27
   upgrade-cooldown: 1
   trigger: ''
 - id: harp_shield
@@ -476,6 +505,7 @@ skills:
   description:
   - 음표가 나와 주변 아군에게 피해 감소를 줘요.
   mythic-skill: Shield_of_Harmony
+  coefficient: 0
   upgrade-damage: 0
   upgrade-cooldown: 0
   trigger: timer:30

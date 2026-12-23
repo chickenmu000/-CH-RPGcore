@@ -31,7 +31,10 @@ public final class Skill {
     private EnumSet<WeaponType> jobs = EnumSet.noneOf(WeaponType.class);
     /** 영문 id (MythicMobs chrpgdamage{sk=id} 로 찾을 때). 없으면 이름으로만. */
     private String id = null;
-    /** 강화 1단계마다 피해 +% / 쿨타임 -% */
+    /** 공격력(마력) 계수 % — 한 번 쓸 때 전체 타수 합계. 피해 = 스탯 × 계수% (+ 기본피해) */
+    private double coefficient = 100;
+    private boolean hasCoefficient = false;
+    /** 강화 1단계마다 계수 +%p / 쿨타임 -% */
     private double upDamage = 4, upCooldown = 0;
     /** 클라 모드 아이콘 그림 (chrpg:textures/gui/skill/<이름>.png) */
     private String iconTex = null;
@@ -47,6 +50,10 @@ public final class Skill {
     public void id(String v) { id = v == null || v.isBlank() ? null : v.trim(); }
     /** 강화·프리셋 저장에 쓰는 키 */
     public String key() { return id != null ? id : SkillManager.key(name); }
+    public double coefficient() { return coefficient; }
+    public void coefficient(double v) { coefficient = Math.max(0, v); hasCoefficient = true; }
+    /** skills.yml 에 계수가 적혀 있었는지 (예전 스킬 업데이트용) */
+    public boolean hasCoefficient() { return hasCoefficient; }
     public double upDamage() { return upDamage; }
     public void upDamage(double v) { upDamage = Math.max(0, v); }
     public double upCooldown() { return upCooldown; }
@@ -150,6 +157,7 @@ public final class Skill {
         m.put("description", new ArrayList<>(description));
         m.put("mythic-skill", mythicSkill == null ? "-" : mythicSkill);
         if (id != null) m.put("id", id);
+        m.put("coefficient", coefficient);
         m.put("upgrade-damage", upDamage);
         m.put("upgrade-cooldown", upCooldown);
         if (iconTex != null) m.put("icon-tex", iconTex);
@@ -178,6 +186,7 @@ public final class Skill {
             }
         }
         if (m.get("id") != null) s.id(String.valueOf(m.get("id")));
+        if (m.get("coefficient") != null) s.coefficient(num(m.get("coefficient"), 100));
         s.upDamage = num(m.get("upgrade-damage"), 4);
         s.upCooldown = num(m.get("upgrade-cooldown"), 0);
         if (m.get("icon-tex") != null) s.iconTex(String.valueOf(m.get("icon-tex")));

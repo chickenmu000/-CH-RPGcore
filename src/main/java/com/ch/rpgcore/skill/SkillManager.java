@@ -138,7 +138,15 @@ public final class SkillManager {
                 if (s == null) continue;
                 Skill old = get(s.id() != null ? s.id() : s.name());
                 if (old == null) old = get(s.name());
-                if (old != null && !force) continue;
+                if (old != null && !force) {
+                    // 계수가 없던 예전 직업 스킬이면 계수·강화값만 새로 넣어요
+                    if (!old.hasCoefficient() && s.hasCoefficient()) {
+                        old.coefficient(s.coefficient());
+                        old.upDamage(s.upDamage());
+                        n++;
+                    }
+                    continue;
+                }
                 if (old != null) skills.remove(key(old.name()));
                 skills.put(key(s.name()), s);
                 n++;

@@ -227,7 +227,7 @@ public final class JobSkillService implements Listener {
 
     /**
      * skui|열기(1/0)|직업키|직업이름|프리셋|스톤|골드|최대단계|칸8개(~)|스킬들(;)
-     * 스킬: 이름~종류(B/N/U/P)~단계~지금쿨~기본쿨~아이콘~설명(/줄)~단계당피해%~단계당쿨%~다음확률~다음스톤~다음골드~기준~피해배율%
+     * 스킬: 이름~종류(B/N/U/P)~단계~지금쿨~기본쿨~아이콘~설명(/줄)~단계당계수%p~단계당쿨%~다음확률~다음스톤~다음골드~기준~지금계수%
      */
     public void sendUi(Player p, boolean open) {
         if (!plugin.clientChannel().isModded(p)) return;
@@ -257,7 +257,7 @@ public final class JobSkillService implements Listener {
                     max ? "0" : fmt(chance(lv)), max ? "0" : String.valueOf(stoneCost(lv)),
                     max ? "0" : String.valueOf(goldCost(lv)),
                     clean(s.scaling() == null ? (w == null ? "공격력" : w.damageStat().display()) : s.scaling().display()),
-                    fmt(plugin.skillEngine().upgradeMul(p, s) * 100)));
+                    fmt(plugin.skillEngine().coefficientOf(p, s))));
         }
         plugin.clientChannel().send(p, String.join("|", "skui", open ? "1" : "0",
                 w == null ? "NONE" : w.name(), jobName(w), String.valueOf(d.activeOf(d.job)),

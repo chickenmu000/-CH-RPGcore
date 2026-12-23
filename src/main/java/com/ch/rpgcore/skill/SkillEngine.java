@@ -34,10 +34,16 @@ public final class SkillEngine {
         return Math.round(s.cooldownMillis() * (1 - cdr / 100.0) * (1 - up / 100.0));
     }
 
-    /** 강화 피해 배율 (1 + 단계 × 단계당%) */
+    /** 지금 계수 % (기본 계수 + 단계 × 단계당 %p) */
+    public double coefficientOf(Player p, Skill s) {
+        if (s == null) return 100;
+        return s.coefficient() + plugin.skills().data(p.getUniqueId()).level(s) * s.upDamage();
+    }
+
+    /** 강화로 늘어난 비율 (회복량 등에 써요) */
     public double upgradeMul(Player p, Skill s) {
-        if (s == null) return 1;
-        return 1 + plugin.skills().data(p.getUniqueId()).level(s) * s.upDamage() / 100.0;
+        if (s == null || s.coefficient() <= 0) return 1;
+        return coefficientOf(p, s) / s.coefficient();
     }
 
     public Skill lastCast(Player p) {
@@ -156,7 +162,10 @@ public final class SkillEngine {
     /** skill 을 주면 그 스킬 강화 단계만큼 피해가 늘어요 */
     public double dealDamage(Player p, LivingEntity t, Stat baseStat, double baseDamage, double ratio, Skill skill) {
         if (t.equals(p) || t.isDead() || t instanceof ArmorStand) return 0;
-        double dmg = (baseDamage + plugin.stats().get(p, baseStat)) * ratio / 100.0 * upgradeMul(p, skill);
+        // 스킬이 있으면: (스탯 × 계수% + 기본피해) × 이 타의 몫%   (한 스킬의 모든 타 몫을 더하면 100%)
+        double dmg = skill == null
+                ? (baseDamage + plugin.stats().get(p, baseStat)) * ratio / 100.0
+                : (plugin.stats().get(p, baseStat) * coefficientOf(p, skill) / 100.0 + baseDamage) * ratio / 100.0;
         return applyDamage(p, t, dmg);
     }
 
