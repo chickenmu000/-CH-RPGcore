@@ -469,22 +469,22 @@ skills:
   rev: 4
 - id: harp_rhapsody
   name: 랩소디
-  kind: 일반
+  kind: 궁극기
   scaling: 무기
   jobs:
   - 하프
   base-damage: 0
-  cooldown: 25
+  cooldown: 60
   icon: NETHER_STAR
   icon-tex: harp_rhapsody
   description:
-  - 주변 8칸 아군의 공격력·마력 +15%, 이동속도 증가 (10초). 같은 버프는 겹치지 않아요.
+  - 궁극기. 주변 8칸 아군의 공격력·마력 +25%, 이동속도 증가 (12초). 같은 버프는 겹치지 않아요.
   mythic-skill: CHJ_harp_rhapsody
   coefficient: 0
   upgrade-damage: 0
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
+  rev: 5
 - id: harp_serenade
   name: 천상의 세레나데
   kind: 일반

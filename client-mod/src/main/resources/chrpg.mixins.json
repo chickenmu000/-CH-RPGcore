@@ -15,7 +15,8 @@
     "SelfTagRenderMixin",
     "SelfTagPosMixin",
     "EffectRenderMixin",
-    "EffectPacketMixin"
+    "EffectPacketMixin",
+    "EffectSpawnMixin"
   ],
   "injectors": {
     "defaultRequire": 1

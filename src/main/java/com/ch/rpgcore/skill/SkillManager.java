@@ -204,6 +204,11 @@ public final class SkillManager {
         com.ch.rpgcore.equip.WeaponType w = plugin.job(p);
         String job = w == null ? "NONE" : w.name();
         if (!job.equals(d.job) || d.slots != d.presetsOf(job)[d.activeOf(job)]) d.use(job, d.activeOf(job));
+        // 종류가 바뀐 스킬(일반 → 궁극기 등)은 맞지 않는 칸에서 빼요
+        for (int i = 0; i < SLOTS; i++) {
+            Skill s = get(d.slots[i]);
+            if (s != null && !s.kind().allows(i)) d.slots[i] = null;
+        }
         return d;
     }
 

@@ -74,7 +74,10 @@ public final class JobSkillService implements Listener {
                 } catch (NumberFormatException e) {
                     continue;
                 }
-                if (tick % every == 0) plugin.mythic().cast(p, s.mythicSkill());
+                if (tick % every == 0) {
+                    plugin.mythic().cast(p, s.mythicSkill());
+                    plugin.skillEngine().announceCast(p);
+                }
             }
         }
     }
@@ -87,7 +90,10 @@ public final class JobSkillService implements Listener {
         for (Skill s : plugin.skills().jobSkills(w)) {
             if (s.kind() == SkillKind.PASSIVE && s.trigger().equals("damaged") && s.usesMythic()) {
                 Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (p.isOnline() && !p.isDead()) plugin.mythic().cast(p, s.mythicSkill());
+                    if (p.isOnline() && !p.isDead()) {
+                        plugin.mythic().cast(p, s.mythicSkill());
+                        plugin.skillEngine().announceCast(p);
+                    }
                 });
             }
         }

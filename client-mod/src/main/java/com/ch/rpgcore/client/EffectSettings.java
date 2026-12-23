@@ -18,14 +18,15 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  *  다른 플레이어 이펙트: 0 켜기 / 1 줄이기(파티클 30%) / 2 끄기
  *  파티원 이펙트:        0 다른 플레이어 설정 따라감 / 1 항상 보이기
- *  내 이펙트 양:         100 / 75 / 50 / 25 / 0 (%). 파티클 양, 25% 이하는 3D 이펙트 모델도 숨겨요
  *  다른 플레이어 스킬 소리: 0 켜기 / 1 작게(30%) / 2 끄기
  *
  * 이펙트 주인은 서버가 알려 줘요 (fxo). 파티클 · 소리는 주인 정보가 없어서 "가장 가까운 플레이어" 것으로 봐요.
  */
 public final class EffectSettings {
 
-    public static int others = 0, party = 1, mine = 100, sound = 0;
+    public static int others = 0, party = 1, sound = 0;
+    /** 플레이어 UUID → 마지막으로 스킬 쓴 시각 (서버 fxcast) */
+    private static final Map<UUID, Long> castAt = new ConcurrentHashMap<>();
 
     /** 엔티티 번호 → [주인 UUID, 받은 시각] */
     private static final Map<Integer, Object[]> owners = new ConcurrentHashMap<>();
@@ -48,7 +49,6 @@ public final class EffectSettings {
             }
             others = clamp(Integer.parseInt(p.getProperty("others", "0")), 0, 2);
             party = clamp(Integer.parseInt(p.getProperty("party", "1")), 0, 1);
-            mine = clamp(Integer.parseInt(p.getProperty("mine", "100")), 0, 100);
             sound = clamp(Integer.parseInt(p.getProperty("sound", "0")), 0, 2);
         } catch (Exception ignored) {
         }
@@ -59,7 +59,6 @@ public final class EffectSettings {
             Properties p = new Properties();
             p.setProperty("others", String.valueOf(others));
             p.setProperty("party", String.valueOf(party));
-            p.setProperty("mine", String.valueOf(mine));
             p.setProperty("sound", String.valueOf(sound));
             Files.createDirectories(file().getParent());
             try (Writer w = Files.newBufferedWriter(file())) {
@@ -78,6 +77,7 @@ public final class EffectSettings {
     static void handle(String[] p) {
         try {
             switch (p[0]) {
+                case "fxcast" -> castAt.put(UUID.fromString(p[1]), System.currentTimeMillis());
                 case "fxo" -> owners.put(Integer.parseInt(p[1]), new Object[]{UUID.fromString(p[2]), System.currentTimeMillis()});
                 case "party" -> {
                     Set<UUID> s = new HashSet<>();
@@ -105,6 +105,34 @@ public final class EffectSettings {
         return 2;
     }
 
+    /**
+     * 클라에 새 엔티티가 생기면: 방금(2.5초 안) 스킬을 쓴 근처(10칸) 플레이어의 이펙트로 봐요.
+     * ModelEngine 모델 조각(아이템 디스플레이) · 투명 갑옷거치대 같은 이펙트용 엔티티만.
+     * (레이드 경고 장판은 블록 디스플레이라 제외)
+     */
+    public static void onEntityAdded(Entity e) {
+        if (castAt.isEmpty() || e instanceof Player || owners.containsKey(e.getId())) return;
+        boolean fx = e instanceof net.minecraft.world.entity.Display.ItemDisplay
+                || e instanceof net.minecraft.world.entity.decoration.ArmorStand
+                || (e instanceof net.minecraft.world.entity.LivingEntity && e.isInvisible());
+        if (!fx) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        long now = System.currentTimeMillis();
+        Player best = null;
+        double bd = 10 * 10;
+        for (Player p : mc.level.players()) {
+            Long t = castAt.get(p.getUUID());
+            if (t == null || now - t > 2500) continue;
+            double d = p.distanceToSqr(e);
+            if (d < bd) {
+                bd = d;
+                best = p;
+            }
+        }
+        if (best != null) owners.put(e.getId(), new Object[]{best.getUUID(), now});
+    }
+
     /** 이 엔티티(이펙트 모델)를 그릴지 */
     public static boolean shouldRender(Entity e) {
         if (owners.isEmpty() || e instanceof Player) return true;
@@ -115,7 +143,6 @@ public final class EffectSettings {
         }
         if (o == null) return true;
         return switch (whose((UUID) o[0])) {
-            case 0 -> mine > 25;
             case 2 -> others != 2;
             default -> true;
         };
@@ -139,10 +166,9 @@ public final class EffectSettings {
 
     /** 파티클을 남길지 (확률로 줄여요) */
     public static boolean keepParticle(double x, double y, double z) {
-        if (others == 0 && mine >= 100) return true;
+        if (others == 0) return true;
         double keep = switch (nearest(x, y, z)) {
-            case 0 -> mine / 100.0;
-            case 2 -> others == 0 ? 1 : others == 1 ? 0.3 : 0;
+            case 2 -> others == 1 ? 0.3 : 0;
             default -> 1;
         };
         return keep >= 1 || ThreadLocalRandom.current().nextDouble() < keep;

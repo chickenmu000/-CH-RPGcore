@@ -27,6 +27,23 @@ public final class SkillEngine {
         this.plugin = plugin;
     }
 
+    private final Map<UUID, Long> lastAnnounce = new HashMap<>();
+
+    /**
+     * 근처 모드 유저에게 "이 플레이어가 방금 스킬을 썼어요" (fxcast|uuid).
+     * 모드가 바로 뒤에 생기는 이펙트를 이 플레이어 것으로 봐요 (/설정 다른 플레이어 이펙트).
+     */
+    public void announceCast(Player p) {
+        long now = System.currentTimeMillis();
+        Long last = lastAnnounce.get(p.getUniqueId());
+        if (last != null && now - last < 400) return;
+        lastAnnounce.put(p.getUniqueId(), now);
+        String msg = "fxcast|" + p.getUniqueId();
+        for (Player o : p.getWorld().getPlayers()) {
+            if (o.getLocation().distanceSquared(p.getLocation()) <= 96 * 96) plugin.clientChannel().send(o, msg);
+        }
+    }
+
     /** 쿨타임 감소 스탯을 적용한 쿨타임 (ms). */
     public long cooldownOf(Player p, Skill s) {
         double cdr = Math.max(0, Math.min(95, plugin.stats().get(p, Stat.COOLDOWN)));
@@ -158,6 +175,7 @@ public final class SkillEngine {
         }
         long cd = cooldownOf(p, s);
         d.cooldownEnds.put(SkillManager.key(s.name()), now + cd);
+        announceCast(p);
         sendCooldown(p, slot, cd, cd);
     }
 
