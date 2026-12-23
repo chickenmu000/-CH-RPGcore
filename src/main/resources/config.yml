@@ -107,3 +107,32 @@ discord:
   log-nickname: true
   log-title: true
   log-admin: true
+
+# 직업 이름 (무기 종류 → 직업). 활 = PISTOL
+job-names:
+  PISTOL: 보우마스터
+  SWORD: 소드마스터
+  STAFF: 메지션
+  HARP: 바드
+
+# 스킬 강화 (스킬창에서 어빌리티 스톤 + 골드)
+#   확률(n) = first-chance × (last-chance/first-chance)^((n/(max-level-1))^curve)
+#   chances: [90, 85, ...] 처럼 직접 적으면 그 값을 써요 (0→1강부터 순서대로)
+#   스톤 = stone-base + n² / stone-div,  골드 = gold-base × (n+1)²   (n = 지금 단계)
+#   실패하면 재료만 사라지고 단계는 그대로
+skill-upgrade:
+  max-level: 30
+  first-chance: 90
+  last-chance: 0.01
+  curve: 2.0
+  chances: []
+  stone-base: 1
+  stone-div: 30
+  gold-base: 1000
+  stone-item:
+    material: AMETHYST_SHARD
+    name: "&d어빌리티 스톤"
+    lore:
+      - "&7스킬창에서 스킬 강화에 써요."
+    # ItemsAdder 등 모델을 쓰려면 아이템 모델 id (예: myitems:ability_stone)
+    item-model: ""

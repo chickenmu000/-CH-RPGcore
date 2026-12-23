@@ -30,7 +30,14 @@ public final class SkillEngine {
     /** 쿨타임 감소 스탯을 적용한 쿨타임 (ms). */
     public long cooldownOf(Player p, Skill s) {
         double cdr = Math.max(0, Math.min(95, plugin.stats().get(p, Stat.COOLDOWN)));
-        return Math.round(s.cooldownMillis() * (1 - cdr / 100.0));
+        double up = Math.min(60, plugin.skills().data(p.getUniqueId()).level(s) * s.upCooldown());
+        return Math.round(s.cooldownMillis() * (1 - cdr / 100.0) * (1 - up / 100.0));
+    }
+
+    /** 강화 피해 배율 (1 + 단계 × 단계당%) */
+    public double upgradeMul(Player p, Skill s) {
+        if (s == null) return 1;
+        return 1 + plugin.skills().data(p.getUniqueId()).level(s) * s.upDamage() / 100.0;
     }
 
     public Skill lastCast(Player p) {
@@ -61,6 +68,7 @@ public final class SkillEngine {
             if (slot < 6) plugin.actionBar(p, "&7" + SkillKind.SLOT_LABELS[slot] + " 칸에 스킬이 없어요.");
             return;
         }
+        if (s.kind() == SkillKind.PASSIVE) return;
         if (!s.kind().allows(slot)) {
             plugin.actionBar(p, "&c" + s.kind().korean() + " 스킬은 이 칸에서 쓸 수 없어요.");
             return;
@@ -142,8 +150,13 @@ public final class SkillEngine {
      * @return 실제로 준 피해 (회피·무적 등은 모름)
      */
     public double dealDamage(Player p, LivingEntity t, Stat baseStat, double baseDamage, double ratio) {
+        return dealDamage(p, t, baseStat, baseDamage, ratio, null);
+    }
+
+    /** skill 을 주면 그 스킬 강화 단계만큼 피해가 늘어요 */
+    public double dealDamage(Player p, LivingEntity t, Stat baseStat, double baseDamage, double ratio, Skill skill) {
         if (t.equals(p) || t.isDead() || t instanceof ArmorStand) return 0;
-        double dmg = (baseDamage + plugin.stats().get(p, baseStat)) * ratio / 100.0;
+        double dmg = (baseDamage + plugin.stats().get(p, baseStat)) * ratio / 100.0 * upgradeMul(p, skill);
         return applyDamage(p, t, dmg);
     }
 

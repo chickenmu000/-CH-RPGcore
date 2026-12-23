@@ -63,7 +63,8 @@ public final class SkillGui implements InventoryHolder {
         inventory.clear();
         listed.clear();
         SkillManager sm = plugin.skills();
-        SkillManager.Data d = sm.data(owner);
+        Player dp = Bukkit.getPlayer(owner);
+        SkillManager.Data d = dp != null ? sm.data(dp) : sm.data(owner);
 
         if (!modded) {
             ItemStack filler = simple(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
@@ -71,9 +72,9 @@ public final class SkillGui implements InventoryHolder {
         }
 
         int pos = 0;
-        for (String name : d.learned) {
-            Skill s = sm.get(name);
-            if (s == null || pos >= LIST_SIZE) continue;
+        Player op = Bukkit.getPlayer(owner);
+        for (Skill s : sm.jobSkills(op == null ? null : plugin.job(op))) {
+            if (s.kind() == SkillKind.PASSIVE || pos >= LIST_SIZE) continue;
             listed.put(pos, s.name());
             boolean equipped = false;
             for (int i = 0; i < SkillManager.SLOTS; i++) {

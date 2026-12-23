@@ -37,6 +37,8 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
     private final double ratio;
     private final String statOption;
     private final double baseOption;
+    /** 어느 스킬의 피해인지 (직업 스킬 id). 강화 단계·기준 스탯을 그 스킬에서 가져와요 */
+    private final String skillOption;
 
     /** MythicMobs 5.13 이상은 이 생성자로 만들어요 */
     public ChrpgDamageMechanic(io.lumine.mythic.bukkit.events.MythicMechanicLoadEvent event) {
@@ -49,6 +51,7 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
         this.ratio = mlc.getDouble(new String[]{"ratio", "r", "percent"}, 100);
         this.statOption = mlc.getString(new String[]{"stat", "s"}, "auto");
         this.baseOption = mlc.getDouble(new String[]{"base", "b"}, -1);
+        this.skillOption = mlc.getString(new String[]{"sk", "skill"}, null);
     }
 
     @Override
@@ -66,7 +69,8 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
         if (!(casterEntity instanceof Player player)) return SkillResult.SUCCESS;
         if (!(targetEntity instanceof LivingEntity living) || targetEntity instanceof Player) return SkillResult.SUCCESS;
 
-        Skill last = core.skillEngine().lastCast(player);
+        Skill last = skillOption != null ? core.skills().get(skillOption) : null;
+        if (last == null) last = core.skillEngine().lastCast(player);
         Stat stat = Stat.parse(statOption);
         if (stat != Stat.ATTACK && stat != Stat.MAGIC) {
             stat = core.skillEngine().damageStat(player, last);
@@ -74,7 +78,8 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
         double base = baseOption >= 0 ? baseOption : (last != null ? last.baseDamage() : 0);
 
         Stat finalStat = stat;
-        Runnable hit = () -> core.skillEngine().dealDamage(player, living, finalStat, base, ratio);
+        Skill finalSkill = last;
+        Runnable hit = () -> core.skillEngine().dealDamage(player, living, finalStat, base, ratio, finalSkill);
         if (Bukkit.isPrimaryThread()) hit.run();
         else Bukkit.getScheduler().runTask(core, hit);
         return SkillResult.SUCCESS;

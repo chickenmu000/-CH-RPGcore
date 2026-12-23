@@ -1,0 +1,481 @@
+skills:
+- id: sword_furious_slash
+  name: 분노의 베기
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 0.4
+  icon: NETHER_STAR
+  icon-tex: sword_furious_slash
+  description:
+  - 3연타 콤보. 갈수록 더 세게 베어요.
+  mythic-skill: CHJ_sword_furious_slash
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: sword_furious_strike
+  name: 분노의 일격
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 0.5
+  icon: NETHER_STAR
+  icon-tex: sword_furious_strike
+  description:
+  - 적을 띄우고 공중에서 벤 뒤 내려찍어요. (누를 때마다 다음 단계)
+  mythic-skill: CHJ_sword_furious_strike
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: sword_whirlwind
+  name: 회오리
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 8
+  icon: NETHER_STAR
+  icon-tex: sword_whirlwind
+  description:
+  - 회전하며 주변을 계속 베고 먼 적을 끌어당겨요.
+  mythic-skill: CHJ_sword_whirlwind
+  upgrade-damage: 3
+  upgrade-cooldown: 1
+  trigger: ''
+- id: sword_leaping_slash
+  name: 도약 베기
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 5
+  icon: NETHER_STAR
+  icon-tex: sword_leaping_slash
+  description:
+  - 앞으로 뛰어올라 내려찍어 착지 지점을 폭발시켜요.
+  mythic-skill: CHJ_sword_leaping_slash
+  upgrade-damage: 4
+  upgrade-cooldown: 1
+  trigger: ''
+- id: sword_hellblade
+  name: 헬블레이드
+  kind: 궁극기
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 30
+  icon: NETHER_STAR
+  icon-tex: sword_hellblade
+  description:
+  - 검을 땅에 꽂아 주변을 휩쓰는 충격파를 일으켜요.
+  mythic-skill: CHJ_sword_hellblade
+  upgrade-damage: 3
+  upgrade-cooldown: 1
+  trigger: ''
+- id: sword_rage
+  name: 격노
+  kind: 패시브
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 15
+  icon: NETHER_STAR
+  icon-tex: sword_rage
+  description:
+  - 체력 30% 아래에서 맞으면 저항·속도 버프를 받고 주변 적을 밀쳐요.
+  mythic-skill: warrior_rage_r
+  upgrade-damage: 0
+  upgrade-cooldown: 1.5
+  trigger: damaged
+- id: sword_slice_and_dice
+  name: 난도질
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 0.3
+  icon: NETHER_STAR
+  icon-tex: sword_slice_and_dice
+  description:
+  - 빠르게 두 번 베고 강하게 찔러요.
+  mythic-skill: CHJ_sword_slice_and_dice
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: sword_cutthroat
+  name: 목 긋기 연격
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 1.5
+  icon: NETHER_STAR
+  icon-tex: sword_cutthroat
+  description:
+  - 돌진 → X자 베기 후 후퇴 → 회전 돌진, 3단 콤보예요.
+  mythic-skill: CHJ_sword_cutthroat
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: sword_smokebomb
+  name: 연막탄
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 10
+  icon: NETHER_STAR
+  icon-tex: sword_smokebomb
+  description:
+  - 연막 안의 적을 느리게 하고 시야를 가려요.
+  mythic-skill: CHJ_sword_smokebomb
+  upgrade-damage: 3
+  upgrade-cooldown: 1.5
+  trigger: ''
+- id: sword_grappling
+  name: 갈고리
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 5
+  icon: NETHER_STAR
+  icon-tex: sword_grappling
+  description:
+  - 적에게 맞으면 끌어오고, 지형에 맞으면 그쪽으로 날아가요.
+  mythic-skill: CHJ_sword_grappling
+  upgrade-damage: 3
+  upgrade-cooldown: 1.5
+  trigger: ''
+- id: sword_vicious_cuts
+  name: 잔혹한 베기
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 12
+  icon: NETHER_STAR
+  icon-tex: sword_vicious_cuts
+  description:
+  - 5초 동안 공격에 출혈 피해가 붙어요.
+  mythic-skill: CHJ_sword_vicious_cuts
+  upgrade-damage: 3
+  upgrade-cooldown: 1.5
+  trigger: ''
+- id: sword_mark_of_death
+  name: 죽음의 표식
+  kind: 궁극기
+  scaling: 무기
+  jobs:
+  - 검
+  base-damage: 0
+  cooldown: 0.3
+  icon: NETHER_STAR
+  icon-tex: sword_mark_of_death
+  description:
+  - 표식을 새기고 3번 순간이동 공격, 끝나면 표식이 터져요. (재사용 15초)
+  mythic-skill: CHJ_sword_mark_of_death
+  upgrade-damage: 3
+  upgrade-cooldown: 0
+  trigger: ''
+- id: bow_quickshot
+  name: 속사
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 0.4
+  icon: NETHER_STAR
+  icon-tex: bow_quickshot
+  description:
+  - 주변 적 2명에게 튀는 화살. 3번째 적중마다 잠깐 빨라져요.
+  mythic-skill: CHJ_bow_quickshot
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: bow_volleystep
+  name: 볼리스텝
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 0.5
+  icon: NETHER_STAR
+  icon-tex: bow_volleystep
+  description:
+  - 화살 5발을 퍼뜨려 쏘고 마지막에 뒤로 물러나요. (재사용 5초)
+  mythic-skill: CHJ_bow_volleystep
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: bow_windwalker
+  name: 윈드워커
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 6
+  icon: NETHER_STAR
+  icon-tex: bow_windwalker
+  description:
+  - 높이 뛰어올라 활공해요.
+  mythic-skill: CHJ_bow_windwalker
+  upgrade-damage: 0
+  upgrade-cooldown: 1.5
+  trigger: ''
+- id: bow_rain_of_arrows
+  name: 화살비
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 14
+  icon: NETHER_STAR
+  icon-tex: bow_rain_of_arrows
+  description:
+  - 지정한 곳에 화살비를 내려 피해를 주고 느리게 해요.
+  mythic-skill: CHJ_bow_rain_of_arrows
+  upgrade-damage: 4
+  upgrade-cooldown: 1
+  trigger: ''
+- id: bow_cyclone
+  name: 사이클론 샷
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 10
+  icon: NETHER_STAR
+  icon-tex: bow_cyclone
+  description:
+  - 맞은 곳에 회오리를 만들어 적을 끌어당겨요.
+  mythic-skill: CHJ_bow_cyclone
+  upgrade-damage: 4
+  upgrade-cooldown: 1
+  trigger: ''
+- id: bow_aeroglaive
+  name: 에어로글레이브
+  kind: 궁극기
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 30
+  icon: NETHER_STAR
+  icon-tex: bow_aeroglaive
+  description:
+  - 땅을 파고드는 강력한 화살로 넓은 범위에 큰 피해를 줘요.
+  mythic-skill: CHJ_bow_aeroglaive
+  upgrade-damage: 3
+  upgrade-cooldown: 1
+  trigger: ''
+- id: staff_fireball
+  name: 파이어볼
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 1
+  icon: NETHER_STAR
+  icon-tex: staff_fireball
+  description:
+  - 맞으면 터지는 화염구를 날려요.
+  mythic-skill: CHJ_staff_fireball
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: staff_icepiercer
+  name: 아이스 피어서
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 0.3
+  icon: NETHER_STAR
+  icon-tex: staff_icepiercer
+  description:
+  - 얼음 가시 3개를 띄우고 하나씩 발사해요. 맞은 적은 느려져요. (재충전 10초)
+  mythic-skill: CHJ_staff_icepiercer
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: staff_icewall
+  name: 얼음벽
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 20
+  icon: NETHER_STAR
+  icon-tex: staff_icewall
+  description:
+  - 거대한 얼음벽을 세워 적을 막고 느리게 해요.
+  mythic-skill: CHJ_staff_icewall
+  upgrade-damage: 0
+  upgrade-cooldown: 1.5
+  trigger: ''
+- id: staff_electro_beam
+  name: 전격 광선
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 20
+  icon: NETHER_STAR
+  icon-tex: staff_electro_beam
+  description:
+  - 직선으로 강한 전격 광선을 쏴요.
+  mythic-skill: CHJ_staff_electro_beam
+  upgrade-damage: 4
+  upgrade-cooldown: 1
+  trigger: ''
+- id: staff_meteor
+  name: 메테오
+  kind: 궁극기
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 35
+  icon: NETHER_STAR
+  icon-tex: staff_meteor
+  description:
+  - 하늘에서 운석을 떨어뜨려 넓은 범위에 큰 피해를 줘요.
+  mythic-skill: CHJ_staff_meteor
+  upgrade-damage: 3
+  upgrade-cooldown: 1
+  trigger: ''
+- id: staff_comet
+  name: 비전 혜성
+  kind: 패시브
+  scaling: 무기
+  jobs:
+  - 스태프
+  base-damage: 0
+  cooldown: 0
+  icon: NETHER_STAR
+  icon-tex: staff_comet
+  description:
+  - 옆에 혜성이 떠 있다가 파이어볼이 맞은 곳에 떨어져요.
+  mythic-skill: mage_comet_of_arcane_r
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: timer:5
+- id: harp_sound_wave
+  name: 음파
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 1
+  icon: NETHER_STAR
+  icon-tex: harp_sound_wave
+  description:
+  - 음파를 쏴 적을 느리게 해요.
+  mythic-skill: CHJ_harp_sound_wave
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: harp_vibrative_strike
+  name: 진동 타격
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 4
+  icon: NETHER_STAR
+  icon-tex: harp_vibrative_strike
+  description:
+  - 큰 진동을 일으켜 적을 기절시켜요.
+  mythic-skill: CHJ_harp_vibrative_strike
+  upgrade-damage: 4
+  upgrade-cooldown: 0
+  trigger: ''
+- id: harp_rhapsody
+  name: 랩소디
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 12
+  icon: NETHER_STAR
+  icon-tex: harp_rhapsody
+  description:
+  - 새들과 함께 나와 주변 아군을 빠르게 해요.
+  mythic-skill: CHJ_harp_rhapsody
+  upgrade-damage: 0
+  upgrade-cooldown: 1.5
+  trigger: ''
+- id: harp_serenade
+  name: 천상의 세레나데
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 15
+  icon: NETHER_STAR
+  icon-tex: harp_serenade
+  description:
+  - 천사를 불러 아래의 아군을 회복시켜요.
+  mythic-skill: CHJ_harp_serenade
+  upgrade-damage: 0
+  upgrade-cooldown: 1.5
+  trigger: ''
+- id: harp_symphony
+  name: 파멸의 교향곡
+  kind: 궁극기
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 30
+  icon: NETHER_STAR
+  icon-tex: harp_symphony
+  description:
+  - 선율의 원으로 적을 느리게 하고, 가운데 음자리표가 크게 폭발해요.
+  mythic-skill: CHJ_harp_symphony
+  upgrade-damage: 3
+  upgrade-cooldown: 1
+  trigger: ''
+- id: harp_shield
+  name: 조화의 방패
+  kind: 패시브
+  scaling: 무기
+  jobs:
+  - 하프
+  base-damage: 0
+  cooldown: 0
+  icon: NETHER_STAR
+  icon-tex: harp_shield
+  description:
+  - 음표가 나와 주변 아군에게 피해 감소를 줘요.
+  mythic-skill: Shield_of_Harmony
+  upgrade-damage: 0
+  upgrade-cooldown: 0
+  trigger: timer:30

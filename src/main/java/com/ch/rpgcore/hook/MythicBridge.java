@@ -37,13 +37,36 @@ final class MythicBridge {
         return am.getEntity().getBukkitEntity();
     }
 
-    /** 몹의 주인 플레이어 UUID (없으면 null) */
+    /** 몹의 주인 플레이어 UUID (없으면 null). 주인이 없으면 소환한 몹(부모)을 따라 올라가요. */
     static java.util.UUID owner(org.bukkit.entity.Entity e) {
-        var am = MythicBukkit.inst().getMobManager().getActiveMob(e.getUniqueId()).orElse(null);
-        if (am == null) return null;
-        Object o = am.getOwner().orElse(null);
-        if (o instanceof io.lumine.mythic.api.adapters.AbstractEntity ae) return ae.getUniqueId();
+        java.util.UUID cur = e.getUniqueId();
+        for (int depth = 0; depth < 5 && cur != null; depth++) {
+            if (org.bukkit.Bukkit.getPlayer(cur) != null) return cur;
+            var am = MythicBukkit.inst().getMobManager().getActiveMob(cur).orElse(null);
+            if (am == null) return null;
+            java.util.UUID next = uuidOf(am.getOwner().orElse(null));
+            if (next == null) next = uuidOf(call(am, "getParent"));
+            if (next == null || next.equals(cur)) return null;
+            cur = next;
+        }
+        return cur != null && org.bukkit.Bukkit.getPlayer(cur) != null ? cur : null;
+    }
+
+    private static Object call(Object o, String name) {
+        try {
+            return o.getClass().getMethod(name).invoke(o);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private static java.util.UUID uuidOf(Object o) {
+        if (o instanceof java.util.Optional<?> op) o = op.orElse(null);
+        if (o == null) return null;
         if (o instanceof java.util.UUID u) return u;
+        if (o instanceof io.lumine.mythic.api.adapters.AbstractEntity ae) return ae.getUniqueId();
+        Object ent = call(o, "getEntity"); // SkillCaster
+        if (ent instanceof io.lumine.mythic.api.adapters.AbstractEntity ae) return ae.getUniqueId();
         return null;
     }
 

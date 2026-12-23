@@ -88,6 +88,15 @@ public final class ClientChannel implements PluginMessageListener {
             return;
         }
 
+        if (text.startsWith("sk_")) {
+            Runnable r = () -> {
+                if (player.isOnline()) plugin.jobSkills().handle(player, text);
+            };
+            if (Bukkit.isPrimaryThread()) r.run();
+            else Bukkit.getScheduler().runTask(plugin, r);
+            return;
+        }
+
         if (text.equals("open_skills")) {
             Runnable open = () -> {
                 if (player.isOnline() && !player.isDead()) plugin.openSkills(player);

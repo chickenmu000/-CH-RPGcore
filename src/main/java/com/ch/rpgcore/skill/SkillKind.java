@@ -14,7 +14,9 @@ public enum SkillKind {
 
     NORMAL("일반", Set.of(0, 1, 2, 3, 4, 7)),
     ULTIMATE("궁극기", Set.of(5)),
-    BASIC("기본공격", Set.of(6));
+    BASIC("기본공격", Set.of(6)),
+    /** 장착 없이 그 직업이면 늘 켜져 있어요 (trigger: damaged / timer:틱) */
+    PASSIVE("패시브", Set.of());
 
     public static final String[] SLOT_LABELS = {"1", "2", "3", "4", "R", "F", "좌클릭", "우클릭"};
 
@@ -48,6 +50,7 @@ public enum SkillKind {
             case "궁극", "궁", "궁극스킬", "ultimate" -> ULTIMATE;
             case "기본", "평타", "기본스킬", "basic" -> BASIC;
             case "일반스킬", "normal" -> NORMAL;
+            case "패시브스킬", "passive" -> PASSIVE;
             default -> null;
         };
     }

@@ -62,7 +62,12 @@ public final class CHRPGCore extends JavaPlugin {
         templates.load();
         skills = new SkillManager(this);
         skills.loadSkills();
+        int installed = skills.installJobSkills(false);
+        if (installed > 0) getLogger().info("기본 직업 스킬 " + installed + "개를 skills.yml 에 넣었어요.");
         skillEngine = new SkillEngine(this);
+        jobSkills = new com.ch.rpgcore.skill.JobSkillService(this);
+        getServer().getPluginManager().registerEvents(jobSkills, this);
+        jobSkills.start();
         if (!new java.io.File(getDataFolder(), "mythic-example.yml").exists()) saveResource("mythic-example.yml", false);
         combat = new CombatMode(this);
         mythic = new MythicHook(this);
@@ -72,14 +77,13 @@ public final class CHRPGCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
-        getServer().getPluginManager().registerEvents(new com.ch.rpgcore.skill.SkillBook(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.skill.SummonDamageListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.combat.CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.listener.TradeLockListener(this), this);
 
         SkillCommands skillCmd = new SkillCommands(this);
         for (String name : new String[]{"스킬", "스킬사용", "스킬생성", "스킬선택", "스킬설정",
-                "스킬정보", "스킬목록", "스킬삭제", "스킬지급", "스킬회수", "스킬북"}) {
+                "스킬정보", "스킬목록", "스킬삭제", "스킬기본설치", "어빌리티스톤"}) {
             PluginCommand pc = getCommand(name);
             if (pc != null) {
                 pc.setExecutor(skillCmd);
@@ -217,8 +221,19 @@ public final class CHRPGCore extends JavaPlugin {
         lastHp.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
     }
 
+    private com.ch.rpgcore.skill.JobSkillService jobSkills;
+
+    public com.ch.rpgcore.skill.JobSkillService jobSkills() {
+        return jobSkills;
+    }
+
     public void openSkills(Player p) {
-        p.openInventory(new SkillGui(this, p, clientChannel.isModded(p)).getInventory());
+        // 클라 모드: 새 스킬창 (프리셋 · 강화)
+        if (clientChannel.isModded(p)) {
+            jobSkills.sendUi(p, true);
+            return;
+        }
+        p.openInventory(new SkillGui(this, p, false).getInventory());
         p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.7f, 1.0f);
     }
 

@@ -27,8 +27,6 @@ import java.util.stream.Collectors;
  *   /스킬목록
  *   /스킬삭제 <이름>
  *   /스킬지급 <플레이어> <이름>
- *   /스킬회수 <플레이어> <이름>
- *   /스킬북 <이름> [수량]       스킬북 아이템 만들기 (우클릭하면 배움)
  */
 public final class SkillCommands implements TabExecutor {
 
@@ -116,46 +114,24 @@ public final class SkillCommands implements TabExecutor {
                 for (Player p : Bukkit.getOnlinePlayers()) plugin.skillEngine().sendSlots(p);
                 plugin.msg(sender, "&e" + s.name() + " 스킬을 지웠어요. (배운 사람 목록에서는 자동으로 무시돼요)");
             }
-            case "스킬북" -> {
-                if (!(sender instanceof Player p)) {
-                    sender.sendMessage("플레이어만 쓸 수 있어요.");
-                    return true;
-                }
-                if (rest.isEmpty()) return usage(sender, "/스킬북 <스킬 이름> [수량]");
+            case "스킬기본설치" -> {
+                boolean force = rest.equals("덮어쓰기");
+                int n = sm.installJobSkills(force);
+                plugin.msg(sender, "&a직업 스킬 " + n + "개를 넣었어요." + (force ? " &7(기존 값을 덮어썼어요)" : " &7(이미 있는 스킬은 그대로)"));
+                for (Player o : Bukkit.getOnlinePlayers()) plugin.skillEngine().sendSlots(o);
+            }
+            case "어빌리티스톤" -> {
+                Player target = args.length >= 1 ? Bukkit.getPlayerExact(args[0]) : (sender instanceof Player p ? p : null);
+                if (target == null) return usage(sender, "/어빌리티스톤 <플레이어> [개수]");
                 int amount = 1;
-                String nameText = rest;
                 if (args.length >= 2) {
                     try {
-                        amount = Math.max(1, Math.min(64, Integer.parseInt(args[args.length - 1])));
-                        nameText = String.join(" ", Arrays.copyOf(args, args.length - 1));
+                        amount = Math.max(1, Math.min(2304, Integer.parseInt(args[1])));
                     } catch (NumberFormatException ignored) {
-                        // 마지막이 숫자가 아니면 전부 이름
                     }
                 }
-                Skill s = find(sender, nameText);
-                if (s == null) return true;
-                for (int i = 0; i < amount; i++) {
-                    org.bukkit.inventory.ItemStack book = SkillBook.create(s, 1);
-                    p.getInventory().addItem(book).values()
-                            .forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
-                }
-                plugin.msg(sender, "&a" + s.name() + " 스킬북 x" + amount + " 을(를) 만들었어요. &7(우클릭하면 배워요)");
-            }
-            case "스킬지급", "스킬회수" -> {
-                if (args.length < 2) return usage(sender, "/" + command.getName() + " <플레이어> <스킬 이름>");
-                String skillName = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-                Skill s = find(sender, skillName);
-                if (s == null) return true;
-                Player online = Bukkit.getPlayerExact(args[0]);
-                @SuppressWarnings("deprecation")
-                OfflinePlayer target = online != null ? online : Bukkit.getOfflinePlayer(args[0]);
-                boolean give = command.getName().equals("스킬지급");
-                if (give) sm.learn(target.getUniqueId(), s);
-                else sm.forget(target.getUniqueId(), s);
-                if (online == null) sm.unload(target.getUniqueId());
-                else plugin.skillEngine().sendSlots(online);
-                plugin.msg(sender, "&a" + args[0] + " 님이 " + s.name() + " 스킬을 " + (give ? "배웠어요." : "잊었어요."));
-                if (online != null && give) plugin.msg(online, "&a새 스킬을 배웠어요: &f" + s.name() + " &7(Y키로 스킬창)");
+                plugin.jobSkills().giveStones(target, amount);
+                plugin.msg(sender, "&a" + target.getName() + " 님에게 어빌리티 스톤 " + amount + "개를 줬어요.");
             }
             default -> { }
         }
@@ -307,7 +283,7 @@ public final class SkillCommands implements TabExecutor {
             case "스킬사용" -> {
                 if (args.length == 1) out.addAll(List.of("1", "2", "3", "4", "5", "6", "7", "8"));
             }
-            case "스킬선택", "스킬정보", "스킬삭제", "스킬북" -> {
+            case "스킬선택", "스킬정보", "스킬삭제" -> {
                 String typed = String.join(" ", args);
                 for (String n : skillNames) {
                     if (n.startsWith(typed)) {
@@ -317,19 +293,6 @@ public final class SkillCommands implements TabExecutor {
                     }
                 }
                 return out.stream().distinct().collect(Collectors.toList());
-            }
-            case "스킬지급", "스킬회수" -> {
-                if (args.length == 1) Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
-                else {
-                    String typed = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-                    for (String n : skillNames) {
-                        if (n.startsWith(typed)) {
-                            String[] parts = n.split(" ");
-                            if (parts.length >= args.length - 1) out.add(parts[args.length - 2]);
-                        }
-                    }
-                    return out.stream().distinct().collect(Collectors.toList());
-                }
             }
             case "스킬설정" -> {
                 if (args.length == 1) out.addAll(FIELDS);

@@ -29,12 +29,32 @@ public final class Skill {
     private Stat scaling = null;
     /** 쓸 수 있는 직업(무기 종류). 비어 있으면 모든 직업. */
     private EnumSet<WeaponType> jobs = EnumSet.noneOf(WeaponType.class);
+    /** 영문 id (MythicMobs chrpgdamage{sk=id} 로 찾을 때). 없으면 이름으로만. */
+    private String id = null;
+    /** 강화 1단계마다 피해 +% / 쿨타임 -% */
+    private double upDamage = 4, upCooldown = 0;
+    /** 클라 모드 아이콘 그림 (chrpg:textures/gui/skill/<이름>.png) */
+    private String iconTex = null;
+    /** 패시브 발동: damaged (맞을 때) / timer:틱 */
+    private String trigger = "";
 
     public Skill(String name) {
         this.name = name;
     }
 
     // ── 값 ────────────────────────────────────────────────────────────
+    public String id() { return id; }
+    public void id(String v) { id = v == null || v.isBlank() ? null : v.trim(); }
+    /** 강화·프리셋 저장에 쓰는 키 */
+    public String key() { return id != null ? id : SkillManager.key(name); }
+    public double upDamage() { return upDamage; }
+    public void upDamage(double v) { upDamage = Math.max(0, v); }
+    public double upCooldown() { return upCooldown; }
+    public void upCooldown(double v) { upCooldown = Math.max(0, v); }
+    public String iconTex() { return iconTex; }
+    public void iconTex(String v) { iconTex = v == null || v.isBlank() ? null : v.trim(); }
+    public String trigger() { return trigger; }
+    public void trigger(String v) { trigger = v == null ? "" : v.trim().toLowerCase(java.util.Locale.ROOT); }
     public String name() { return name; }
     public void name(String v) { name = v; }
     public double baseDamage() { return baseDamage; }
@@ -83,7 +103,8 @@ public final class Skill {
             } catch (Throwable ignored) {
             }
         }
-        return sb.append('#').append(model).append('#').append(floats).append('#').append(strings).toString();
+        return sb.append('#').append(model).append('#').append(floats).append('#').append(strings)
+                .append('#').append(iconTex == null ? "" : iconTex).toString();
     }
     public List<String> description() { return description; }
     public void description(List<String> v) { description = new ArrayList<>(v); }
@@ -128,6 +149,11 @@ public final class Skill {
         if (iconItem != null) m.put("icon-item", iconItem);
         m.put("description", new ArrayList<>(description));
         m.put("mythic-skill", mythicSkill == null ? "-" : mythicSkill);
+        if (id != null) m.put("id", id);
+        m.put("upgrade-damage", upDamage);
+        m.put("upgrade-cooldown", upCooldown);
+        if (iconTex != null) m.put("icon-tex", iconTex);
+        if (!trigger.isEmpty()) m.put("trigger", trigger);
         return m;
     }
 
@@ -151,6 +177,11 @@ public final class Skill {
                 if (w != null) s.jobs.add(w);
             }
         }
+        if (m.get("id") != null) s.id(String.valueOf(m.get("id")));
+        s.upDamage = num(m.get("upgrade-damage"), 4);
+        s.upCooldown = num(m.get("upgrade-cooldown"), 0);
+        if (m.get("icon-tex") != null) s.iconTex(String.valueOf(m.get("icon-tex")));
+        if (m.get("trigger") != null) s.trigger(String.valueOf(m.get("trigger")));
         Object d = m.get("description");
         if (d instanceof List<?> dl) {
             for (Object o : dl) s.description.add(String.valueOf(o));
