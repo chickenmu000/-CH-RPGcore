@@ -57,6 +57,8 @@ public final class ClientState {
     public static final class SkillSlot {
         public String name;
         public net.minecraft.world.item.ItemStack icon = net.minecraft.world.item.ItemStack.EMPTY;
+        /** 아이콘 spec (그림 아이콘이면 SkillIcons 로 그려요) */
+        public String spec = "";
         public long cooldownEnd;
         public long cooldownTotal;
         public long flashEnd;
@@ -113,7 +115,8 @@ public final class ClientState {
                         if (i + 1 < p.length && !p[i + 1].equals("-")) {
                             String[] f = p[i + 1].split("~", -1);
                             n.name = f[0];
-                            n.icon = itemOf(f.length > 1 ? f[1] : "");
+                            n.spec = f.length > 1 ? f[1] : "";
+                            n.icon = itemOf(n.spec);
                             n.usable = f.length <= 2 || !f[2].equals("0");
                             if (n.name.equals(old.name)) {
                                 n.cooldownEnd = old.cooldownEnd;
@@ -135,6 +138,9 @@ public final class ClientState {
                     skillMode = on;
                 }
                 case "upg" -> upgrade = parseUpgrade(p);
+                case "skui" -> SkillScreen.show(p);
+                case "skup" -> SkillScreen.result(p);
+                case "skmsg" -> SkillScreen.message(p);
                 case "mob", "mobx", "mobp" -> MobPlates.handle(p);
                 case "dlg" -> DialogueScreen.show(p);
                 case "dlg_close" -> DialogueScreen.closeFromServer();
@@ -243,7 +249,7 @@ public final class ClientState {
     }
 
     /** 아이템ID#아이템모델#커스텀모델데이터숫자,..#문자열,.. (뒤쪽은 없어도 돼요) */
-    static net.minecraft.world.item.ItemStack itemOf(String spec) {
+    public static net.minecraft.world.item.ItemStack itemOf(String spec) {
         String[] f = spec.split("#", -1);
         net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(f[0]);
         net.minecraft.world.item.Item item = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(rl);

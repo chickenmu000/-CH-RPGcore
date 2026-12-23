@@ -150,7 +150,7 @@ public final class HudRenderer {
             g.fill(ix - 1, iy - 1, ix + 17, iy + 17, Theme.SLOT_IN);
 
             if (!s.empty()) {
-                g.renderItem(s.icon, ix, iy);
+                SkillIcons.draw(g, s.spec, ix, iy, 16);
                 if (!s.usable) {
                     // 지금 무기(직업)로 못 쓰는 스킬: 어둡게 + 잠김
                     g.fill(ix - 1, iy - 1, ix + 17, iy + 17, 0xC0101014);
