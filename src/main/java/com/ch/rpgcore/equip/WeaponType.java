@@ -4,7 +4,7 @@ import java.util.*;
 
 /**
  * 무기 종류 = 직업. 장비창에 낀 무기의 종류가 그 플레이어의 직업이에요.
- * 스킬 피해 기준 스탯: 활·검 = 공격력 / 스태프·하프 = 마력
+ * 스킬 피해 기준 스탯: 활·검 = 공격력 / 스태프·힐링 스태프 = 마력
  * (예전 단검·대검은 전부 검으로 읽어요)
  */
 public enum WeaponType {
@@ -13,7 +13,8 @@ public enum WeaponType {
     PISTOL("활", false),
     SWORD("검", false),
     STAFF("스태프", true),
-    HARP("하프", true);
+    /** 힐링 스태프 (바드). 예전 이름 하프, 저장된 값 HARP 는 그대로 */
+    HARP("힐링 스태프", true);
 
     private final String korean;
     private final boolean magic;
@@ -40,7 +41,7 @@ public enum WeaponType {
             case "피스톨", "권총", "총", "건", "gun", "bow", "석궁", "crossbow" -> PISTOL;
             case "단검", "대검", "대거", "양손검", "한손검", "dagger", "greatsword" -> SWORD;
             case "스태프", "지팡이", "staff" -> STAFF;
-            case "하프", "harp", "악기" -> HARP;
+            case "힐링스태프", "힐링", "힐스태프", "힐링지팡이", "healingstaff", "하프", "harp", "악기" -> HARP;
             default -> null;
         };
     }

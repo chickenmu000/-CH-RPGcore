@@ -146,7 +146,7 @@ public final class RpgItemData {
             case "PISTOL", "BOW" -> "활";
             case "SWORD", "DAGGER", "GREATSWORD" -> "검";
             case "STAFF" -> "스태프";
-            case "HARP" -> "하프";
+            case "HARP" -> "힐링 스태프";
             default -> "";
         };
         return w.isEmpty() ? part : part + " · " + w;
