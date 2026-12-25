@@ -163,6 +163,7 @@ public final class ClientState {
                 case "ench" -> EnchantScreen.show(p);
                 case "portal" -> PortalScreen.show(p);
                 case "raid_open" -> RaidEntryScreen.show(p);
+                case "raid_cut", "raid_shake" -> RaidCutscene.handle(p);
                 case "raid_msg" -> RaidEntryScreen.message(p);
                 case "raid_close" -> RaidEntryScreen.closeNow();
                 case "raid_hud", "raid_end" -> RaidHud.handle(p);

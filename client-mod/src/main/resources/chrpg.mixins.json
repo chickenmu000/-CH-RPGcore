@@ -16,7 +16,8 @@
     "SelfTagPosMixin",
     "EffectRenderMixin",
     "EffectPacketMixin",
-    "EffectSpawnMixin"
+    "EffectSpawnMixin",
+    "CameraCutsceneMixin"
   ],
   "injectors": {
     "defaultRequire": 1

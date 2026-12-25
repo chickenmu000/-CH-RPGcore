@@ -72,6 +72,7 @@ public final class RpgCoreClient implements ClientModInitializer {
         QuestTracker.register();
         InfoHud.register();
         BuffHud.register();
+        RaidCutscene.register();
         EffectSettings.load();
         PalCapture.register();
 
