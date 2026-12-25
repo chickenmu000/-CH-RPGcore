@@ -147,7 +147,31 @@ public final class RaidCutscene {
         }
     }
 
+    /** 매 프레임 카메라 대역 위치를 바로 맞춰요 (틱 사이 보간 없이 → 뚝뚝 끊기지 않게) */
+    private static void frame() {
+        if (dummy == null || !usingDummy) return;
+        Vec3 cam = position();
+        if (cam == null) return;
+        float[] r = rotation(cam);
+        r[0] = dummy.getYRot() + net.minecraft.util.Mth.wrapDegrees(r[0] - dummy.getYRot());
+        double y = cam.y - dummy.getEyeHeight();
+        dummy.setPos(cam.x, y, cam.z);
+        dummy.xo = cam.x;
+        dummy.yo = y;
+        dummy.zo = cam.z;
+        dummy.xOld = cam.x;
+        dummy.yOld = y;
+        dummy.zOld = cam.z;
+        dummy.setYRot(r[0]);
+        dummy.setXRot(r[1]);
+        dummy.yRotO = r[0];
+        dummy.xRotO = r[1];
+        dummy.setYHeadRot(r[0]);
+        dummy.yHeadRotO = r[0];
+    }
+
     private static void render(GuiGraphics g, DeltaTracker delta) {
+        frame();
         if (!active()) return;
         long now = System.currentTimeMillis();
         // 띠가 0.4초 동안 들어왔다가 끝나기 0.4초 전부터 나가요
