@@ -276,21 +276,23 @@ public final class StationScreen extends Screen {
         title(g, "펠 " + workers.size() + "/" + slots, x, y);
         int cy = y + 11;
         for (int i = 0; i < Math.max(slots, workers.size()); i++) {
-            int ch = 40;
+            boolean compact = Math.max(slots, workers.size()) > 3; // 4~5칸이면 카드를 줄여요
+            int ch = compact ? 27 : 40;
             if (i < workers.size()) {
                 Worker wk = workers.get(i);
                 card(g, x, cy, w, ch, true);
-                g.renderItem(wk.icon(), x + 5, cy + 5);
-                g.drawString(font, clip(wk.name(), w - 46), x + 25, cy + 4, TEXT, true);
-                small(g, clip(wk.sub(), (w - 30) * 2), x + 25, cy + 15, GRAY, false);
+                g.renderItem(wk.icon(), x + 5, cy + (compact ? 3 : 5));
+                g.drawString(font, clip(wk.name(), w - 46), x + 25, cy + (compact ? 2 : 4), TEXT, true);
+                if (!compact) small(g, clip(wk.sub(), (w - 30) * 2), x + 25, cy + 15, GRAY, false);
                 int sc = wk.state().contains("zZ") ? BLUE : wk.state().contains("배고파") || wk.state().contains("부족") || wk.state().contains("가득") ? RED : GREEN;
                 String state = wk.state() + (wk.pet() ? " ♥" : "") + (wk.food() ? " ★" : "");
-                small(g, state, x + 25, cy + 22, sc, false);
+                small(g, state, x + 25, cy + (compact ? 12 : 22), sc, false);
                 // 배고픔 · 피로 막대
-                bar(g, x + 5, cy + 30, (w - 10) / 2 - 2, wk.hunger(), wk.hunger() <= 20 ? RED : wk.hunger() <= 50 ? GOLD : GREEN, "배고픔 " + wk.hunger());
-                bar(g, x + 5 + (w - 10) / 2 + 2, cy + 30, (w - 10) / 2 - 2, wk.fatigue(), wk.fatigue() <= 30 ? RED : wk.fatigue() <= 60 ? GOLD : BLUE, "피로도 " + wk.fatigue());
+                int barY = cy + (compact ? 19 : 30);
+                bar(g, x + 5, barY, (w - 10) / 2 - 2, wk.hunger(), wk.hunger() <= 20 ? RED : wk.hunger() <= 50 ? GOLD : GREEN, "배고픔 " + wk.hunger());
+                bar(g, x + 5 + (w - 10) / 2 + 2, barY, (w - 10) / 2 - 2, wk.fatigue(), wk.fatigue() <= 30 ? RED : wk.fatigue() <= 60 ? GOLD : BLUE, "피로도 " + wk.fatigue());
                 int idx = i;
-                button(g, x + w - 18, cy + 3, 14, 12, "✕", RED, mx, my, () -> send("st_out|" + idx));
+                button(g, x + w - 18, cy + (compact ? 1 : 3), 14, compact ? 10 : 12, "✕", RED, mx, my, () -> send("st_out|" + idx));
             } else if (i < slots) {
                 card(g, x, cy, w, ch, false);
                 button(g, x + 4, cy + 4, w - 8, ch - 8, "+ 펠 배치하기", GREEN, mx, my, () -> send("st_pick"));
