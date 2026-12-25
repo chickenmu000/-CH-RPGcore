@@ -166,6 +166,7 @@ public final class ClientState {
                 case "raid_msg" -> RaidEntryScreen.message(p);
                 case "raid_close" -> RaidEntryScreen.closeNow();
                 case "raid_hud", "raid_end" -> RaidHud.handle(p);
+                case "party_hud" -> RaidHud.handleParty(p);
                 case "pm" -> PlayerMenuScreen.show(p);
                 case "pm_msg" -> PlayerMenuScreen.message(p);
                 case "portal_msg" -> PortalScreen.message(p);

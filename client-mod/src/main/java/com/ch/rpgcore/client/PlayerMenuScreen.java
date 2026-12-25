@@ -24,7 +24,7 @@ import java.util.UUID;
 /**
  * 플레이어 메뉴 (CH-Play): 상대를 마우스 휠 클릭
  *  서버: pm|uuid|이름|별명|칭호|레벨|체력|최대체력|마을|커플|내돈|돈됨 · pm_msg|글|ok/fail
- *  클라: pm_open|uuid · pm_money|uuid|금액 · pm_items|uuid
+ *  클라: pm_open|uuid · pm_money|uuid|금액 · pm_items|uuid · pm_party|uuid
  */
 public final class PlayerMenuScreen extends Screen {
 
@@ -212,11 +212,13 @@ public final class PlayerMenuScreen extends Screen {
 
     private void drawMenu(GuiGraphics g, int x, int y, int w, int h, int mx, int my, float t) {
         header(g, x, y, w, "무엇을 할까요?", TEXT, false, mx, my);
-        int ch = (h - 30) / 2 - 4;
+        int ch = (h - 22 - 12) / 3;
         bigCard(g, x, y + 22, w, ch, new ItemStack(Items.EMERALD), "거래하기", "수락하면 둘 다 거래창 · 아이템 + 돈", GOLD, 0xFF4A3A16, mx, my, t,
                 () -> send("pm_trade|" + target));
-        bigCard(g, x, y + 22 + ch + 8, w, ch, new ItemStack(Items.SPYGLASS), "정보 보기", "레벨 · 장비 · 마을 · 커플", BLUE, 0xFF183A4A, mx, my, t,
+        bigCard(g, x, y + 22 + ch + 6, w, ch, new ItemStack(Items.SPYGLASS), "정보 보기", "레벨 · 장비 · 마을 · 커플", BLUE, 0xFF183A4A, mx, my, t,
                 () -> mode = Mode.INFO);
+        bigCard(g, x, y + 22 + (ch + 6) * 2, w, ch, new ItemStack(Items.TOTEM_OF_UNDYING), "파티 초대", "같이 사냥하고 레이드 가요 (최대 4명)", GREEN, 0xFF1A4A28, mx, my, t,
+                () -> send("pm_party|" + target));
     }
 
     private void drawTrade(GuiGraphics g, int x, int y, int w, int h, int mx, int my, float t) {

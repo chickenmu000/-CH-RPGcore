@@ -45,6 +45,28 @@ public final class RaidHud {
         return active && System.currentTimeMillis() - lastHud < 5000;
     }
 
+    /** 레이드 밖 파티원 목록: party_hud|이름~체력%~직업~상태;..  (상태 0 보통 · 1 쓰러짐 · 3 다른 곳) · party_hud| = 없음 */
+    private static volatile List<Mate> partyMates = new ArrayList<>();
+    private static volatile long partyAt;
+
+    static void handleParty(String[] p) {
+        partyMates = parse(p.length > 1 ? p[1] : "");
+        partyAt = System.currentTimeMillis();
+    }
+
+    private static List<Mate> parse(String s0) {
+        List<Mate> l = new ArrayList<>();
+        if (s0 != null && !s0.isEmpty()) for (String s : s0.split(";")) {
+            String[] a = s.split("~", -1);
+            if (a.length < 4) continue;
+            try {
+                l.add(new Mate(a[0], Integer.parseInt(a[1]), a[2], Integer.parseInt(a[3])));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return l;
+    }
+
     static void handle(String[] p) {
         if (p[0].equals("raid_end")) {
             active = false;
@@ -64,16 +86,7 @@ public final class RaidHud {
             secAt = System.currentTimeMillis();
         } catch (NumberFormatException ignored) {
         }
-        List<Mate> l = new ArrayList<>();
-        if (p.length > 7 && !p[7].isEmpty()) for (String s : p[7].split(";")) {
-            String[] a = s.split("~", -1);
-            if (a.length < 4) continue;
-            try {
-                l.add(new Mate(a[0], Integer.parseInt(a[1]), a[2], Integer.parseInt(a[3])));
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        mates = l;
+        mates = parse(p.length > 7 ? p[7] : "");
         gimmick = p.length > 8 ? p[8] : "";
         long now = System.currentTimeMillis();
         if (lastHp >= 0 && hp < lastHp) {
@@ -92,12 +105,16 @@ public final class RaidHud {
     }
 
     private static void render(GuiGraphics g, DeltaTracker delta) {
-        if (!active()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
         Font f = mc.font;
+        if (!active()) {
+            if (EffectSettings.partyHud == 0 && System.currentTimeMillis() - partyAt < 3000)
+                party(g, f, partyMates, "파티", "");
+            return;
+        }
         bossBar(g, f);
-        party(g, f);
+        party(g, f, mates, stage, "/레이드 떠나기");
     }
 
     // ------------------------------------------------------------------ 보스 체력바
@@ -186,8 +203,7 @@ public final class RaidHud {
         };
     }
 
-    private static void party(GuiGraphics g, Font f) {
-        List<Mate> l = mates;
+    private static void party(GuiGraphics g, Font f, List<Mate> l, String title, String hint) {
         if (l.isEmpty()) return;
         int W = 112, row = 24;
         int x = g.guiWidth() - W - 6, y = g.guiHeight() / 2 - (20 + l.size() * row) / 2;
@@ -195,7 +211,6 @@ public final class RaidHud {
         g.fill(x, y, x + W, y + h, 0xB0101014);
         g.fill(x, y, x + W, y + 1, 0xFF4A4458);
         g.fill(x, y + h - 1, x + W, y + h, 0xFF4A4458);
-        String title = stage;
         g.drawString(f, title, x + W / 2 - f.width(title) / 2, y + 5, 0xFFE8D7A8, true);
         g.fill(x + 6, y + 15, x + W - 6, y + 16, 0x60FFFFFF);
         int ry = y + 19;
@@ -204,14 +219,14 @@ public final class RaidHud {
             g.fill(x + 4, ry, x + 22, ry + 18, 0xFF1C1A22);
             g.renderItem(icon(m.job), x + 5, ry + 1);
             if (dead) g.fill(x + 4, ry, x + 22, ry + 18, 0xA0000000);
-            String n = m.name + (m.state == 1 ? " ☠" : m.state == 2 ? " (떠남)" : "");
+            String n = m.name + (m.state == 1 ? " ☠" : m.state == 2 ? " (떠남)" : m.state == 3 ? " (다른 곳)" : "");
             g.drawString(f, n, x + 26, ry + 1, dead ? 0xFF6E6A78 : 0xFFF0ECF4, true);
             int bw = W - 32, bx = x + 26, by = ry + 12;
             g.fill(bx, by, bx + bw, by + 4, 0xFF2A0E10);
             if (!dead) g.fill(bx, by, bx + Math.max(1, bw * Math.max(0, Math.min(100, m.pct)) / 100), by + 4, 0xFFD42A2A);
             ry += row;
         }
-        String hint = "/레이드 떠나기";
+        if (hint.isEmpty()) return;
         g.pose().pushMatrix();
         g.pose().translate(x + W / 2f, y + h - 8);
         g.pose().scale(0.5f, 0.5f);

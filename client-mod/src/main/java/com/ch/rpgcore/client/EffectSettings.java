@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class EffectSettings {
 
-    public static int others = 0, party = 1, sound = 0;
+    public static int others = 0, party = 1, sound = 0, partyHud = 0;
     /** 플레이어 UUID → 마지막으로 스킬 쓴 시각 (서버 fxcast) */
     private static final Map<UUID, Long> castAt = new ConcurrentHashMap<>();
 
@@ -50,6 +50,7 @@ public final class EffectSettings {
             others = clamp(Integer.parseInt(p.getProperty("others", "0")), 0, 2);
             party = clamp(Integer.parseInt(p.getProperty("party", "1")), 0, 1);
             sound = clamp(Integer.parseInt(p.getProperty("sound", "0")), 0, 2);
+            partyHud = clamp(Integer.parseInt(p.getProperty("partyHud", "0")), 0, 1);
         } catch (Exception ignored) {
         }
     }
@@ -60,6 +61,7 @@ public final class EffectSettings {
             p.setProperty("others", String.valueOf(others));
             p.setProperty("party", String.valueOf(party));
             p.setProperty("sound", String.valueOf(sound));
+            p.setProperty("partyHud", String.valueOf(partyHud));
             Files.createDirectories(file().getParent());
             try (Writer w = Files.newBufferedWriter(file())) {
                 p.store(w, "CH-RPGcore skill effect settings");

@@ -15,8 +15,8 @@ import java.util.Random;
 
 /**
  * 스폰 포탈 (CH-Play)
- *  서버: portal|열기|마지막있음|마지막설명|마을이름|랜덤쿨초|야생월드 · portal_msg|글 · portal_close
- *  클라: portal_random · portal_last · portal_town · portal_close
+ *  서버: portal|열기|마지막있음|마지막설명|마을이름|랜덤쿨초|야생월드|같이갈파티원수 · portal_msg|글 · portal_close
+ *  클라: portal_random · portal_last (|party = 파티원과 함께) · portal_town · portal_close
  */
 public final class PortalScreen extends Screen {
 
@@ -34,6 +34,9 @@ public final class PortalScreen extends Screen {
     private String message = "";
     private long messageAt;
     private boolean sent;
+    /** 같이 갈 수 있는 파티원 수 (내가 파티장일 때) · 고르는 중인 이동 */
+    private int mates;
+    private String choosing;
     private final List<Hit> hits = new ArrayList<>();
     private final long openedAt = System.currentTimeMillis();
 
@@ -57,6 +60,8 @@ public final class PortalScreen extends Screen {
         try { cd = Long.parseLong(get(p, 5).trim()); } catch (RuntimeException ignored) {}
         s.cooldownUntil = System.currentTimeMillis() + cd * 1000;
         s.wildWorld = get(p, 6);
+        try { s.mates = Integer.parseInt(get(p, 7).trim()); } catch (RuntimeException e) { s.mates = 0; }
+        s.choosing = null;
         s.sent = false;
         if (mc.screen != s) mc.setScreen(s);
     }
@@ -144,10 +149,10 @@ public final class PortalScreen extends Screen {
         int by = cyTop + 38;
         button(g, lx + 8, by, cw - 16, 34, new ItemStack(Items.ENDER_PEARL), "랜덤 이동",
                 cdLeft > 0 ? cdLeft + "초 뒤에 다시 쓸 수 있어요" : "아무 곳으로 멀리 떠나요",
-                GREEN, cdLeft == 0 && !sent, mx, my, t, () -> act("portal_random"));
+                GREEN, cdLeft == 0 && !sent, mx, my, t, () -> pick("portal_random"));
         button(g, lx + 8, by + 40, cw - 16, 34, new ItemStack(hasLast ? Items.RECOVERY_COMPASS : Items.COMPASS), "마지막 위치",
                 hasLast ? lastDesc : "아직 기록이 없어요",
-                0xFF7CC8FF, hasLast && !sent, mx, my, t, () -> act("portal_last"));
+                0xFF7CC8FF, hasLast && !sent, mx, my, t, () -> pick("portal_last"));
 
         // ---------------- 마을 카드
         boolean rh = mx >= rx && mx < rx + cw && my >= cyTop && my < cyTop + ch;
@@ -166,6 +171,25 @@ public final class PortalScreen extends Screen {
                     ORANGE, !sent, mx, my, t, () -> act("portal_town"));
         }
 
+        // 파티원과 함께 갈지 고르기
+        if (choosing != null) {
+            hits.clear();
+            g.fill(x + 3, y + 3, x + W - 3, y + H - 3, 0xD8070512);
+            String q = choosing.equals("portal_random") ? "랜덤 이동" : "마지막 위치";
+            g.drawString(font, q, x + W / 2 - font.width(q) / 2, y + 40, GREEN, true);
+            small(g, "파티원과 함께 갈까요?", x + W / 2, y + 54, GRAY, true);
+            int bw = 200, bx = x + (W - bw) / 2;
+            String go = choosing;
+            button(g, bx, y + 68, bw, 34, new ItemStack(Items.ENDER_PEARL), "혼자 이동", "나만 떠나요",
+                    0xFF7CC8FF, !sent, mx, my, t, () -> act(go));
+            button(g, bx, y + 108, bw, 34, new ItemStack(Items.TOTEM_OF_UNDYING), "파티원과 함께 이동",
+                    "파티원 " + mates + "명에게 같이 가자고 해요 · 수락하면 내 옆으로",
+                    PURPLE, !sent, mx, my, t, () -> act(go + "|party"));
+            boolean bh = mx >= x + W / 2 - 30 && mx < x + W / 2 + 30 && my >= y + 150 && my < y + 162;
+            small(g, "◀ 돌아가기", x + W / 2, y + 152, bh ? TEXT : FAINT, true);
+            hits.add(new Hit(x + W / 2 - 30, y + 150, 60, 12, () -> choosing = null));
+        }
+
         // 알림
         if (!message.isEmpty() && now - messageAt < 3000) {
             float fade = now - messageAt > 2400 ? 1 - (now - messageAt - 2400) / 600f : 1;
@@ -179,6 +203,12 @@ public final class PortalScreen extends Screen {
         } else {
             small(g, "ESC 로 닫기", x + W / 2, y + H - 12, FAINT, true);
         }
+    }
+
+    /** 파티장이고 같이 갈 파티원이 있으면 먼저 물어봐요 */
+    private void pick(String msg) {
+        if (mates > 0) choosing = msg;
+        else act(msg);
     }
 
     private void act(String msg) {
