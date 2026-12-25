@@ -37,6 +37,7 @@ public final class RpgItems {
     private static NamespacedKey descKey;
     private static NamespacedKey gradeKey;
     private static NamespacedKey untradeableKey;
+    private static NamespacedKey bindKey;
     private static NamespacedKey combatKey;
     private static NamespacedKey weaponKey;
     private static NamespacedKey levelKey;
@@ -52,6 +53,7 @@ public final class RpgItems {
         descKey = new NamespacedKey(plugin, "desc");
         gradeKey = new NamespacedKey(plugin, "grade");
         untradeableKey = new NamespacedKey(plugin, "untradeable");
+        bindKey = new NamespacedKey(plugin, "bind_on_equip");
         combatKey = new NamespacedKey(plugin, "combat_weapon");
         weaponKey = new NamespacedKey(plugin, "weapon_type");
         levelKey = new NamespacedKey(plugin, "level_req");
@@ -138,6 +140,29 @@ public final class RpgItems {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) return false;
         Byte b = item.getItemMeta().getPersistentDataContainer().get(untradeableKey, PersistentDataType.BYTE);
         return b != null && b == 1;
+    }
+
+    /** 장착하면 거래 불가가 되는 장비인지 (아직 장착 안 함) */
+    public static boolean isBindOnEquip(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return false;
+        return item.getItemMeta().getPersistentDataContainer().has(bindKey, PersistentDataType.BYTE);
+    }
+
+    public static void setBindOnEquip(ItemStack item, boolean value) {
+        ItemMeta meta = item.getItemMeta();
+        if (value) meta.getPersistentDataContainer().set(bindKey, PersistentDataType.BYTE, (byte) 1);
+        else meta.getPersistentDataContainer().remove(bindKey);
+        item.setItemMeta(meta);
+        refresh(item);
+    }
+
+    /** 장착 귀속: 거래 불가로 바꾸고 표시를 없애요 */
+    public static void bind(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().remove(bindKey);
+        meta.getPersistentDataContainer().set(untradeableKey, PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        refresh(item);
     }
 
     /** 전투 모드에서 손에 쥐여 준 무기 복제본인지. */
@@ -378,6 +403,9 @@ public final class RpgItems {
         if (untradeable) {
             lore.add(Component.empty());
             lore.add(color("&c거래 불가"));
+        } else if (isBindOnEquip(item)) {
+            lore.add(Component.empty());
+            lore.add(color("&e장착하면 거래 불가"));
         }
         meta.lore(lore);
         item.setItemMeta(meta);

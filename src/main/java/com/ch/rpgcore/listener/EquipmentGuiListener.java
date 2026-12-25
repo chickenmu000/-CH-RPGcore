@@ -82,6 +82,22 @@ public final class EquipmentGuiListener implements Listener {
         p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_GENERIC, 0.7f, 0.8f);
     }
 
+    /** 확인 창에서 '확인' 을 누른 뒤: 귀속하고 바로 장착 */
+    public void confirmBind(Player p, int invSlot, ItemStack expected) {
+        PlayerInventory inv = p.getInventory();
+        ItemStack now = inv.getItem(invSlot);
+        if (now == null || !now.isSimilar(expected)) {
+            plugin.msg(p, "&7아이템이 바뀌어서 장착을 취소했어요.");
+            plugin.openEquipment(p, p, false);
+            return;
+        }
+        RpgItems.bind(now);
+        inv.setItem(invSlot, now);
+        plugin.openEquipment(p, p, false);
+        if (p.getOpenInventory().getTopInventory().getHolder() instanceof EquipmentGui gui) equip(p, gui, inv, invSlot);
+        plugin.msg(p, "&e장착했어요. &7이제 이 장비는 거래할 수 없어요.");
+    }
+
     private void equip(Player p, EquipmentGui gui, PlayerInventory inv, int invSlot) {
         ItemStack clicked = inv.getItem(invSlot);
         if (clicked == null || clicked.getType().isAir()) return;
@@ -98,6 +114,12 @@ public final class EquipmentGuiListener implements Listener {
         }
 
         // 착용 레벨 제한은 없앴어요
+
+        // 장착 귀속 장비: 확인 창 (확인하면 거래 불가가 되고 장착)
+        if (RpgItems.isBindOnEquip(clicked) && !RpgItems.isUntradeable(clicked)) {
+            BindConfirmGui.open(plugin, p, invSlot, clicked, gui.modded());
+            return;
+        }
 
         UUID id = p.getUniqueId();
         EquipSlot target = pickSlot(id, type);

@@ -82,7 +82,9 @@ public final class CHRPGCore extends JavaPlugin {
             }
         }
 
-        getServer().getPluginManager().registerEvents(new EquipmentGuiListener(this), this);
+        EquipmentGuiListener equipListener = new EquipmentGuiListener(this);
+        getServer().getPluginManager().registerEvents(equipListener, this);
+        getServer().getPluginManager().registerEvents(new com.ch.rpgcore.listener.BindConfirmGui.Listen(this, equipListener), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
