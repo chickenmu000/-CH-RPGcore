@@ -6,7 +6,7 @@
 
     <groupId>com.ch</groupId>
     <artifactId>CH-RPGcore</artifactId>
-    <version>1.25.2</version>
+    <version>1.26.0</version>
     <packaging>jar</packaging>
 
     <properties>

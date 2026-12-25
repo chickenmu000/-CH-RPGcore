@@ -70,7 +70,8 @@ public class ChrpgHealMechanic extends SkillMechanic implements ITargetedEntityS
         Stat stat = Stat.parse(statOption);
         if (stat != Stat.ATTACK && stat != Stat.MAGIC) stat = core.skillEngine().damageStat(caster, sk);
         double base = sk != null ? sk.baseDamage() : 0;
-        double amount = (base + core.stats().get(caster, stat)) * ratio / 100.0 * core.skillEngine().upgradeMul(caster, sk);
+        double amount = (base + core.stats().get(caster, stat)) * ratio / 100.0 * core.skillEngine().upgradeMul(caster, sk)
+                * com.ch.rpgcore.api.HealHook.of(caster, t); // 레이드 권장 장비 미달 등
         Runnable heal = () -> {
             if (!t.isOnline() || t.isDead()) return;
             org.bukkit.attribute.AttributeInstance a = t.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);

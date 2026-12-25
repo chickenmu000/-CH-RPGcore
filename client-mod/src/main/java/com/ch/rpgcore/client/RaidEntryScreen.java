@@ -34,6 +34,8 @@ public final class RaidEntryScreen extends Screen {
     private int level, today, dailyMax, timeLimit, page = 1, pages = 1;
     private boolean locked;
     private String lockText = "";
+    private String gearRec = "", gearMine = "";
+    private int gearPenalty;
     private int lx, ly, lw2, lh2; // 왼쪽 그림 칸 (화살표 판정용)
     private boolean leader, sent, closing;
     private long messageAt;
@@ -97,6 +99,9 @@ public final class RaidEntryScreen extends Screen {
         s.pages = Math.max(1, num(get(p, 13)));
         s.locked = get(p, 14).equals("1");
         s.lockText = strip(get(p, 15));
+        s.gearRec = strip(get(p, 16));
+        s.gearMine = strip(get(p, 17));
+        s.gearPenalty = num(get(p, 18));
         s.sent = false;
         if (mc.screen != s) mc.setScreen(s);
     }
@@ -224,10 +229,22 @@ public final class RaidEntryScreen extends Screen {
 
         int iy = y + 62;
         g.fill(rx, iy, rx + rw, iy + 16, 0xFF201E28);
-        g.drawString(font, "권장 장비 레벨", rx + 6, iy + 4, GRAY, false);
-        String lv = String.valueOf(level);
-        g.drawString(font, lv, rx + rw - 6 - font.width(lv), iy + 4, TEXT, false);
-        iy += 18;
+        if (!gearRec.isEmpty()) {
+            g.drawString(font, "권장 장비", rx + 6, iy + 4, GRAY, false);
+            g.drawString(font, gearRec, rx + rw - 6 - font.width(gearRec), iy + 4, TEXT, false);
+            iy += 18;
+            g.fill(rx, iy, rx + rw, iy + 16, 0xFF201E28);
+            g.drawString(font, "내 장비", rx + 6, iy + 4, GRAY, false);
+            String mine = gearMine + (gearPenalty > 0 ? " -" + gearPenalty + "%" : "");
+            int col = gearPenalty > 0 ? 0xFFE05555 : 0xFF6FD67A;
+            g.drawString(font, mine, rx + rw - 6 - font.width(mine), iy + 4, col, false);
+            iy += 18;
+        } else {
+            g.drawString(font, "권장 장비 레벨", rx + 6, iy + 4, GRAY, false);
+            String lv = String.valueOf(level);
+            g.drawString(font, lv, rx + rw - 6 - font.width(lv), iy + 4, TEXT, false);
+            iy += 18;
+        }
         g.fill(rx, iy, rx + rw, iy + 16, 0xFF201E28);
         g.drawString(font, "파티원", rx + 6, iy + 4, GRAY, false);
         String cnt = mates.size() + "/4";
