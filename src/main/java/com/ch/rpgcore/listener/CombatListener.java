@@ -56,6 +56,14 @@ public final class CombatListener implements Listener {
             }
         }
 
+        // 장비 스탯 월드(레이드)에서는 스킬 피해만 들어가요: 맨손 · 바닐라 아이템 · 일반 평타 · 화살은 0
+        if (attacker != null && victim instanceof LivingEntity && !(victim instanceof Player)
+                && plugin.stats().equipWorld(attacker.getWorld().getName())
+                && plugin.getConfig().getBoolean("raid-skill-damage-only", true)) {
+            e.setCancelled(true);
+            return;
+        }
+
         // 1) 회피
         if (victim instanceof Player pv) {
             double evasion = plugin.stats().get(pv, Stat.EVASION);
