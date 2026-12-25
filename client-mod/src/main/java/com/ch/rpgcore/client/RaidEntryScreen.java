@@ -202,10 +202,10 @@ public final class RaidEntryScreen extends Screen {
             int sx = rx0 + i * 24;
             g.fill(sx, ry0, sx + 22, ry0 + 22, 0xFF1A1820);
             g.fill(sx, ry0, sx + 22, ry0 + 1, 0xFF3A3546);
-            Rew rw = rewards.get(i);
-            g.renderItem(rw.stack(), sx + 3, ry0 + 3);
-            if (mx >= sx && mx < sx + 22 && my >= ry0 && my < ry0 + 22 && !rw.name().isEmpty()) {
-                String tip = rw.name() + (rw.chance().isEmpty() || rw.chance().equals("100") ? "" : "  ·  확률 " + rw.chance() + "%");
+            Rew rew = rewards.get(i);
+            g.renderItem(rew.stack(), sx + 3, ry0 + 3);
+            if (mx >= sx && mx < sx + 22 && my >= ry0 && my < ry0 + 22 && !rew.name().isEmpty()) {
+                String tip = rew.name() + (rew.chance().isEmpty() || rew.chance().equals("100") ? "" : "  ·  확률 " + rew.chance() + "%");
                 g.setTooltipForNextFrame(font, Component.literal(tip), mx, my);
             }
         }
