@@ -38,7 +38,9 @@ public final class RaidEntryScreen extends Screen {
     private boolean leader, sent, closing;
     private long messageAt;
     private final List<Mate> mates = new ArrayList<>();
-    private final List<ItemStack> rewards = new ArrayList<>();
+    private record Rew(ItemStack stack, String name, String chance) {}
+
+    private final List<Rew> rewards = new ArrayList<>();
     private int bx, by, bw, bh;
     private final long openedAt = System.currentTimeMillis();
 
@@ -75,11 +77,19 @@ public final class RaidEntryScreen extends Screen {
             s.mates.add(new Mate(a[0], u, strip(a[2])));
         }
         s.rewards.clear();
-        for (String k : get(p, 9).split(",")) {
+        String rs = get(p, 9);
+        if (rs.contains("~")) {
+            // 새 형식: 모양~이름~확률 ¦ ...
+            for (String e : rs.split("¦")) {
+                String[] f = e.split("~", -1);
+                if (f.length < 1 || f[0].isBlank()) continue;
+                s.rewards.add(new Rew(ClientState.itemOf(f[0]), f.length > 1 ? f[1] : "", f.length > 2 ? f[2] : ""));
+            }
+        } else for (String k : rs.split(",")) {
             if (k.isBlank()) continue;
             Identifier rid = Identifier.tryParse(k.trim());
             Item it = rid == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(rid);
-            if (it != Items.AIR) s.rewards.add(new ItemStack(it));
+            if (it != Items.AIR) s.rewards.add(new Rew(new ItemStack(it), "", ""));
         }
         s.note = strip(get(p, 10));
         s.timeLimit = num(get(p, 11));
@@ -192,7 +202,12 @@ public final class RaidEntryScreen extends Screen {
             int sx = rx0 + i * 24;
             g.fill(sx, ry0, sx + 22, ry0 + 22, 0xFF1A1820);
             g.fill(sx, ry0, sx + 22, ry0 + 1, 0xFF3A3546);
-            g.renderItem(rewards.get(i), sx + 3, ry0 + 3);
+            Rew rw = rewards.get(i);
+            g.renderItem(rw.stack(), sx + 3, ry0 + 3);
+            if (mx >= sx && mx < sx + 22 && my >= ry0 && my < ry0 + 22 && !rw.name().isEmpty()) {
+                String tip = rw.name() + (rw.chance().isEmpty() || rw.chance().equals("100") ? "" : "  ·  확률 " + rw.chance() + "%");
+                g.setTooltipForNextFrame(font, Component.literal(tip), mx, my);
+            }
         }
 
         // ---------- 오른쪽: 정보 · 파티원
