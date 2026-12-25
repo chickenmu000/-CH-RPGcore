@@ -24,17 +24,17 @@ skills:
   jobs:
   - 검
   base-damage: 0
-  cooldown: 0.5
+  cooldown: 5
   icon: NETHER_STAR
   icon-tex: sword_furious_strike
   description:
-  - 적을 띄우고 공중에서 벤 뒤 내려찍어요. (누를 때마다 다음 단계)
+  - 적을 띄우고 공중에서 벤 뒤 내려찍어요. 한 번 누르면 3단계가 모두 나가요.
   mythic-skill: CHJ_sword_furious_strike
   coefficient: 340
   upgrade-damage: 10
   upgrade-cooldown: 0
   trigger: ''
-  rev: 3
+  rev: 4
 - id: sword_whirlwind
   name: 회오리
   kind: 일반
@@ -132,35 +132,17 @@ skills:
   jobs:
   - 검
   base-damage: 0
-  cooldown: 0.25
+  cooldown: 5
   icon: NETHER_STAR
   icon-tex: sword_cutthroat
   description:
-  - 돌진 → X자 베기 후 후퇴 → 회전 돌진. 2초 안에 이어서 누르면 다음 단계, 3단계까지 쓰면 재사용 5초예요.
+  - 앞으로 돌진해 베고, X자로 벤 뒤 물러났다가, 회전하며 다시 돌진해요. 한 번 누르면 3단계가 모두 나가요.
   mythic-skill: CHJ_sword_cutthroat
   coefficient: 400
   upgrade-damage: 12
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
-- id: sword_smokebomb
-  name: 연막탄
-  kind: 일반
-  scaling: 무기
-  jobs:
-  - 검
-  base-damage: 0
-  cooldown: 10
-  icon: NETHER_STAR
-  icon-tex: sword_smokebomb
-  description:
-  - 연막 안의 적을 느리게 하고 시야를 가려요.
-  mythic-skill: CHJ_sword_smokebomb
-  coefficient: 540
-  upgrade-damage: 16
-  upgrade-cooldown: 1.5
-  trigger: ''
-  rev: 3
+  rev: 4
 - id: sword_grappling
   name: 갈고리
   kind: 일반
@@ -204,17 +186,17 @@ skills:
   jobs:
   - 검
   base-damage: 0
-  cooldown: 0.3
+  cooldown: 15
   icon: NETHER_STAR
   icon-tex: sword_mark_of_death
   description:
-  - 표식을 새기고 3번 순간이동 공격, 끝나면 표식이 터져요. (재사용 15초)
+  - 바라보는 적에게 순간이동해 3번 연속으로 공격해요.
   mythic-skill: CHJ_sword_mark_of_death
   coefficient: 1300
   upgrade-damage: 39
   upgrade-cooldown: 0
   trigger: ''
-  rev: 3
+  rev: 4
 - id: bow_quickshot
   name: 속사
   kind: 기본공격
@@ -348,17 +330,17 @@ skills:
   jobs:
   - 스태프
   base-damage: 0
-  cooldown: 0.3
+  cooldown: 10
   icon: NETHER_STAR
   icon-tex: staff_icepiercer
   description:
-  - 얼음 가시 3개를 띄우고 하나씩 발사해요. 맞은 적은 느려져요. (재충전 10초)
+  - 얼음 가시 3개를 띄운 뒤 바라보는 곳으로 차례대로 발사해요. 마지막 가시가 가장 강해요.
   mythic-skill: CHJ_staff_icepiercer
   coefficient: 540
   upgrade-damage: 16
   upgrade-cooldown: 0
   trigger: ''
-  rev: 3
+  rev: 4
 - id: staff_icewall
   name: 얼음벽
   kind: 일반
@@ -784,13 +766,13 @@ skills:
   icon: NETHER_STAR
   icon-tex: harp_bell
   description:
-  - '종을 3번 칠 수 있어요: 회복 → 해로운 효과 해제·적 둔화 → 아군 1회 무적. 강화하면 회복량 +3%씩.'
+  - '종을 던지면 3번 울려요: 아군 회복 → 해로운 효과 해제·적 둔화 → 아군 잠깐 무적.'
   mythic-skill: CHJ_harp_bell
   coefficient: 0
   upgrade-damage: 3
   upgrade-cooldown: 1
   trigger: ''
-  rev: 3
+  rev: 4
 - id: harp_sanctuary
   name: 성역의 빛
   kind: 일반
@@ -827,3 +809,5 @@ skills:
   upgrade-cooldown: 0
   trigger: timer:10
   rev: 4
+removed:
+- sword_smokebomb

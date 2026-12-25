@@ -165,6 +165,13 @@ public final class SkillManager {
                 skills.put(key(s.name()), s);
                 n++;
             }
+            // 없앤 기본 직업 스킬: 서버에 남아 있으면 지워요 (슬롯에 끼워 둔 건 빈 칸으로 보여요)
+            for (String gone : y.getStringList("removed")) {
+                Skill old = get(gone);
+                if (old == null) continue;
+                skills.remove(key(old.name()));
+                n++;
+            }
         } catch (IOException e) {
             plugin.getLogger().warning("job-skills.yml 읽기 실패: " + e);
         }
