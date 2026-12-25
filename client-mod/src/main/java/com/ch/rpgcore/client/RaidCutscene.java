@@ -91,8 +91,60 @@ public final class RaidCutscene {
         return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
 
+    /** 카메라 대역: 보이지 않는 갑옷 거치대를 카메라로 써요 (믹스인 없이) */
+    private static net.minecraft.world.entity.decoration.ArmorStand dummy;
+    private static boolean usingDummy;
+
     public static void register() {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("chrpg", "raid_cutscene"), RaidCutscene::render);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> tick());
+    }
+
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            dummy = null;
+            usingDummy = false;
+            return;
+        }
+        Vec3 cam = position();
+        if (cam == null) {
+            if (usingDummy) {
+                mc.setCameraEntity(mc.player);
+                usingDummy = false;
+            }
+            return;
+        }
+        if (dummy == null || dummy.level() != mc.level) {
+            dummy = new net.minecraft.world.entity.decoration.ArmorStand(net.minecraft.world.entity.EntityType.ARMOR_STAND, mc.level);
+            dummy.setInvisible(true);
+            dummy.setNoGravity(true);
+            dummy.setPos(cam.x, cam.y - dummy.getEyeHeight(), cam.z);
+            dummy.xo = dummy.getX();
+            dummy.yo = dummy.getY();
+            dummy.zo = dummy.getZ();
+            float[] r0 = rotation(cam);
+            dummy.setYRot(r0[0]);
+            dummy.setXRot(r0[1]);
+        }
+        float[] r = rotation(cam);
+        r[0] = dummy.getYRot() + net.minecraft.util.Mth.wrapDegrees(r[0] - dummy.getYRot()); // 180도 넘을 때 안 튀게
+        double eye = dummy.getEyeHeight();
+        // 한 틱 전 값을 남겨 두면 화면은 그 사이를 부드럽게 이어 그려요
+        dummy.xo = dummy.getX();
+        dummy.yo = dummy.getY();
+        dummy.zo = dummy.getZ();
+        dummy.yRotO = dummy.getYRot();
+        dummy.xRotO = dummy.getXRot();
+        dummy.setPos(cam.x, cam.y - eye, cam.z);
+        dummy.setYRot(r[0]);
+        dummy.setXRot(r[1]);
+        dummy.setYHeadRot(r[0]);
+        dummy.yHeadRotO = dummy.yRotO;
+        if (!usingDummy || mc.getCameraEntity() != dummy) {
+            mc.setCameraEntity(dummy);
+            usingDummy = true;
+        }
     }
 
     private static void render(GuiGraphics g, DeltaTracker delta) {
