@@ -134,5 +134,5 @@ skill-upgrade:
     name: "&d어빌리티 스톤"
     lore:
       - "&7스킬창에서 스킬 강화에 써요."
-    # ItemsAdder 등 모델을 쓰려면 아이템 모델 id (예: myitems:ability_stone)
+    # 아이템 모델 id. 비워두면 CH-Play 재료 리소스팩의 chplay:ability_stone
     item-model: ""

@@ -142,6 +142,7 @@ public final class JobSkillService implements Listener {
         for (String l : c == null ? List.of("&7스킬창에서 스킬 강화에 써요.") : c.getStringList("lore")) lore.add(RpgItems.color(l));
         m.lore(lore);
         String model = c == null ? "" : c.getString("item-model", "");
+        if (model == null || model.isBlank()) model = "chplay:ability_stone"; // CH-Play 재료 리소스팩
         if (model != null && !model.isBlank()) {
             NamespacedKey k = NamespacedKey.fromString(model.trim());
             if (k != null) m.setItemModel(k);
