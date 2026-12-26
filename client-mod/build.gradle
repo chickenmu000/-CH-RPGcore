@@ -9,11 +9,20 @@ base {
     archivesName = 'CH-RPGcore-client'
 }
 
+repositories {
+    maven {
+        name = 'RedlanceMinecraft'
+        url = uri('https://repo.redlance.org/public')
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // 무기 평타 모션 (Player Animation Library, 따로 설치 · 없으면 모션만 안 나와요)
+    modCompileOnly "com.zigythebird.playeranim:PlayerAnimationLibFabric:${project.pal_version}"
 }
 
 processResources {

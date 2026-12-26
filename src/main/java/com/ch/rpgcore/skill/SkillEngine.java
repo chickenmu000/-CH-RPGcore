@@ -177,6 +177,24 @@ public final class SkillEngine {
         d.cooldownEnds.put(SkillManager.key(s.name()), now + cd);
         announceCast(p);
         sendCooldown(p, slot, cd, cd);
+        if (slot == 6) playAttackMotion(p, job);
+    }
+
+    /** 좌클릭 평타 모션: 근처 모드 사용자에게 (나 포함, 3인칭에서 보여요) */
+    private void playAttackMotion(Player p, com.ch.rpgcore.equip.WeaponType job) {
+        if (job == null) return;
+        String anim = switch (job) {
+            case SWORD -> "sword_swing";
+            case PISTOL -> "bow_shoot";
+            case STAFF -> "staff_cast";
+            case HARP -> "heal_raise";
+            default -> null;
+        };
+        if (anim == null) return;
+        String msg = "anim|" + p.getUniqueId() + "|" + anim;
+        double r2 = 64 * 64;
+        for (Player o : p.getWorld().getPlayers())
+            if (o.getLocation().distanceSquared(p.getLocation()) <= r2) plugin.clientChannel().send(o, msg);
     }
 
     /**
