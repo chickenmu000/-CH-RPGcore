@@ -498,6 +498,7 @@ public final class CosBoxScreen extends Screen {
                     List<FormattedCharSequence> tip = new ArrayList<>();
                     tip.add(Component.literal(it.name()).withColor(GC[it.grade()] & 0xFFFFFF).getVisualOrderText());
                     tip.add(Component.literal("[" + GN[it.grade()] + "] " + kindName(it)).withColor(0x8A94A3).getVisualOrderText());
+                    addSkinPreview(tip, it);
                     if (b != null) {
                         double pc = sum <= 0 ? 0 : b.chance()[it.grade()] / sum * 100;
                         int n = Math.max(1, b.count()[it.grade()]);
@@ -517,6 +518,32 @@ public final class CosBoxScreen extends Screen {
             int ty = top + (sbh - th) * scroll / Math.max(1, rows.size() - visible);
             g.fill(sbx, ty, sbx + 4, ty + th, 0xFF5A6678);
         }
+    }
+
+    /** 데미지 스킨 미리보기 (그 스킨 폰트로 쓴 숫자) */
+    private static final Map<String, Component> SKIN_PREVIEW = new HashMap<>();
+
+    private static Component skinPreview(String font) {
+        return SKIN_PREVIEW.computeIfAbsent(font, f -> {
+            try {
+                com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+                o.addProperty("text", "1234567890");
+                o.addProperty("font", f.contains(":") ? f : "minecraft:" + f);
+                return net.minecraft.network.chat.ComponentSerialization.CODEC
+                        .parse(com.mojang.serialization.JsonOps.INSTANCE, o).result().orElse(null);
+            } catch (Throwable t) {
+                return null;
+            }
+        });
+    }
+
+    private static void addSkinPreview(List<FormattedCharSequence> tip, Item it) {
+        if (!"SKIN".equals(it.kind())) return;
+        Component c = skinPreview(it.id());
+        if (c == null) return;
+        tip.add(Component.literal("").getVisualOrderText());
+        tip.add(c.getVisualOrderText());
+        tip.add(Component.literal("").getVisualOrderText());
     }
 
     private static String kindName(Item it) {
@@ -641,6 +668,7 @@ public final class CosBoxScreen extends Screen {
             List<FormattedCharSequence> tip = new ArrayList<>();
             tip.add(Component.literal(it.name()).withColor(GC[gr] & 0xFFFFFF).getVisualOrderText());
             tip.add(Component.literal("[" + GN[gr] + "] " + kindName(it)).withColor(0x8A94A3).getVisualOrderText());
+            addSkinPreview(tip, it);
             tip.add(Component.literal(it.frag() < 0 ? "새로 얻었어요!" : "이미 가진 거라 조각 " + it.frag() + "개로 바꿨어요")
                     .withColor(it.frag() < 0 ? 0x7BD88F : 0xD88BFF).getVisualOrderText());
             tips.add(() -> g.setTooltipForNextFrame(font, tip, mx, my));
