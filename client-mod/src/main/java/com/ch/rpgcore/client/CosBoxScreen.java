@@ -53,7 +53,9 @@ public final class CosBoxScreen extends Screen {
     private enum View { MAIN, LIST, SPIN }
 
     private long gold;
-    private int frags, discount;
+    private int frags, discount, coupons;
+    private Item pending;
+    private long pendingAt;
     private final List<Box> boxes = new ArrayList<>();
     private final Map<String, List<Item>> lists = new HashMap<>();
     private final Map<String, Integer> listGot = new HashMap<>();
@@ -122,6 +124,15 @@ public final class CosBoxScreen extends Screen {
                 s.readRoll(p);
                 if (s.view == View.SPIN && mc.screen != s) mc.setScreen(s);
             }
+            case "cb_pickmode" -> {
+                CosBoxScreen s = current();
+                if (s != null) {
+                    s.listBox = "_pick";
+                    s.scroll = 0;
+                    s.pending = null;
+                    s.view = View.LIST;
+                }
+            }
             case "cb_gone" -> {
                 if (mc.screen instanceof CosBoxScreen) mc.setScreen(null);
             }
@@ -141,6 +152,7 @@ public final class CosBoxScreen extends Screen {
             gold = lnum(get(p, 2));
             frags = (int) lnum(get(p, 3));
             discount = (int) lnum(get(p, 4));
+            coupons = (int) lnum(get(p, 6));
             boxes.clear();
             String body = get(p, 5);
             if (!body.isEmpty()) for (String r : body.split(L, -1)) {
@@ -248,7 +260,7 @@ public final class CosBoxScreen extends Screen {
         border(g, x + 6, y + 6, W - 12, 16, LINE);
         String head = switch (view) {
             case MAIN -> "치장 랜덤박스";
-            case LIST -> "치장 랜덤박스 · " + (box(listBox) == null ? "" : box(listBox).name()) + " 목록";
+            case LIST -> "_pick".equals(listBox) ? "치장 선택쿠폰 · 전체 치장" : "치장 랜덤박스 · " + (box(listBox) == null ? "" : box(listBox).name()) + " 목록";
             case SPIN -> box(spinBox) == null ? "뽑기" : box(spinBox).name();
         };
         g.drawString(font, head, x + 11, y + 10, TEXT, true);
@@ -281,13 +293,15 @@ public final class CosBoxScreen extends Screen {
     // ---------------- 메인: 박스 카드 4개
 
     private void drawMain(GuiGraphics g, int x, int y, int mx, int my) {
-        int n = Math.max(1, Math.min(4, boxes.size()));
+        int nb = Math.min(3, boxes.size());
+        int n = nb + 1;
         int cw = 98, gap = (W - 12 - cw * n) / Math.max(1, n + 1);
-        for (int i = 0; i < n && i < boxes.size(); i++) {
+        for (int i = 0; i < nb; i++) {
             Box b = boxes.get(i);
             int cx = x + 6 + gap + i * (cw + gap), cy = y + 28;
             drawCard(g, b, cx, cy, cw, H - 40, mx, my);
         }
+        drawCoupon(g, x + 6 + gap + nb * (cw + gap), y + 28, cw, H - 40, mx, my);
         small(g, "이미 가진 게 나오면 조각을 받아요 · 조각으로도 박스를 열 수 있어요", x + 10, y + H - 9, GRAY);
     }
 
@@ -352,6 +366,42 @@ public final class CosBoxScreen extends Screen {
         button(g, x + 5, ly, w - 10, 11, "박스로 사기 (선물용)", GRAY, mx, my, () -> send("cb_open|" + id + "|item"));
     }
 
+    private static final ItemStack PAPER = new ItemStack(net.minecraft.world.item.Items.PAPER);
+
+    private void drawCoupon(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+        boolean hover = mx >= x && mx < x + w && my >= y && my < y + h;
+        g.fill(x, y, x + w, y + h, hover ? CARD_HI : CARD);
+        border(g, x, y, w, h, hover ? 0xFFE3B567 : 0xFF6B5A2A);
+        int ix = x + w / 2 - 16, iy = y + 6;
+        g.fill(ix - 2, iy - 2, ix + 34, iy + 34, SLOT);
+        border(g, ix - 2, iy - 2, 36, 36, LINE);
+        g.pose().pushMatrix();
+        g.pose().translate(ix, iy);
+        g.pose().scale(2f, 2f);
+        g.renderItem(PAPER, 0, 0);
+        g.pose().popMatrix();
+        centered(g, "치장 선택쿠폰", x + w / 2, iy + 40, COIN, true);
+        int ly = iy + 55;
+        for (String line : new String[]{"원하는 치장을", "하나 골라요", "", "칭호 · 데미지 스킨", "코스메틱 전부 가능", "(안 가진 것만)"}) {
+            if (!line.isEmpty()) small(g, line, x + w / 2 - font.width(line) / 4, ly, GRAY);
+            ly += 7;
+        }
+        ly += 4;
+        String have = "보유 " + coupons + "장";
+        centered(g, have, x + w / 2, ly, coupons > 0 ? GREEN : GRAY, false);
+        ly += 12;
+        small(g, "떠돌이 상인 · 이벤트에서 얻어요", x + w / 2 - font.width("떠돌이 상인 · 이벤트에서 얻어요") / 4, ly, GRAY);
+        int by = y + h - 6 - 14 * 2 - 3;
+        button(g, x + 5, by, w - 10, 14, "쿠폰 쓰기", coupons > 0 ? COIN : RED, mx, my, () -> send("cb_pickopen"));
+        button(g, x + 5, by + 17, w - 10, 14, "전체 목록", TEXT, mx, my, () -> {
+            listBox = "_pick";
+            scroll = 0;
+            pending = null;
+            view = View.LIST;
+            if (!lists.containsKey("_pick")) send("cb_pickopen_list");
+        });
+    }
+
     private void openList(String id) {
         listBox = id;
         scroll = 0;
@@ -363,18 +413,22 @@ public final class CosBoxScreen extends Screen {
 
     private void drawList(GuiGraphics g, int x, int y, int mx, int my) {
         button(g, x + 8, y + 27, 50, 14, "← 뒤로", TEXT, mx, my, () -> view = View.MAIN);
+        boolean pickMode = "_pick".equals(listBox);
         Box b = box(listBox);
         List<Item> list = lists.get(listBox);
-        if (b == null || list == null) {
+        if ((b == null && !pickMode) || list == null) {
             centered(g, "불러오는 중...", x + W / 2, y + H / 2, GRAY, false);
             return;
         }
         int own = 0;
         for (Item it : list) if (it.owned()) own++;
-        String info = "보유 " + own + " / " + list.size() + "  ·  마우스를 올리면 확률이 보여요";
+        String info = pickMode ? "보유 " + own + " / " + list.size() + "  ·  쿠폰 " + coupons + "장  ·  안 가진 걸 두 번 누르면 골라져요"
+                : "보유 " + own + " / " + list.size() + "  ·  마우스를 올리면 확률이 보여요";
         small(g, info, x + 64, y + 32, GRAY);
 
-        double sum = b.chance()[0] + b.chance()[1] + b.chance()[2];
+        double sum = b == null ? 0 : b.chance()[0] + b.chance()[1] + b.chance()[2];
+        int[] cnt = new int[3];
+        for (Item it : list) cnt[it.grade()]++;
         // 등급별 줄 만들기
         int cols = 22, cell = 18;
         List<Object> rows = new ArrayList<>(); // Integer = 등급 머리, Item[] = 한 줄
@@ -398,10 +452,12 @@ public final class CosBoxScreen extends Screen {
         for (int i = scroll; i < scroll + visible && i < rows.size(); i++) {
             Object r = rows.get(i);
             if (r instanceof Integer gr) {
-                double pc = sum <= 0 ? 0 : b.chance()[gr] / sum * 100;
-                int n = b.count()[gr];
                 g.drawString(font, GN[gr], gx, cy + 2, GC[gr], true);
-                small(g, pct(pc) + "% · " + n + "종 · 하나당 " + (n == 0 ? "-" : String.format("%.2f", pc / n)) + "%", gx + font.width(GN[gr]) + 6, cy + 4, GRAY);
+                if (b != null) {
+                    double pc = sum <= 0 ? 0 : b.chance()[gr] / sum * 100;
+                    int n = b.count()[gr];
+                    small(g, pct(pc) + "% · " + n + "종 · 하나당 " + (n == 0 ? "-" : String.format("%.2f", pc / n)) + "%", gx + font.width(GN[gr]) + 6, cy + 4, GRAY);
+                } else small(g, cnt[gr] + "종", gx + font.width(GN[gr]) + 6, cy + 4, GRAY);
                 cy += headH;
                 continue;
             }
@@ -412,15 +468,41 @@ public final class CosBoxScreen extends Screen {
                 g.fill(sx, sy, sx + cell - 1, sy + cell - 1, it.owned() ? GBG[it.grade()] : SLOT);
                 border(g, sx, sy, cell - 1, cell - 1, it.owned() ? GC[it.grade()] : 0xFF262F3D);
                 g.renderItem(it.stack(), sx + 1, sy + 1);
-                if (!it.owned()) g.fill(sx + 1, sy + 1, sx + cell - 2, sy + cell - 2, 0x66000000);
-                else check(g, sx + cell - 7, sy + 1);
+                boolean sel = pending != null && pending.kind().equals(it.kind()) && pending.id().equals(it.id())
+                        && System.currentTimeMillis() - pendingAt < 4000;
+                if (!it.owned() && !pickMode) g.fill(sx + 1, sy + 1, sx + cell - 2, sy + cell - 2, 0x66000000);
+                if (it.owned()) {
+                    if (pickMode) g.fill(sx + 1, sy + 1, sx + cell - 2, sy + cell - 2, 0x99000000);
+                    check(g, sx + cell - 7, sy + 1);
+                }
+                if (sel) border(g, sx - 1, sy - 1, cell + 1, cell + 1, 0xFFFFFFFF);
+                if (pickMode && !it.owned()) {
+                    Item fi = it;
+                    hits.add(new Hit(sx, sy, cell - 1, cell - 1, () -> {
+                        if (pending != null && pending.kind().equals(fi.kind()) && pending.id().equals(fi.id())
+                                && System.currentTimeMillis() - pendingAt < 4000) {
+                            pending = null;
+                            if (coupons <= 0) {
+                                toast = "치장 선택쿠폰이 없어요.";
+                                toastAt = System.currentTimeMillis();
+                            } else send("cb_pick|" + fi.kind() + "|" + fi.id());
+                        } else {
+                            pending = fi;
+                            pendingAt = System.currentTimeMillis();
+                            toast = fi.name() + " - 한 번 더 누르면 골라요";
+                            toastAt = pendingAt;
+                        }
+                    }));
+                }
                 if (mx >= sx && mx < sx + cell - 1 && my >= sy && my < sy + cell - 1) {
-                    double pc = sum <= 0 ? 0 : b.chance()[it.grade()] / sum * 100;
-                    int n = Math.max(1, b.count()[it.grade()]);
                     List<FormattedCharSequence> tip = new ArrayList<>();
                     tip.add(Component.literal(it.name()).withColor(GC[it.grade()] & 0xFFFFFF).getVisualOrderText());
                     tip.add(Component.literal("[" + GN[it.grade()] + "] " + kindName(it)).withColor(0x8A94A3).getVisualOrderText());
-                    tip.add(Component.literal("확률 " + String.format("%.3f", pc / n) + "%").withColor(0xE8ECF2).getVisualOrderText());
+                    if (b != null) {
+                        double pc = sum <= 0 ? 0 : b.chance()[it.grade()] / sum * 100;
+                        int n = Math.max(1, b.count()[it.grade()]);
+                        tip.add(Component.literal("확률 " + String.format("%.3f", pc / n) + "%").withColor(0xE8ECF2).getVisualOrderText());
+                    } else if (!it.owned()) tip.add(Component.literal("두 번 누르면 쿠폰으로 골라요").withColor(0xF2C14E).getVisualOrderText());
                     tip.add(Component.literal(it.owned() ? "✔ 보유 중" : "아직 없음").withColor(it.owned() ? 0x7BD88F : 0x8A94A3).getVisualOrderText());
                     tips.add(() -> g.setTooltipForNextFrame(font, tip, mx, my));
                 }
