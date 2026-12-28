@@ -165,6 +165,7 @@ public final class ClientState {
                 case "raid_open" -> RaidEntryScreen.show(p);
                 case "raid_cut", "raid_shake" -> RaidCutscene.handle(p);
                 case "anim" -> AttackMotions.handle(p);
+                case "zone" -> ZoneBanner.handle(p);
                 case "raid_msg" -> RaidEntryScreen.message(p);
                 case "raid_close" -> RaidEntryScreen.closeNow();
                 case "raid_hud", "raid_end" -> RaidHud.handle(p);
