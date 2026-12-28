@@ -159,7 +159,7 @@ public final class ClientState {
                 case "strec" -> StationScreen.recipes(p);
                 case "st_gone" -> StationScreen.gone();
                 case "shop" -> ShopScreen.show(p);
-                case "cb", "cb_list", "cb_roll", "cb_msg" -> CosBoxScreen.handle(p);
+                case "cb", "cb_list", "cb_roll", "cb_msg", "cb_gone" -> CosBoxScreen.handle(p);
                 case "shop_gone" -> ShopScreen.gone();
                 case "ench" -> EnchantScreen.show(p);
                 case "portal" -> PortalScreen.show(p);

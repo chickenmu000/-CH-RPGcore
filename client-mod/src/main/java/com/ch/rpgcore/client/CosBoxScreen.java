@@ -116,8 +116,14 @@ public final class CosBoxScreen extends Screen {
                 if (s != null) s.readList(p);
             }
             case "cb_roll" -> {
+                // 월드 연출이 끝나면 결과 화면을 열어요
                 CosBoxScreen s = current();
-                if (s != null) s.readRoll(p);
+                if (s == null) s = new CosBoxScreen();
+                s.readRoll(p);
+                if (s.view == View.SPIN && mc.screen != s) mc.setScreen(s);
+            }
+            case "cb_gone" -> {
+                if (mc.screen instanceof CosBoxScreen) mc.setScreen(null);
             }
             case "cb_msg" -> {
                 CosBoxScreen s = current();
@@ -195,7 +201,8 @@ public final class CosBoxScreen extends Screen {
         stripGrade.set(target, best.grade());
         spinStart = System.currentTimeMillis();
         lastCell = -1;
-        skipped = false;
+        skipped = get(p, 4).equals("1");
+        if (skipped) lastCell = Integer.MIN_VALUE;
         view = View.SPIN;
         lists.remove(spinBox); // 보유 표시가 바뀌었으니 다시 받기
     }
