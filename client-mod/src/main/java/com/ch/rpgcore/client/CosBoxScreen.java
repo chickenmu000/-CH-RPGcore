@@ -293,9 +293,9 @@ public final class CosBoxScreen extends Screen {
     // ---------------- 메인: 박스 카드 4개
 
     private void drawMain(GuiGraphics g, int x, int y, int mx, int my) {
-        int nb = Math.min(3, boxes.size());
+        int nb = Math.min(4, boxes.size());
         int n = nb + 1;
-        int cw = 98, gap = (W - 12 - cw * n) / Math.max(1, n + 1);
+        int cw = n >= 5 ? 78 : 98, gap = (W - 12 - cw * n) / Math.max(1, n + 1);
         for (int i = 0; i < nb; i++) {
             Box b = boxes.get(i);
             int cx = x + 6 + gap + i * (cw + gap), cy = y + 28;
@@ -382,7 +382,7 @@ public final class CosBoxScreen extends Screen {
         g.pose().popMatrix();
         centered(g, "치장 선택쿠폰", x + w / 2, iy + 40, COIN, true);
         int ly = iy + 55;
-        for (String line : new String[]{"원하는 치장을", "하나 골라요", "", "칭호 · 데미지 스킨", "코스메틱 전부 가능", "(안 가진 것만)"}) {
+        for (String line : new String[]{"원하는 치장을", "하나 골라요", "", "칭호 · 데미지 스킨", "코스메틱 · 도구 스킨", "(안 가진 것만)"}) {
             if (!line.isEmpty()) small(g, line, x + w / 2 - font.width(line) / 4, ly, GRAY);
             ly += 7;
         }
@@ -550,6 +550,7 @@ public final class CosBoxScreen extends Screen {
         return switch (it.kind()) {
             case "TITLE" -> "칭호";
             case "SKIN" -> "데미지 스킨";
+            case "TOOL" -> "도구 스킨 · " + it.slot();
             default -> "코스메틱 · " + switch (it.slot()) {
                 case "BACKPACK" -> "등";
                 case "OFFHAND" -> "손";
