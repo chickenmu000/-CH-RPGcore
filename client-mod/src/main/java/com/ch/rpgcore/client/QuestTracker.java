@@ -65,7 +65,7 @@ public final class QuestTracker {
         if (mc.player == null || mc.options.hideGui || mc.screen instanceof DialogueScreen || RaidHud.active()) return;
         Font font = mc.font;
         int x = g.guiWidth() - W - 6;
-        int y = Math.max(20, g.guiHeight() / 3 - 20);
+        int y = Math.max(20, g.guiHeight() / 3 - 20) + GuideHud.height;
 
         // 높이 계산
         int h = 14;

@@ -158,6 +158,7 @@ public final class ClientState {
                 case "dlg" -> DialogueScreen.show(p);
                 case "dlg_close" -> DialogueScreen.closeFromServer();
                 case "qt" -> QuestTracker.handle(p);
+                case "gd", "wp" -> GuideHud.handle(p);
                 case "money" -> InfoHud.handle(p);
                 case "palw", "cap_chance" -> PalCapture.handle(p);
                 case "palbox" -> PalBoxScreen.show(p);
