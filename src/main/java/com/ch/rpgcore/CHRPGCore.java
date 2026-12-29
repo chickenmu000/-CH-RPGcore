@@ -305,6 +305,12 @@ public final class CHRPGCore extends JavaPlugin {
         }
         clientChannel.send(viewer, sb.toString());
         clientChannel.send(viewer, "power|" + com.ch.rpgcore.stat.StatManager.power(t));
+        try {
+            var ob = com.ch.rpgcore.stat.Overbalance.info(owner);
+            String need = ob.penalty() <= 0 ? "" : ob.weapon() > ob.armor() ? "방어구 강화 필요" : "무기 강화 필요";
+            clientChannel.send(viewer, "over|" + Math.round(ob.penalty()) + "|" + need);
+        } catch (Throwable ignored) {
+        }
     }
 
     // ── 메시지 ────────────────────────────────────────────────────────

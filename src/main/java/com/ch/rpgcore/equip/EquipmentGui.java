@@ -86,6 +86,8 @@ public final class EquipmentGui implements InventoryHolder {
         List<String> lore = new ArrayList<>();
         lore.add("&6전투력 &e&l" + String.format("%,d", com.ch.rpgcore.stat.StatManager.power(t)));
         lore.add("&8레이드 월드 기준");
+        String ob = com.ch.rpgcore.stat.Overbalance.line(p);
+        if (ob != null) lore.add(ob);
         lore.add("");
         for (Stat s : Stat.shown()) {
             lore.add(s.color() + s.display() + "&7: &f" + s.format(t.getOrDefault(s, 0.0)));

@@ -35,7 +35,7 @@ public final class RaidEntryScreen extends Screen {
     private boolean locked;
     private String lockText = "";
     private String gearRec = "", gearMine = "";
-    private int gearPenalty;
+    private int gearPenalty, overPenalty;
     private int lx, ly, lw2, lh2; // 왼쪽 그림 칸 (화살표 판정용)
     private boolean leader, sent, closing;
     private long messageAt;
@@ -102,6 +102,7 @@ public final class RaidEntryScreen extends Screen {
         s.gearRec = strip(get(p, 16));
         s.gearMine = strip(get(p, 17));
         s.gearPenalty = num(get(p, 18));
+        s.overPenalty = num(get(p, 19));
         s.sent = false;
         if (mc.screen != s) mc.setScreen(s);
     }
@@ -239,6 +240,13 @@ public final class RaidEntryScreen extends Screen {
             int col = gearPenalty > 0 ? 0xFFE05555 : 0xFF6FD67A;
             g.drawString(font, mine, rx + rw - 6 - font.width(mine), iy + 4, col, false);
             iy += 18;
+            if (overPenalty > 0) {
+                g.fill(rx, iy, rx + rw, iy + 16, 0xFF2A1A1E);
+                g.drawString(font, "⚠ 오버밸런스", rx + 6, iy + 4, 0xFFFF6B6B, false);
+                String ov = "-" + overPenalty + "%";
+                g.drawString(font, ov, rx + rw - 6 - font.width(ov), iy + 4, 0xFFFF6B6B, false);
+                iy += 18;
+            }
         } else {
             g.drawString(font, "권장 장비 레벨", rx + 6, iy + 4, GRAY, false);
             String lv = String.valueOf(level);

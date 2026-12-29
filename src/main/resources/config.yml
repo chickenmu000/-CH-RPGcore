@@ -136,3 +136,13 @@ skill-upgrade:
       - "&7스킬창에서 스킬 강화에 써요."
     # 아이템 모델 id. 비워두면 CH-Play 재료 리소스팩의 chplay:ability_stone
     item-model: ""
+
+# 오버밸런스: 무기와 방어구 강화 차이가 크면 레이드에서 피해량 · 치유량 감소
+#  장비 점수 = 등급 순서 × 20 + 강화, 차이 = |무기 − 방어구 4부위 평균|
+#  허용 차이를 넘는 1점마다 per-point % 감소, 최대 max %
+overbalance:
+  enabled: true
+  allow: 3
+  per-point: 5
+  max: 50
+  tiers: [도전자, 숙련자, 장인, 초월자]

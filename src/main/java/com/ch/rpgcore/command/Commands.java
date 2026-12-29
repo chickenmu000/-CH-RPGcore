@@ -74,6 +74,8 @@ public final class Commands implements TabExecutor {
         EnumMap<Stat, Double> t = plugin.stats().all(target);
         sender.sendMessage(RpgItems.color("&6&l── " + target.getName() + " 님의 스탯 ──"));
         sender.sendMessage(RpgItems.color(" &6전투력&7: &e" + String.format("%,d", plugin.stats().power(target)) + " &8(레이드 기준)"));
+        String ob = com.ch.rpgcore.stat.Overbalance.line(target);
+        if (ob != null) sender.sendMessage(RpgItems.color(" " + ob));
         for (Stat s : Stat.shown()) {
             sender.sendMessage(RpgItems.color(" " + s.color() + s.display() + "&7: &f" + s.format(t.getOrDefault(s, 0.0))));
         }

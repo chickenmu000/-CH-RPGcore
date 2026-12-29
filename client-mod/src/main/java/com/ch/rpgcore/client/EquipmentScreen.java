@@ -143,6 +143,16 @@ public final class EquipmentScreen extends AbstractContainerScreen<ChestMenu> {
             small(g, "레이드 월드 기준", x + 11 + 30, rowY + 12, TEXT_FAINT);
             rowY += 24;
         }
+        // 오버밸런스 (무기 · 방어구 강화 차이)
+        int ob = ClientState.over;
+        if (ob > 0) {
+            g.fill(x + 7, rowY - 2, x + SIDE_W - 8, rowY + 19, 0x40E05555);
+            g.drawString(font, "⚠ 오버밸런스", x + 11, rowY + 1, 0xFFFF6B6B, false);
+            String ov = "-" + ob + "%";
+            g.drawString(font, ov, x + SIDE_W - 11 - font.width(ov), rowY + 1, 0xFFFF6B6B, true);
+            small(g, "피해 · 치유 감소 · " + ClientState.overNeed, x + SIDE_W / 2, rowY + 12, 0xFFE8A0A0);
+            rowY += 24;
+        }
         for (ClientState.StatLine line : lines) {
             g.fill(x + 9, rowY, x + 11, rowY + 8, 0xFF000000 | line.rgb());
             g.drawString(font, line.name(), x + 15, rowY, TEXT_DIM, false);

@@ -42,6 +42,9 @@ public final class ClientState {
 
     public static volatile List<StatLine> stats = List.of();
     public static volatile long power = -1;
+    /** 오버밸런스 감소 % (0 = 없음) · 안내 */
+    public static volatile int over = 0;
+    public static volatile String overNeed = "";
 
     // ── 스킬 칸 4개 ───────────────────────────────────────────────────
     /** 0~3 = 1~4키, 4 = R, 5 = F(궁극기), 6 = 좌클릭(기본공격), 7 = 우클릭 */
@@ -97,6 +100,10 @@ public final class ClientState {
                         pendingReadOnly = p.length >= 3 && p[2].equals("1");
                         pendingOwner = p.length >= 4 ? p[3] : "";
                     }
+                }
+                case "over" -> {
+                    try { over = Integer.parseInt(p[1]); } catch (RuntimeException ignored) { over = 0; }
+                    overNeed = p.length > 2 ? p[2] : "";
                 }
                 case "power" -> {
                     try { power = Long.parseLong(p[1]); } catch (RuntimeException ignored) { power = -1; }
