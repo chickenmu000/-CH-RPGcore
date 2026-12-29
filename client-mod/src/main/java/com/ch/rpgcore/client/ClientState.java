@@ -169,6 +169,7 @@ public final class ClientState {
                 case "cb", "cb_list", "cb_roll", "cb_msg", "cb_gone", "cb_pickmode" -> CosBoxScreen.handle(p);
                 case "mail", "mail_detail", "mail_msg" -> MailScreen.handle(p);
                 case "fs", "fs_items", "fs_gold", "fs_msg" -> FurnitureScreen.handle(p);
+                case "ts", "ts_msg" -> ToolSkinScreen.handle(p);
                 case "shop_gone" -> ShopScreen.gone();
                 case "ench" -> EnchantScreen.show(p);
                 case "portal" -> PortalScreen.show(p);
