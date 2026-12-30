@@ -34,6 +34,7 @@ public final class RpgCoreClient implements ClientModInitializer {
     private static KeyMapping skillKey;
     private static KeyMapping skillModeKey;
     private static KeyMapping skillRKey;
+    private static KeyMapping buskingKey;
     private static boolean helloSent = false;
     private static long helloAt = 0;
     private static int helloTries = 0;
@@ -49,6 +50,7 @@ public final class RpgCoreClient implements ClientModInitializer {
             ClientState.reset();
             helloSent = false;
             helloTries = 0;
+            BuskingHud.state = null;
         });
 
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -62,6 +64,9 @@ public final class RpgCoreClient implements ClientModInitializer {
         skillRKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.chrpg.skill_r", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
 
+        buskingKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.chrpg.busking", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
+
         // 스킬 모드에서는 1~4, F, 좌·우클릭을 기본 처리보다 먼저 가로채요
         ClientTickEvents.START_CLIENT_TICK.register(RpgCoreClient::onStartTick);
         ClientTickEvents.END_CLIENT_TICK.register(RpgCoreClient::onEndTick);
@@ -73,6 +78,7 @@ public final class RpgCoreClient implements ClientModInitializer {
         GuideHud.register();
         InfoHud.register();
         BuffHud.register();
+        BuskingHud.register();
         RaidCutscene.register();
         AttackMotions.init();
         ZoneBanner.register();
@@ -192,6 +198,9 @@ public final class RpgCoreClient implements ClientModInitializer {
             while (skillRKey.consumeClick()) { /* 스킬 모드가 아닐 때는 무시 */ }
         }
 
+        while (buskingKey.consumeClick()) {
+            if (mc.player != null && mc.screen == null && BuskingHud.state != null) BuskingScreen.open();
+        }
         while (equipmentKey.consumeClick()) {
             if (mc.player != null && mc.screen == null) send("open_equipment");
         }
@@ -214,6 +223,15 @@ public final class RpgCoreClient implements ClientModInitializer {
             // 켜고 끄는 건 서버가 정해요 (무기 쥐여주기·인벤토리 잠금) -> 답장 mode|0/1
             send("mode_toggle");
         }
+    }
+
+    public static String buskingKeyName() {
+        String s = buskingKey == null ? "B" : buskingKey.getTranslatedKeyMessage().getString();
+        return s.length() > 4 ? s.substring(0, 4) : s;
+    }
+
+    public static boolean isBuskingKey(net.minecraft.client.input.KeyEvent e) {
+        return buskingKey != null && KeyBindingHelper.getBoundKeyOf(buskingKey).getValue() == e.key();
     }
 
     public static String skillModeKeyName() {

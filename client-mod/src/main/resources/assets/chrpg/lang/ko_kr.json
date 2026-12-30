@@ -3,5 +3,6 @@
   "key.chrpg.equipment": "장비창 열기",
   "key.chrpg.skills": "스킬창 열기",
   "key.chrpg.skill_mode": "스킬 모드 켜기/끄기",
-  "key.chrpg.skill_r": "스킬 R칸 (스킬 모드)"
+  "key.chrpg.skill_r": "스킬 R칸 (스킬 모드)",
+  "key.chrpg.busking": "버스킹 메뉴 (박수 · 팁)"
 }

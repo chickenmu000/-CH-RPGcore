@@ -189,6 +189,7 @@ public final class ClientState {
                 case "pm" -> PlayerMenuScreen.show(p);
                 case "pm_msg" -> PlayerMenuScreen.message(p);
                 case "pm_pop" -> PlayerMenuScreen.popUpdate(p);
+                case "bk", "bk_off", "bk_msg" -> BuskingHud.handle(p);
                 case "portal_msg" -> PortalScreen.message(p);
                 case "portal_close" -> PortalScreen.closeNow();
                 case "mytag" -> SelfTag.id = Integer.parseInt(p[1]);

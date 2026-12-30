@@ -3,5 +3,6 @@
   "key.chrpg.equipment": "Open Equipment",
   "key.chrpg.skills": "Open Skills",
   "key.chrpg.skill_mode": "Toggle Skill Mode",
-  "key.chrpg.skill_r": "Skill R Slot (skill mode)"
+  "key.chrpg.skill_r": "Skill R Slot (skill mode)",
+  "key.chrpg.busking": "Busking Menu"
 }
