@@ -24,7 +24,9 @@ public final class RpgItemData {
             new StatDef("crit_damage", "치명타 피해량", 0xE8913A, true),
             new StatDef("speed", "이동속도", 0x5BC0EB, true),
             new StatDef("evasion", "회피", 0x3FA7A0, true),
-            new StatDef("cooldown_reduction", "쿨타임 감소", 0x6C8CFF, true));
+            new StatDef("cooldown_reduction", "쿨타임 감소", 0x6C8CFF, true),
+            new StatDef("boss_damage", "보스 피해", 0xC2403A, true),
+            new StatDef("warn_reduce", "장판 피해 감소", 0x4FA36B, true));
 
     public record StatValue(StatDef def, double value) {}
 
@@ -38,6 +40,8 @@ public final class RpgItemData {
     public final List<String> desc = new ArrayList<>();
     /** 감정 옵션 (%), 감정 안 했으면 비어 있음 */
     public final List<StatValue> options = new ArrayList<>();
+    /** 감정 옵션 아래 안내 (예: 다시 감정하면 더 좋아져요) */
+    public String optNote = "";
 
     private RpgItemData() {}
 
@@ -83,6 +87,7 @@ public final class RpgItemData {
                 }
             }
         }
+        d.optNote = t.getStringOr("ch-rpgcore:opt_note", "").replace('&', '§');
         String desc = t.getStringOr("ch-rpgcore:desc", "");
         if (!desc.isEmpty()) {
             for (String line : desc.split("\n", -1)) d.desc.add(line.replace('&', '§'));
@@ -102,6 +107,8 @@ public final class RpgItemData {
             case "SPEED" -> STATS.get(6);
             case "EVASION" -> STATS.get(7);
             case "COOLDOWN" -> STATS.get(8);
+            case "BOSS_DAMAGE" -> STATS.get(9);
+            case "WARN_REDUCE" -> STATS.get(10);
             default -> null;
         };
     }

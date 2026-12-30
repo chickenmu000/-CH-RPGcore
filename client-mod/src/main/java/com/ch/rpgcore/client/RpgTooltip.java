@@ -44,7 +44,7 @@ public final class RpgTooltip implements ClientTooltipComponent {
     public int getHeight(Font font) {
         int h = HEAD_H + 6;                       // 머리 + 구분선
         if (!d.stats.isEmpty()) h += 3 + d.stats.size() * ROW + 2;
-        if (!d.options.isEmpty()) h += 6 + 11 + d.options.size() * ROW;
+        if (!d.options.isEmpty()) h += 6 + 11 + d.options.size() * ROW + (d.optNote.isEmpty() ? 0 : 11);
         if (!d.desc.isEmpty()) h += 6 + d.desc.size() * 10;
         if (d.untradeable) h += 6 + 10;
         return h + 2;
@@ -55,6 +55,7 @@ public final class RpgTooltip implements ClientTooltipComponent {
         int w = Math.max(MIN_W, 28 + font.width(stack.getHoverName()) + 4);
         w = Math.max(w, 28 + font.width(d.partName() + "  Lv." + d.levelReq) + 4);
         for (String line : d.desc) w = Math.max(w, font.width(line) + 8);
+        if (!d.options.isEmpty() && !d.optNote.isEmpty()) w = Math.max(w, font.width(d.optNote) + 8);
         return w;
     }
 
@@ -119,6 +120,10 @@ public final class RpgTooltip implements ClientTooltipComponent {
                 g.drawString(font, o.def().name(), x + 10, cy, Theme.TEXT_DIM, false);
                 g.drawString(font, value, right - font.width(value), cy, 0xFF000000 | o.def().rgb(), false);
                 cy += ROW;
+            }
+            if (!d.optNote.isEmpty()) {
+                g.drawString(font, d.optNote, x + 2, cy, 0xFFF5D76E, false);
+                cy += 11;
             }
         }
 

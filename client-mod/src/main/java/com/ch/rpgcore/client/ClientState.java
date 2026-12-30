@@ -35,6 +35,26 @@ public final class ClientState {
     }
 
     public static volatile Upgrade upgrade = new Upgrade();
+
+    // ── 감정 화면 (CH-upgrade 1.7.0+) ────────────────────────────────
+    public record AprLine(String name, String value, boolean locked, int rgb) {}
+    public record AprKind(String name, String min, String max, int rgb) {}
+
+    public static final class Appraise {
+        public int selected = -1;
+        public String tier = "";
+        public int minLines, maxLines, locks, maxLocks;
+        public long gold, balance;
+        public boolean goldOk, hasEconomy, can;
+        public int shardHave, shardNeed;
+        public String note = "";
+        public List<AprLine> lines = List.of();
+        public List<AprKind> pool = List.of();
+    }
+
+    public static volatile Appraise appraise = new Appraise();
+    public static long appraiseResultAt = 0;
+    public static boolean appraiseSuccess = false;
     /** 강화 결과 연출: 시각, 성공 여부 */
     public static long upgradeResultAt = 0;
     public static boolean upgradeSuccess = false;
@@ -94,7 +114,7 @@ public final class ClientState {
         try {
             switch (p[0]) {
                 case "open_gui" -> {
-                    if (p.length >= 2 && (p[1].equals("equipment") || p[1].equals("upgrade"))) {
+                    if (p.length >= 2 && (p[1].equals("equipment") || p[1].equals("upgrade") || p[1].equals("appraise") || p[1].equals("forge"))) {
                         pendingKind = p[1];
                         pendingEquipmentUntil = System.currentTimeMillis() + 3000;
                         pendingReadOnly = p.length >= 3 && p[2].equals("1");
@@ -148,6 +168,11 @@ public final class ClientState {
                     skillMode = on;
                 }
                 case "upg" -> upgrade = parseUpgrade(p);
+                case "apr" -> appraise = parseAppraise(p);
+                case "apr_result" -> {
+                    appraiseSuccess = p.length > 1 && p[1].equals("1");
+                    appraiseResultAt = System.currentTimeMillis();
+                }
                 case "skui" -> SkillScreen.show(p);
                 case "skup" -> SkillScreen.result(p);
                 case "skmsg" -> SkillScreen.message(p);
@@ -226,6 +251,43 @@ public final class ClientState {
         boolean ok = System.currentTimeMillis() < pendingEquipmentUntil;
         pendingEquipmentUntil = 0;
         return ok;
+    }
+
+    private static Appraise parseAppraise(String[] p) {
+        Appraise a = new Appraise();
+        a.selected = Integer.parseInt(p[1]);
+        a.tier = p[2];
+        a.minLines = Integer.parseInt(p[3]);
+        a.maxLines = Integer.parseInt(p[4]);
+        a.locks = Integer.parseInt(p[5]);
+        a.maxLocks = Integer.parseInt(p[6]);
+        a.gold = Long.parseLong(p[7]);
+        a.balance = Long.parseLong(p[8]);
+        a.goldOk = p[9].equals("1");
+        a.hasEconomy = p[10].equals("1");
+        a.shardHave = Integer.parseInt(p[11]);
+        a.shardNeed = Integer.parseInt(p[12]);
+        a.can = p[13].equals("1");
+        a.note = p.length > 14 ? p[14].replace('&', '§') : "";
+        List<AprLine> lines = new ArrayList<>();
+        if (p.length > 15 && !p[15].isEmpty()) {
+            for (String row : p[15].split(";")) {
+                String[] f = row.split(",");
+                if (f.length < 4) continue;
+                lines.add(new AprLine(f[0], f[1], f[2].equals("1"), Integer.parseInt(f[3], 16)));
+            }
+        }
+        a.lines = lines;
+        List<AprKind> pool = new ArrayList<>();
+        if (p.length > 16 && !p[16].isEmpty()) {
+            for (String row : p[16].split(";")) {
+                String[] f = row.split(",");
+                if (f.length < 4) continue;
+                pool.add(new AprKind(f[0], f[1], f[2], Integer.parseInt(f[3], 16)));
+            }
+        }
+        a.pool = pool;
+        return a;
     }
 
     private static Upgrade parseUpgrade(String[] p) {

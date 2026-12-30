@@ -13,7 +13,11 @@ public enum Stat {
     CRIT_DAMAGE("치명타피해", "crit_damage", true, "&6", 0xE8913A),
     SPEED("이동속도", "speed", true, "&b", 0x5BC0EB),
     EVASION("회피", "evasion", true, "&3", 0x3FA7A0),
-    COOLDOWN("쿨타임감소", "cooldown_reduction", true, "&9", 0x6C8CFF);
+    COOLDOWN("쿨타임감소", "cooldown_reduction", true, "&9", 0x6C8CFF),
+    /** 레이드 보스에게 주는 피해 +% (감정 옵션) */
+    BOSS_DAMAGE("보스피해", "boss_damage", true, "&4", 0xC2403A),
+    /** 레이드 장판(raidwarn) 피해 -% (감정 옵션) */
+    WARN_REDUCE("장판피해감소", "warn_reduce", true, "&2", 0x4FA36B);
 
     private final String korean;
     private final String key;
@@ -49,6 +53,8 @@ public enum Stat {
             case CRIT_CHANCE -> "치명타 확률";
             case CRIT_DAMAGE -> "치명타 피해량";
             case COOLDOWN -> "쿨타임 감소";
+            case BOSS_DAMAGE -> "보스 피해";
+            case WARN_REDUCE -> "장판 피해 감소";
             default -> korean;
         };
     }

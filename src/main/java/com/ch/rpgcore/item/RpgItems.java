@@ -44,6 +44,8 @@ public final class RpgItems {
     private static NamespacedKey enhanceKey;
     private static NamespacedKey baseNameKey;
     private static NamespacedKey optKey;
+    /** 감정 옵션 아래에 붙는 안내 한 줄 (예: 승급해서 다시 감정하면 더 좋아져요) */
+    private static NamespacedKey optNoteKey;
     private static final Map<Stat, NamespacedKey> statKeys = new EnumMap<>(Stat.class);
 
     private RpgItems() {}
@@ -60,6 +62,7 @@ public final class RpgItems {
         enhanceKey = new NamespacedKey(plugin, "enhance");
         baseNameKey = new NamespacedKey(plugin, "base_name");
         optKey = new NamespacedKey(plugin, "opt");
+        optNoteKey = new NamespacedKey(plugin, "opt_note");
         for (Stat s : Stat.values()) statKeys.put(s, new NamespacedKey(plugin, "stat_" + s.key()));
     }
 
@@ -248,6 +251,19 @@ public final class RpgItems {
         refresh(item);
     }
 
+    /** 감정 옵션 안내 (null 이면 지워요) */
+    public static void setOptionNote(ItemStack item, String note) {
+        ItemMeta meta = item.getItemMeta();
+        if (note == null || note.isEmpty()) meta.getPersistentDataContainer().remove(optNoteKey);
+        else meta.getPersistentDataContainer().set(optNoteKey, PersistentDataType.STRING, note);
+        item.setItemMeta(meta);
+        refresh(item);
+    }
+
+    public static String getOptionNote(ItemStack item) {
+        return getString(item, optNoteKey);
+    }
+
     private static String getString(ItemStack item, NamespacedKey key) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) return null;
         return item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
@@ -388,6 +404,8 @@ public final class RpgItems {
                 lore.add(color("&3◇ " + o.stat().color() + o.stat().display() + " " + (o.pct() >= 0 ? "+" : "")
                         + Stat.number(o.pct()) + "%"));
             }
+            String note = meta.getPersistentDataContainer().get(optNoteKey, PersistentDataType.STRING);
+            if (note != null && !note.isEmpty()) lore.add(color(note));
         }
 
         String desc = meta.getPersistentDataContainer().get(descKey, PersistentDataType.STRING);

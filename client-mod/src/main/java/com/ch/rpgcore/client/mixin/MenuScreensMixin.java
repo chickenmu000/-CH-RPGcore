@@ -23,10 +23,13 @@ public abstract class MenuScreensMixin {
         if (!ClientState.consumePendingEquipment()) return;
 
         ChestMenu menu = ChestMenu.sixRows(containerId, mc.player.getInventory());
-        net.minecraft.client.gui.screens.Screen screen = "upgrade".equals(ClientState.pendingKind)
-                ? new com.ch.rpgcore.client.UpgradeScreen(menu, mc.player.getInventory(), title)
-                : new EquipmentScreen(menu, mc.player.getInventory(), title,
-                        ClientState.pendingReadOnly, ClientState.pendingOwner);
+        net.minecraft.client.gui.screens.Screen screen = switch (ClientState.pendingKind) {
+            case "upgrade" -> new com.ch.rpgcore.client.UpgradeScreen(menu, mc.player.getInventory(), title);
+            case "appraise" -> new com.ch.rpgcore.client.AppraiseScreen(menu, mc.player.getInventory(), title);
+            case "forge" -> new com.ch.rpgcore.client.ForgeScreen(menu, mc.player.getInventory(), title);
+            default -> new EquipmentScreen(menu, mc.player.getInventory(), title,
+                    ClientState.pendingReadOnly, ClientState.pendingOwner);
+        };
         mc.player.containerMenu = menu;
         mc.setScreen(screen);
         ci.cancel();
