@@ -64,7 +64,7 @@ nametag:
   enabled: true
   lines:
     - "&a%chplay_village%"
-    - "&f%player_name%"
+    - "&f%player_name% %chplay_pop_tag%"
   hide-vanilla: true        # 바닐라 이름 숨기기 (스코어보드 팀)
   background: "#40000000"   # 배경 (#AARRGGBB, 00 = 투명)
   shadow: true

@@ -185,6 +185,19 @@ public final class SocialService implements Listener, TabExecutor {
         return fresh;
     }
 
+    /** 다른 플러그인(인기도 구간 등)에서 칭호 빼기. 달고 있었으면 떼요. 가지고 있었으면 true */
+    public boolean revoke(UUID id, String titleId) {
+        Data d = data.get(id);
+        if (d == null || !d.owned.remove(titleId)) return false;
+        if (titleId.equals(d.title)) {
+            d.title = "";
+            Player p = Bukkit.getPlayer(id);
+            if (p != null) applyListName(p);
+        }
+        save();
+        return true;
+    }
+
     // ------------------------------------------------------------------ 채팅
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

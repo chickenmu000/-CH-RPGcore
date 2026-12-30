@@ -23,8 +23,9 @@ import java.util.UUID;
 
 /**
  * 플레이어 메뉴 (CH-Play): 상대를 마우스 휠 클릭
- *  서버: pm|uuid|이름|별명|칭호|레벨|체력|최대체력|마을|커플|내돈|돈됨 · pm_msg|글|ok/fail
- *  클라: pm_open|uuid · pm_money|uuid|금액 · pm_items|uuid · pm_party|uuid
+ *  서버: pm|uuid|이름|별명|칭호|레벨|체력|최대체력|마을|커플|내돈|돈됨|전투력|인기도|남은횟수|하루횟수 · pm_msg|글|ok/fail
+ *        pm_pop|uuid|인기도|남은횟수|하루횟수
+ *  클라: pm_open|uuid · pm_money|uuid|금액 · pm_items|uuid · pm_party|uuid · pm_pop|uuid|up/down
  */
 public final class PlayerMenuScreen extends Screen {
 
@@ -43,6 +44,10 @@ public final class PlayerMenuScreen extends Screen {
     private String name = "", nick = "", title = "", village = "", partner = "";
     private int level, hp, maxHp;
     private long power = -1;
+    private int pop, popLeft, popMax;
+    private long popAt;
+    private int popDelta;
+    private long popClick;
     private long balance;
     private boolean eco;
     private Mode mode = Mode.MENU;
@@ -99,7 +104,23 @@ public final class PlayerMenuScreen extends Screen {
         try { s.balance = Long.parseLong(get(p, 10).trim()); } catch (RuntimeException ignored) {}
         s.eco = get(p, 11).equals("1");
         try { s.power = Long.parseLong(get(p, 12).trim()); } catch (RuntimeException ignored) { s.power = -1; }
+        s.pop = num(get(p, 13));
+        s.popLeft = num(get(p, 14));
+        s.popMax = num(get(p, 15));
         mc.setScreen(s);
+    }
+
+    /** 인기도 바뀜 */
+    public static void popUpdate(String[] p) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.screen instanceof PlayerMenuScreen s)) return;
+        if (!get(p, 1).equals(String.valueOf(s.target))) return;
+        int np = num(get(p, 2));
+        s.popDelta = np - s.pop;
+        s.pop = np;
+        s.popLeft = num(get(p, 3));
+        s.popMax = num(get(p, 4));
+        s.popAt = System.currentTimeMillis();
     }
 
     public static void message(String[] p) {
@@ -212,6 +233,9 @@ public final class PlayerMenuScreen extends Screen {
 
     private void drawMenu(GuiGraphics g, int x, int y, int w, int h, int mx, int my, float t) {
         header(g, x, y, w, "무엇을 할까요?", TEXT, false, mx, my);
+        drawPop(g, x, y + 20, w, mx, my, t);
+        y += 34;
+        h -= 34;
         int ch = (h - 22 - 12) / 3;
         bigCard(g, x, y + 22, w, ch, new ItemStack(Items.EMERALD), "거래하기", "수락하면 둘 다 거래창 · 아이템 + 돈", GOLD, 0xFF4A3A16, mx, my, t,
                 () -> send("pm_trade|" + target));
@@ -219,6 +243,59 @@ public final class PlayerMenuScreen extends Screen {
                 () -> mode = Mode.INFO);
         bigCard(g, x, y + 22 + (ch + 6) * 2, w, ch, new ItemStack(Items.TOTEM_OF_UNDYING), "파티 초대", "같이 사냥하고 레이드 가요 (최대 4명)", GREEN, 0xFF1A4A28, mx, my, t,
                 () -> send("pm_party|" + target));
+    }
+
+    /** 인기도 줄: ♥ 점수 · 오늘 남은 횟수 · ▲ ▼ */
+    private void drawPop(GuiGraphics g, int x, int y, int w, int mx, int my, float t) {
+        int h = 28;
+        g.fillGradient(x, y, x + w, y + h, 0xE03A1830, 0xE00A0D18);
+        border(g, x, y, w, h, mix(PINK, 0xFF000000, 0.55f));
+        long since = System.currentTimeMillis() - popAt;
+        float pulse = since < 500 ? 1 + 0.35f * (1 - since / 500f) : 1;
+        int col = pop > 0 ? PINK : pop < 0 ? 0xFF8A8494 : GRAY;
+        g.pose().pushMatrix();
+        g.pose().translate(x + 10, y + 7);
+        g.pose().scale(1.4f * pulse, 1.4f * pulse);
+        g.drawString(font, "♥", 0, 0, col, true);
+        g.pose().popMatrix();
+        g.drawString(font, String.valueOf(pop), x + 24, y + 6, col, true);
+        small(g, "인기도", x + 24, y + 17, GRAY, false);
+        if (since < 1200 && popDelta != 0) {
+            int a = (int) (255 * (1 - since / 1200f));
+            String d = popDelta > 0 ? "+" + popDelta : String.valueOf(popDelta);
+            g.drawString(font, d, x + 30 + font.width(String.valueOf(pop)), y + 6 - (int) (since / 120), (Math.max(8, a) << 24) | ((popDelta > 0 ? GREEN : RED) & 0xFFFFFF), true);
+        }
+        // 남은 횟수 점
+        int dx = x + 74;
+        small(g, "오늘", dx, y + 6, FAINT, false);
+        for (int i = 0; i < popMax; i++) {
+            int cx = dx + i * 7, cy = y + 13;
+            g.fill(cx, cy, cx + 5, cy + 5, i < popLeft ? PINK : 0xFF2A2438);
+        }
+        // 버튼
+        int bw = 30, bh = 20, by = y + 4;
+        int ux = x + w - bw * 2 - 8, dxb = x + w - bw - 4;
+        popButton(g, ux, by, bw, bh, "▲", GREEN, 0xFF1A4A28, mx, my, "up");
+        popButton(g, dxb, by, bw, bh, "▼", RED, 0xFF4A1A1E, mx, my, "down");
+    }
+
+    private void popButton(GuiGraphics g, int x, int y, int w, int h, String label, int color, int bg, int mx, int my, String dir) {
+        boolean can = popLeft > 0;
+        boolean hv = can && mx >= x && mx < x + w && my >= y && my < y + h;
+        g.fillGradient(x, y, x + w, y + h, can ? (hv ? mix(bg, color, 0.25f) : bg) : 0xFF1A1E26, 0xFF0A0D18);
+        border(g, x, y, w, h, can ? (hv ? color : mix(color, 0xFF000000, 0.5f)) : 0xFF2A2E38);
+        g.drawString(font, label, x + w / 2 - font.width(label) / 2, y + 6, can ? color : FAINT, true);
+        if (hv) {
+            String tip = dir.equals("up") ? "인기도 올리기" : "인기도 내리기";
+            tips.add(() -> g.setTooltipForNextFrame(font, List.of(Component.literal(tip).getVisualOrderText(),
+                    Component.literal("오늘 " + popLeft + "번 남았어요 · 익명이에요").getVisualOrderText()), mx, my));
+        }
+        if (can) hits.add(new Hit(x, y, w, h, () -> {
+            long now = System.currentTimeMillis();
+            if (now - popClick < 400) return;
+            popClick = now;
+            send("pm_pop|" + target + "|" + dir);
+        }));
     }
 
     private void drawTrade(GuiGraphics g, int x, int y, int w, int h, int mx, int my, float t) {
@@ -250,6 +327,8 @@ public final class PlayerMenuScreen extends Screen {
         g.fill(bx, yy + 3, bx + bw, yy + 9, 0xFF2A1416);
         g.fill(bx, yy + 3, bx + (int) (bw * Math.min(1, hp / (double) maxHp)), yy + 9, 0xFFE0485A);
         small(g, hp + " / " + maxHp, bx + bw / 2, yy + 4, TEXT, true);
+        yy += 16;
+        row(g, x, yy, w, "인기도", "♥ " + pop, pop > 0 ? PINK : pop < 0 ? 0xFF8A8494 : GRAY);
         yy += 16;
         row(g, x, yy, w, "마을", village.isEmpty() ? "없음" : village, village.isEmpty() ? FAINT : GOLD);
         yy += 16;
