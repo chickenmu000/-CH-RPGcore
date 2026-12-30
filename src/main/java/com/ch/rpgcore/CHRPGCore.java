@@ -86,8 +86,6 @@ public final class CHRPGCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(equipListener, this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.listener.BindConfirmGui.Listen(this, equipListener), this);
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
-        modGuard = new com.ch.rpgcore.net.ModGuard(this);
-        getServer().getPluginManager().registerEvents(modGuard, this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillGuiListener(this), this);
         getServer().getPluginManager().registerEvents(new com.ch.rpgcore.skill.SummonDamageListener(this), this);
@@ -216,8 +214,6 @@ public final class CHRPGCore extends JavaPlugin {
     public StatManager stats() { return stats; }
     public ItemTemplates templates() { return templates; }
     public ClientChannel clientChannel() { return clientChannel; }
-    private com.ch.rpgcore.net.ModGuard modGuard;
-    public com.ch.rpgcore.net.ModGuard modGuard() { return modGuard; }
     private com.ch.rpgcore.hook.MoneyHook money;
     public String channelName() { return channelName; }
     public SkillManager skills() { return skills; }

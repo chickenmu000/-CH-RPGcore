@@ -1,5 +1,5 @@
 name: CH-RPGcore
-version: '1.31.0'
+version: '1.30.0'
 main: com.ch.rpgcore.CHRPGCore
 api-version: '1.21'
 softdepend: [MythicMobs, Vault, CH-Play, PlaceholderAPI]
@@ -88,9 +88,6 @@ commands:
     permission: chrpg.admin
     usage: /칭호관리 [추가|설명|삭제|지급|회수|모두|목록|리로드]
 permissions:
-  chrpg.modguard.bypass:
-    description: 모드 검사 안 함
-    default: op
   chrpg.admin:
     description: CH-RPGcore 관리자 권한
     default: op

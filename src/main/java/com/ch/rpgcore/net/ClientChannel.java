@@ -47,7 +47,7 @@ public final class ClientChannel implements PluginMessageListener {
         String text = decode(message);
         if (text == null) return;
 
-        if (!text.startsWith("hello") && !text.startsWith("cast|") && !text.startsWith("mods|")) {
+        if (!text.startsWith("hello") && !text.startsWith("cast|")) {
             long now = System.currentTimeMillis();
             Long prev = last.get(player.getUniqueId());
             if (prev != null && now - prev < 250) return; // 연타 방지
@@ -56,11 +56,6 @@ public final class ClientChannel implements PluginMessageListener {
 
         // 모드에서 온 메시지면 모드 사용자로 등록 (채널 등록을 Paper 가 놓친 경우 대비)
         markModded(player);
-
-        if (text.startsWith("mods|")) {
-            if (plugin.modGuard() != null) plugin.modGuard().handle(player, text);
-            return;
-        }
 
         if (text.startsWith("hello")) {
             Bukkit.getScheduler().runTask(plugin, () -> {
@@ -169,7 +164,7 @@ public final class ClientChannel implements PluginMessageListener {
             if ((b & 0x80) == 0) break;
             shift += 7;
         }
-        if (len < 0 || len > 8192 || pos + len > bytes.length) return null;
+        if (len < 0 || len > 256 || pos + len > bytes.length) return null;
         return new String(bytes, pos, len, StandardCharsets.UTF_8);
     }
 }

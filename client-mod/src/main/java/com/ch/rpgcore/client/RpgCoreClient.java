@@ -41,7 +41,6 @@ public final class RpgCoreClient implements ClientModInitializer {
     private static boolean helloSent = false;
     private static long helloAt = 0;
     private static int helloTries = 0;
-    private static boolean modsSent = false;
 
     @Override
     public void onInitializeClient() {
@@ -54,7 +53,6 @@ public final class RpgCoreClient implements ClientModInitializer {
             ClientState.reset();
             helloSent = false;
             helloTries = 0;
-            modsSent = false;
             BuskingHud.state = null;
             ChatModeHud.reset();
         });
@@ -205,18 +203,6 @@ public final class RpgCoreClient implements ClientModInitializer {
             helloSent = true;
             helloAt = now;
             helloTries++;
-        }
-        // 모드 검사용: 깔린 모드 목록을 서버에 한 번 보내요
-        if (mc.player != null && serverReady() && helloSent && !modsSent) {
-            modsSent = true;
-            StringBuilder sb = new StringBuilder("mods|");
-            boolean first = true;
-            for (net.fabricmc.loader.api.ModContainer m : net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods()) {
-                if (!first) sb.append(',');
-                sb.append(m.getMetadata().getId());
-                first = false;
-            }
-            send(sb.toString());
         }
 
         if (!ClientState.skillMode) {
