@@ -62,7 +62,23 @@ public final class EquipmentGuiListener implements Listener {
         if (e.getView().getTopInventory().getHolder() instanceof EquipmentGui) e.setCancelled(true);
     }
 
+    /** 레이드 월드 등에서는 장비를 바꿀 수 없어요 (config equip-lock-worlds) */
+    private boolean locked(Player p) {
+        java.util.List<String> l = plugin.getConfig().isSet("equip-lock-worlds")
+                ? plugin.getConfig().getStringList("equip-lock-worlds") : java.util.List.of("raid");
+        String w = p.getWorld().getName();
+        for (String n : l) {
+            if (n.equalsIgnoreCase(w)) {
+                plugin.actionBar(p, "&c레이드 월드에서는 장비를 바꿀 수 없어요.");
+                p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.2f, 1f);
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void unequip(Player p, EquipmentGui gui, EquipSlot slot) {
+        if (locked(p)) return;
         UUID id = p.getUniqueId();
         ItemStack item = plugin.equipment().get(id, slot);
         if (item == null) return;
@@ -84,6 +100,7 @@ public final class EquipmentGuiListener implements Listener {
 
     /** 확인 창에서 '확인' 을 누른 뒤: 귀속하고 바로 장착 */
     public void confirmBind(Player p, int invSlot, ItemStack expected) {
+        if (locked(p)) return;
         PlayerInventory inv = p.getInventory();
         ItemStack now = inv.getItem(invSlot);
         if (now == null || !now.isSimilar(expected)) {
@@ -99,6 +116,7 @@ public final class EquipmentGuiListener implements Listener {
     }
 
     private void equip(Player p, EquipmentGui gui, PlayerInventory inv, int invSlot) {
+        if (locked(p)) return;
         ItemStack clicked = inv.getItem(invSlot);
         if (clicked == null || clicked.getType().isAir()) return;
         ItemType type = RpgItems.getType(clicked);

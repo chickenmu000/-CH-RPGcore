@@ -31,6 +31,10 @@ caps:
 equipment-worlds:
   - raid
 
+# 장비를 끼거나 뺄 수 없는 월드 (레이드 중 직업 · 장비 바꾸기 막기)
+equip-lock-worlds:
+  - raid
+
 # 전투 모드(` 키)를 켤 수 있는 월드
 combat-worlds:
   - world
