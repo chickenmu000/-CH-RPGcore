@@ -18,6 +18,8 @@ import java.util.List;
  *  서버: vg|열기|이름|이장|인원|최대|크기|공개|주간♥|누적♥|내 직책|내 관리권한|방문자 권한|주민 행|직책 행 · vg_msg|글 · vg_close
  *  클라: vg_role|uuid|직책|일수 · vg_kick|uuid · vg_transfer|uuid · vg_open · vg_visitor|권한 · vg_rp|직책|권한 · vg_rd|직책|관리권한
  *        vg_rname|직책|이름 · vg_rdefault|직책 · vg_spawn · vg_go · vg_invite|닉 · vg_rename|이름 · vg_leave · vg_close
+ *        vg_up|SIZE/MEMBERS · vg_deco|color/message/effect/time|값
+ *  발전 탭 (15~): 땅단계|땅최대|지금|다음|돈|재료 · 인원단계|인원최대|지금|다음|돈|재료 · 내돈|단계합|해금|이름색|입장글|효과|시간|색목록|효과목록|시간목록
  */
 public final class VillageScreen extends Screen {
 
@@ -36,7 +38,7 @@ public final class VillageScreen extends Screen {
     private static final int PINK = 0xFFFF8FB8;
     private static final String L = "¦", F = "¤";
     private static final int W = 470, H = 272;
-    private static final String[] TABS = {"주민", "직책", "설정"};
+    private static final String[] TABS = {"주민", "직책", "설정", "발전"};
     private static final String[] PERMS = {"BUILD", "CONTAINER", "DOOR", "STATION", "FOODBOX"};
     private static final String[] PERM_KO = {"건축", "상자", "문 · 버튼", "작업장 · 펠", "음식통"};
     private static final String[] DUTIES = {"INVITE", "KICK", "ROLES", "SETTINGS"};
@@ -50,6 +52,19 @@ public final class VillageScreen extends Screen {
     record Member(String id, String name, String role, String roleName, int color, boolean online, long partLeft) {}
 
     record Role(String id, String name, String base, int count, int perms, int duties, ItemStack icon, int color) {}
+
+    record Cost(ItemStack icon, String name, int need, int have) {}
+
+    record Up(int lv, int max, int cur, int next, long money, List<Cost> items) {}
+
+    private final Up[] ups = new Up[2];
+    private long myMoney = -1;
+    private int total;
+    private int[] unlock = {2, 4, 6, 8};
+    private String nameColor = "", enterMsg = "", enterFx = "", timeLock = "";
+    private final List<String[]> colorList = new ArrayList<>(), fxList = new ArrayList<>(), timeList = new ArrayList<>();
+    private long upFlash;
+    private EditBox msgBox;
 
     private String vname = "", chief = "", size = "", myRole = "MEMBER";
     private int people, max, weekLikes, likes, myDuties, visitor;
@@ -131,6 +146,35 @@ public final class VillageScreen extends Screen {
                     int color = f.length > 7 ? colorOf(f[7]) : TEXT;
                     s.roles.add(new Role(f[0], f[1], f[2], (int) num(f[3]), (int) num(f[4]), (int) num(f[5]), ClientState.itemOf(f[6]).copy(), color));
                 }
+                for (int k = 0; k < 2; k++) {
+                    int b = 15 + k * 6;
+                    List<Cost> cs = new ArrayList<>();
+                    if (!get(p, b + 5).isEmpty()) for (String r : get(p, b + 5).split(L, -1)) {
+                        String[] f = r.split(F, -1);
+                        if (f.length < 4) continue;
+                        cs.add(new Cost(ClientState.itemOf(f[0]).copy(), f[1], (int) num(f[2]), (int) num(f[3])));
+                    }
+                    Up old = s.ups[k];
+                    Up nu = new Up((int) num(get(p, b)), (int) num(get(p, b + 1)), (int) num(get(p, b + 2)), (int) num(get(p, b + 3)), num(get(p, b + 4)), cs);
+                    if (old != null && nu.lv() > old.lv()) s.upFlash = System.currentTimeMillis();
+                    s.ups[k] = nu;
+                }
+                s.myMoney = get(p, 27).isEmpty() ? -1 : num(get(p, 27));
+                s.total = (int) num(get(p, 28));
+                String[] ul = get(p, 29).split(",");
+                for (int k = 0; k < 4 && k < ul.length; k++) s.unlock[k] = (int) num(ul[k]);
+                s.nameColor = get(p, 30);
+                s.enterMsg = get(p, 31);
+                s.enterFx = get(p, 32);
+                s.timeLock = get(p, 33);
+                List<List<String[]>> lists = List.of(s.colorList, s.fxList, s.timeList);
+                for (int k = 0; k < 3; k++) {
+                    lists.get(k).clear();
+                    if (!get(p, 34 + k).isEmpty()) for (String r : get(p, 34 + k).split(L, -1)) {
+                        String[] f = r.split(F, -1);
+                        if (f.length >= 2) lists.get(k).add(f);
+                    }
+                }
                 boolean found = false;
                 for (Member m : s.members) if (m.id().equals(s.selMember)) found = true;
                 if (!found) s.selMember = null;
@@ -171,6 +215,7 @@ public final class VillageScreen extends Screen {
         roleNameBox = box(roleNameBox, x + 200, y + 50, 120, "새 이름 (비우면 기본)", 8);
         nameBox = box(nameBox, x + 20, y + 200, 140, "새 마을 이름", 16);
         inviteBox = box(inviteBox, x + 20, y + 236, 140, "초대할 닉네임", 16);
+        msgBox = box(msgBox, x + 260, y + 140, 120, "입장 글 (30자)", 30);
         applyTab();
     }
 
@@ -189,6 +234,7 @@ public final class VillageScreen extends Screen {
         roleNameBox.visible = tab == 1 && myRole.equals("CHIEF") && !"CHIEF".equals(selRole);
         nameBox.visible = tab == 2 && duty(3);
         inviteBox.visible = tab == 2 && duty(0);
+        msgBox.visible = tab == 3 && duty(3) && total >= unlock[1];
     }
 
     @Override
@@ -214,7 +260,7 @@ public final class VillageScreen extends Screen {
         g.fill(x + 6, y + 6, x + W - 6, y + 22, HEAD);
         border(g, x + 6, y + 6, W - 12, 16, LINE);
         leaf(g, x + 11, y + 9);
-        g.drawString(font, vname, x + 24, y + 10, TEXT, true);
+        g.drawString(font, vname, x + 24, y + 10, nameColor.isEmpty() ? TEXT : colorOf(nameColor), true);
         String info = "인원 " + people + "/" + max + "  ·  " + size + "  ·  ";
         String hearts = "♥ " + weekLikes + " (누적 " + likes + ")";
         int iw = font.width(info) + font.width(hearts);
@@ -244,7 +290,8 @@ public final class VillageScreen extends Screen {
         switch (tab) {
             case 0 -> renderMembers(g, x, y, mx, my);
             case 1 -> renderRoles(g, x, y, mx, my, pt);
-            default -> renderSettings(g, x, y, mx, my, pt);
+            case 2 -> renderSettings(g, x, y, mx, my, pt);
+            default -> renderUpgrade(g, x, y, mx, my, pt);
         }
         if (!toast.isEmpty() && System.currentTimeMillis() - toastAt < 2800) {
             int tw2 = font.width(toast) + 16;
@@ -469,6 +516,175 @@ public final class VillageScreen extends Screen {
         else small(g, "마을 삭제는 /마을 삭제 (두 번 입력)", rx + 8, ly + lh - 12, GRAY);
     }
 
+    // ---------------- 발전
+
+    private static final String[] UP_ID = {"SIZE", "MEMBERS"};
+    private static final String[] UP_KO = {"땅 넓히기", "인원 늘리기"};
+
+    private static String money(long v) {
+        return java.text.NumberFormat.getIntegerInstance(java.util.Locale.KOREA).format(v);
+    }
+
+    private void renderUpgrade(GuiGraphics g, int x, int y, int mx, int my, float pt) {
+        boolean set = duty(3);
+        int lx = x + 8, ly = y + 46, lw = 222, ch = (H - 54 - 6) / 2;
+        long since = System.currentTimeMillis() - upFlash;
+        for (int k = 0; k < 2; k++) {
+            Up u = ups[k];
+            int cy = ly + k * (ch + 6);
+            g.fill(lx, cy, lx + lw, cy + ch, PANEL);
+            border(g, lx, cy, lw, ch, since < 1200 ? mix(GOLD, LINE, since / 1200f) : LINE);
+            if (u == null) continue;
+            // 아이콘
+            ItemStack icon = new ItemStack(k == 0 ? net.minecraft.world.item.Items.GRASS_BLOCK : net.minecraft.world.item.Items.PLAYER_HEAD);
+            g.pose().pushMatrix();
+            g.pose().translate(lx + 8, cy + 8);
+            g.pose().scale(1.5f, 1.5f);
+            g.renderItem(icon, 0, 0);
+            g.pose().popMatrix();
+            g.drawString(font, UP_KO[k], lx + 36, cy + 7, TEXT, true);
+            // 단계 점
+            for (int i = 0; i < u.max(); i++) {
+                int px = lx + 36 + i * 9, py = cy + 19;
+                g.fill(px, py, px + 7, py + 5, i < u.lv() ? ACCENT : 0xFF2C3442);
+            }
+            small(g, u.lv() + "/" + u.max() + "단계", lx + 38 + u.max() * 9, cy + 19, GRAY);
+            String cur = k == 0 ? u.cur() + "x" + u.cur() : u.cur() + "명";
+            String nxt = u.next() <= 0 ? "" : k == 0 ? u.next() + "x" + u.next() : u.next() + "명";
+            String line = u.next() <= 0 ? cur + "  (최대)" : cur + "  →  " + nxt;
+            g.drawString(font, line, lx + lw - 8 - font.width(line), cy + 7, u.next() <= 0 ? ACCENT : GOLD, false);
+            if (u.next() <= 0) {
+                centered(g, "✦ 최대 단계예요 ✦", lx + lw / 2, cy + ch / 2 + 4, ACCENT);
+                continue;
+            }
+            // 비용
+            int ry = cy + 30;
+            boolean ok = true;
+            if (u.money() > 0) {
+                boolean has = myMoney >= u.money();
+                ok &= has;
+                g.fill(lx + 6, ry, lx + lw - 6, ry + 13, 0x44000000);
+                g.drawString(font, "돈", lx + 10, ry + 3, GRAY, false);
+                String m = money(u.money()) + "원" + (myMoney >= 0 ? "  (" + money(myMoney) + ")" : "");
+                g.drawString(font, m, lx + lw - 10 - font.width(m), ry + 3, has ? GOLD : RED, false);
+                ry += 15;
+            }
+            for (Cost c : u.items()) {
+                boolean has = c.have() >= c.need();
+                ok &= has;
+                g.fill(lx + 6, ry, lx + lw - 6, ry + 13, 0x44000000);
+                g.pose().pushMatrix();
+                g.pose().translate(lx + 8, ry - 1);
+                g.pose().scale(0.8f, 0.8f);
+                g.renderItem(c.icon(), 0, 0);
+                g.pose().popMatrix();
+                g.drawString(font, clip(c.name(), 110), lx + 24, ry + 3, TEXT, false);
+                String hv = c.have() + " / " + c.need();
+                g.drawString(font, hv, lx + lw - 10 - font.width(hv), ry + 3, has ? ACCENT : RED, false);
+                ry += 15;
+            }
+            String id = UP_ID[k];
+            int by = cy + ch - 20;
+            if (!set) small(g, "'마을 설정' 권한이 있어야 해요", lx + 8, by + 6, GRAY);
+            else button(g, lx + 6, by, lw - 12, 16, ok ? "업그레이드 (두 번 눌러요)" : "재료가 모자라요", ok ? ACCENT : RED, mx, my,
+                    ok ? () -> send("vg_up|" + id) : null);
+        }
+
+        // ---- 꾸미기
+        int rx = lx + lw + 8, rw = x + W - 8 - rx, rh = H - 54;
+        g.fill(rx, ly, rx + rw, ly + rh, PANEL);
+        border(g, rx, ly, rw, rh, LINE);
+        g.drawString(font, "마을 꾸미기", rx + 8, ly + 7, PINK, true);
+        String ts = "단계 합 " + total;
+        g.drawString(font, ts, rx + rw - 8 - font.width(ts), ly + 7, GOLD, false);
+        // 진행 막대 (0~8)
+        int bx = rx + 8, bw = rw - 16, barY = ly + 20, maxT = Math.max(1, unlock[3]);
+        g.fill(bx, barY, bx + bw, barY + 4, 0xFF2C3442);
+        g.fill(bx, barY, bx + (int) (bw * Math.min(1, total / (double) maxT)), barY + 4, PINK);
+        for (int u2 : unlock) {
+            int px = bx + (int) (bw * Math.min(1, u2 / (double) maxT)) - 1;
+            g.fill(px, barY - 1, px + 2, barY + 5, total >= u2 ? TEXT : 0xFF5A6270);
+        }
+        int cy = ly + 30;
+        // 이름 색
+        cy = decoHead(g, rx, cy, rw, "이름 색", 0);
+        if (total >= unlock[0]) {
+            int sw = Math.min(14, (rw - 16 - 30) / Math.max(1, colorList.size()) - 2);
+            int sx = rx + 8;
+            for (String[] c : colorList) {
+                int col = colorOf(c[0]);
+                boolean on = c[0].equals(nameColor);
+                boolean hv = set && mx >= sx && mx < sx + sw && my >= cy && my < cy + 14;
+                g.fill(sx, cy, sx + sw, cy + 14, col);
+                border(g, sx, cy, sw, 14, on ? TEXT : hv ? GRAY : 0xFF0A0D12);
+                if (on) border(g, sx + 1, cy + 1, sw - 2, 12, 0xFF000000);
+                if (hv) tips.add(() -> g.setTooltipForNextFrame(font, List.of(Component.literal(c[1]).getVisualOrderText()), mx, my));
+                String key = c[0];
+                if (set) hits.add(new Hit(sx, cy, sw, 14, () -> send("vg_deco|color|" + key)));
+                sx += sw + 2;
+            }
+            button(g, rx + rw - 36, cy, 28, 14, "끄기", GRAY, mx, my, set && !nameColor.isEmpty() ? () -> send("vg_deco|color|") : null);
+            cy += 20;
+        }
+        // 입장 글
+        cy = decoHead(g, rx, cy, rw, "입장 글", 1);
+        if (total >= unlock[1]) {
+            if (set) {
+                msgBox.setX(rx + 8);
+                msgBox.setY(cy);
+                msgBox.setWidth(rw - 70);
+                msgBox.render(g, mx, my, pt);
+                button(g, rx + rw - 58, cy, 50, 14, "저장", ACCENT, mx, my, () -> send("vg_deco|message|" + msgBox.getValue().replace("|", " ")));
+                cy += 16;
+            }
+            small(g, enterMsg.isEmpty() ? "지금: 없음" : "지금: " + strip(enterMsg), rx + 8, cy + 1, GRAY);
+            cy += 10;
+        }
+        // 입장 효과
+        cy = decoHead(g, rx, cy, rw, "입장 효과", 2);
+        if (total >= unlock[2]) {
+            cy = choiceRow(g, rx, cy, rw, fxList, enterFx, "effect", set, mx, my);
+        }
+        // 시간 고정
+        cy = decoHead(g, rx, cy, rw, "시간 고정", 3);
+        if (total >= unlock[3]) {
+            choiceRow(g, rx, cy, rw, timeList, timeLock, "time", set, mx, my);
+        }
+    }
+
+    /** 꾸미기 제목 줄. 잠겼으면 자물쇠 */
+    private int decoHead(GuiGraphics g, int rx, int cy, int rw, String title, int i) {
+        boolean open = total >= unlock[i];
+        g.drawString(font, (open ? "" : "[잠김] ") + title, rx + 8, cy, open ? TEXT : 0xFF6A7380, false);
+        if (!open) {
+            String need = "단계 합 " + unlock[i] + "에 열려요";
+            small(g, need, rx + rw - 8 - (int) (font.width(need) * 0.5f), cy + 2, 0xFF6A7380);
+            return cy + 14;
+        }
+        return cy + 11;
+    }
+
+    private int choiceRow(GuiGraphics g, int rx, int cy, int rw, List<String[]> list, String cur, String kind, boolean set, int mx, int my) {
+        int n = list.size() + 1;
+        int bw = (rw - 16 - (n - 1) * 3) / n;
+        int bx = rx + 8;
+        for (String[] c : list) {
+            boolean on = c[0].equals(cur);
+            String key = c[0];
+            button(g, bx, cy, bw, 14, (on ? "✔ " : "") + c[1], on ? ACCENT : TEXT, mx, my, set && !on ? () -> send("vg_deco|" + kind + "|" + key) : null);
+            bx += bw + 3;
+        }
+        button(g, bx, cy, bw, 14, cur.isEmpty() ? "✔ 끄기" : "끄기", cur.isEmpty() ? ACCENT : GRAY, mx, my, set && !cur.isEmpty() ? () -> send("vg_deco|" + kind + "|") : null);
+        return cy + 20;
+    }
+
+    private static int mix(int a, int b, float k) {
+        k = Math.max(0, Math.min(1, k));
+        int ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+        int br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+        return 0xFF000000 | ((int) (ar + (br - ar) * k) << 16) | ((int) (ag + (bg - ag) * k) << 8) | (int) (ab + (bb - ab) * k);
+    }
+
     // ------------------------------------------------------------------ 조각
 
     private static String left(long minutes) {
@@ -533,7 +749,7 @@ public final class VillageScreen extends Screen {
         for (Hit h : new ArrayList<>(hits)) {
             if (h.in(mx, my)) {
                 h.action().run();
-                for (EditBox b : new EditBox[]{daysBox, roleNameBox, nameBox, inviteBox}) if (b != null) b.setFocused(false);
+                for (EditBox b : new EditBox[]{daysBox, roleNameBox, nameBox, inviteBox, msgBox}) if (b != null) b.setFocused(false);
                 return true;
             }
         }
