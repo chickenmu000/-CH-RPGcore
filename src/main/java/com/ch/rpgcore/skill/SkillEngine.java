@@ -178,6 +178,7 @@ public final class SkillEngine {
         announceCast(p);
         sendCooldown(p, slot, cd, cd);
         if (slot == 6) playAttackMotion(p, job);
+        else com.ch.rpgcore.api.ActionHook.fire(p, "skill");
     }
 
     /** 좌클릭 평타 모션: 근처 모드 사용자에게 (나 포함, 3인칭에서 보여요) */
