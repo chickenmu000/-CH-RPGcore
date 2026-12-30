@@ -146,3 +146,65 @@ overbalance:
   per-point: 5
   max: 50
   tiers: [도전자, 숙련자, 장인, 초월자]
+
+# 모드 검사: 치킨월드 클라 모드가 보낸 모드 목록을 확인해요.
+#  - 모드 없이(또는 옛 모드로) 접속하면 timeout-seconds 뒤에 내보내요.
+#  - allowed 에 없는 모드가 하나라도 있으면 내보내요. (콘솔에 모드 아이디가 찍혀요 → 허용하려면 여기에 추가)
+#  - OP 와 chrpg.modguard.bypass 권한은 검사하지 않아요.
+mod-guard:
+  enabled: true
+  op-bypass: true
+  timeout-seconds: 20
+  allowed-prefixes: ["fabric-", "fabric_"]
+  allowed:
+    - "ch_rpgcore_client"
+    - "com_electronwill_night-config_core"
+    - "com_electronwill_night-config_toml"
+    - "com_github_jdiemke_delaunay-triangulator_delaunaytriangulator"
+    - "emotecraft"
+    - "entityculling"
+    - "fabric"
+    - "fabricloader"
+    - "forgeconfigapiport"
+    - "indium"
+    - "io_github_douira_glsl-transformer"
+    - "iris"
+    - "java"
+    - "koreanpatch"
+    - "lambdynlights"
+    - "lambdynlights_api"
+    - "lambdynlights_runtime"
+    - "midnightlib"
+    - "minecraft"
+    - "mixinextras"
+    - "modmenu"
+    - "net_raphimc_noteblocklib"
+    - "online_emotes"
+    - "org_anarres_jcpp"
+    - "org_antlr_antlr4-runtime"
+    - "org_redlance_mochafloats_lexer"
+    - "org_redlance_mochafloats_parser"
+    - "org_redlance_mochafloats_runtime"
+    - "org_redlance_platformtools_common"
+    - "org_redlance_platformtools_referer"
+    - "placeholder-api"
+    - "player_animation_library"
+    - "pride"
+    - "sodium"
+    - "spruceui"
+    - "talkingheads"
+    - "transition"
+    - "translationfallbacks"
+    - "trender"
+    - "voicechat"
+    - "voicechat_api"
+    - "wakes"
+    - "yumi-commons-collections"
+    - "yumi-commons-core"
+    - "yumi-commons-event"
+    - "yumi_commons_collections"
+    - "yumi_commons_core"
+    - "yumi_commons_event"
+    - "yumi_mc_core"
+  kick-no-mod: "&c치킨월드 런처로 접속해 주세요!\n\n&7치킨월드 전용 모드가 없거나 오래된 버전이에요.\n&7치킨월드 런처를 실행해서 플레이를 눌러 주세요."
+  kick-bad-mod: "&c허용되지 않은 모드가 있어요!\n\n&f{mods}\n\n&7mods 폴더에서 이 모드를 지우거나, 치킨월드 런처로 접속해 주세요."
