@@ -172,6 +172,7 @@ public final class ClientState {
                 case "fs", "fs_items", "fs_gold", "fs_msg" -> FurnitureScreen.handle(p);
                 case "idb", "idb_items", "idb_msg" -> ItemDbScreen.handle(p);
                 case "ah", "ah_list", "ah_mine", "ah_msg" -> AuctionScreen.handle(p);
+                case "br", "br_msg" -> BreedScreen.handle(p);
                 case "ts", "ts_msg" -> ToolSkinScreen.handle(p);
                 case "shop_gone" -> ShopScreen.gone();
                 case "ench" -> EnchantScreen.show(p);
