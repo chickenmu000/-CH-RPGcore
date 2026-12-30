@@ -4,5 +4,8 @@
   "key.chrpg.skills": "스킬창 열기",
   "key.chrpg.skill_mode": "스킬 모드 켜기/끄기",
   "key.chrpg.skill_r": "스킬 R칸 (스킬 모드)",
-  "key.chrpg.busking": "버스킹 메뉴 (박수 · 팁)"
+  "key.chrpg.busking": "버스킹 메뉴 (박수 · 팁)",
+  "key.chrpg.pal": "펠 보관함 열기",
+  "key.chrpg.village": "마을 메뉴 열기",
+  "key.chrpg.chat_mode": "채팅 모드 바꾸기 (마을 → 파티 → 전체)"
 }

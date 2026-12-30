@@ -35,6 +35,9 @@ public final class RpgCoreClient implements ClientModInitializer {
     private static KeyMapping skillModeKey;
     private static KeyMapping skillRKey;
     private static KeyMapping buskingKey;
+    private static KeyMapping palKey;
+    private static KeyMapping villageKey;
+    private static KeyMapping chatModeKey;
     private static boolean helloSent = false;
     private static long helloAt = 0;
     private static int helloTries = 0;
@@ -51,6 +54,7 @@ public final class RpgCoreClient implements ClientModInitializer {
             helloSent = false;
             helloTries = 0;
             BuskingHud.state = null;
+            ChatModeHud.reset();
         });
 
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -67,6 +71,13 @@ public final class RpgCoreClient implements ClientModInitializer {
         buskingKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.chrpg.busking", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 
+        palKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.chrpg.pal", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, category));
+        villageKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.chrpg.village", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, category));
+        chatModeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.chrpg.chat_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_PERIOD, category));
+
         // 스킬 모드에서는 1~4, F, 좌·우클릭을 기본 처리보다 먼저 가로채요
         ClientTickEvents.START_CLIENT_TICK.register(RpgCoreClient::onStartTick);
         ClientTickEvents.END_CLIENT_TICK.register(RpgCoreClient::onEndTick);
@@ -79,6 +90,7 @@ public final class RpgCoreClient implements ClientModInitializer {
         InfoHud.register();
         BuffHud.register();
         BuskingHud.register();
+        ChatModeHud.register();
         RaidCutscene.register();
         AttackMotions.init();
         ZoneBanner.register();
@@ -198,6 +210,15 @@ public final class RpgCoreClient implements ClientModInitializer {
             while (skillRKey.consumeClick()) { /* 스킬 모드가 아닐 때는 무시 */ }
         }
 
+        while (palKey.consumeClick()) {
+            if (mc.player != null && mc.screen == null && serverReady()) mc.player.connection.sendCommand("펠");
+        }
+        while (villageKey.consumeClick()) {
+            if (mc.player != null && mc.screen == null && serverReady()) mc.player.connection.sendCommand("마을");
+        }
+        while (chatModeKey.consumeClick()) {
+            if (mc.player != null && mc.screen == null && serverReady()) mc.player.connection.sendCommand("채팅모드 다음");
+        }
         while (buskingKey.consumeClick()) {
             if (mc.player != null && mc.screen == null && BuskingHud.state != null) BuskingScreen.open();
         }
@@ -223,6 +244,11 @@ public final class RpgCoreClient implements ClientModInitializer {
             // 켜고 끄는 건 서버가 정해요 (무기 쥐여주기·인벤토리 잠금) -> 답장 mode|0/1
             send("mode_toggle");
         }
+    }
+
+    public static String chatKeyName() {
+        String s = chatModeKey == null ? "." : chatModeKey.getTranslatedKeyMessage().getString();
+        return s.length() > 4 ? s.substring(0, 4) : s;
     }
 
     public static String buskingKeyName() {

@@ -4,5 +4,8 @@
   "key.chrpg.skills": "Open Skills",
   "key.chrpg.skill_mode": "Toggle Skill Mode",
   "key.chrpg.skill_r": "Skill R Slot (skill mode)",
-  "key.chrpg.busking": "Busking Menu"
+  "key.chrpg.busking": "Busking Menu",
+  "key.chrpg.pal": "Open Pal Box",
+  "key.chrpg.village": "Open Village Menu",
+  "key.chrpg.chat_mode": "Cycle Chat Mode"
 }
