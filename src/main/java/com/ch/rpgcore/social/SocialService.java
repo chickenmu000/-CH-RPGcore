@@ -332,6 +332,27 @@ public final class SocialService implements Listener, TabExecutor {
     }
 
     /** 별명 검사. 문제 없으면 null */
+    /** 외부(CH-Discord 입장 등록)용: 별명 규칙 검사. 문제 없으면 null, 있으면 &색 메시지 */
+    public String validateNick(String n, UUID self) {
+        return checkNick(n == null ? "" : n.trim(), self);
+    }
+
+    /** 외부(CH-Discord 입장 등록)용: 별명 넣기 (서버 스레드). 성공하면 null, 아니면 메시지 */
+    public String setNick(UUID id, String name, String nick) {
+        String err = checkNick(nick == null ? "" : nick.trim(), id);
+        if (err != null) return err;
+        Data d = data(id);
+        String old = d.nick;
+        d.nick = nick.trim();
+        if (name != null && !name.isEmpty()) d.name = name;
+        save();
+        Player p = Bukkit.getPlayer(id);
+        if (p != null) applyListName(p);
+        if (!old.equals(d.nick))
+            sendDiscord("📝 " + md(name == null ? id.toString() : name) + " 입장 등록 별명: " + (old.isEmpty() ? "(없음)" : md(old)) + " → **" + md(d.nick) + "**", "nick");
+        return null;
+    }
+
     private String checkNick(String n, UUID self) {
         int min = cfg("nickname").getInt("min", 2), max = cfg("nickname").getInt("max", 8);
         if (!HANGUL.matcher(n).matches()) return "&c별명은 한글만 쓸 수 있어요. &7(띄어쓰기 · 숫자 · 영어 · 특수문자 X, 완성된 글자만)";
