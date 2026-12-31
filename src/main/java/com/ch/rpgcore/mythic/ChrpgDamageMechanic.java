@@ -25,6 +25,7 @@ import java.io.File;
  *
  * 옵션
  *   ratio (r)   이 타의 비율 %          기본 100
+ *   mul   (m)   비율에 곱하기            기본 1 (예: ratio=<skill.damage>;mul=1.5)
  *   stat  (s)   공격력 / 마력 / auto     기본 auto = 스킬의 피해 기준 (/스킬설정 기준), "무기" 면 무기 종류
  *   base  (b)   기본피해                 기본 = 스킬창 스킬의 기본피해 (없으면 0)
  *
@@ -35,6 +36,7 @@ import java.io.File;
 public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntitySkill {
 
     private final io.lumine.mythic.api.skills.placeholders.PlaceholderDouble ratio;
+    private final double mul;
     private final String statOption;
     private final double baseOption;
     /** 어느 스킬의 피해인지 (직업 스킬 id). 강화 단계·기준 스탯을 그 스킬에서 가져와요 */
@@ -50,6 +52,7 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
         super(manager, file, line, mlc);
         // 스킬 파라미터도 돼요: ratio=<skill.damage>, sk=<skill.sk>
         this.ratio = mlc.getPlaceholderDouble(new String[]{"ratio", "r", "percent"}, 100);
+        this.mul = mlc.getDouble(new String[]{"mul", "m"}, 1);
         this.statOption = mlc.getString(new String[]{"stat", "s"}, "auto");
         this.baseOption = mlc.getDouble(new String[]{"base", "b"}, -1);
         this.skillOption = mlc.getPlaceholderString(new String[]{"sk", "skill"}, "");
@@ -71,7 +74,7 @@ public class ChrpgDamageMechanic extends SkillMechanic implements ITargetedEntit
         if (!(targetEntity instanceof LivingEntity living) || targetEntity instanceof Player) return SkillResult.SUCCESS;
 
         String skId = skillOption.get(data, target);
-        double ratio = this.ratio.get(data, target);
+        double ratio = this.ratio.get(data, target) * mul;
         Skill last = skId != null && !skId.isBlank() && !skId.startsWith("<") ? core.skills().get(skId) : null;
         if (last == null) last = core.skillEngine().lastCast(player);
         Stat stat = Stat.parse(statOption);

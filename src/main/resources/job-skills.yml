@@ -809,5 +809,132 @@ skills:
   upgrade-cooldown: 0
   trigger: timer:10
   rev: 4
+- id: bow_blasting_combo
+  name: 폭발 연사
+  kind: 기본공격
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 0.3
+  icon: NETHER_STAR
+  icon-tex: bow_blasting_combo
+  description:
+  - 화살 3발 → 뒤로 구르며 충전 화살, 4단 콤보. 마지막 화살은 땅에서 터지며 적을 띄워요.
+  mythic-skill: CHJ_bow_blasting_combo
+  coefficient: 180
+  upgrade-damage: 5
+  upgrade-cooldown: 0
+  trigger: ''
+  rev: 3
+- id: bow_evasive_shot
+  name: 회피 사격
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 8
+  icon: NETHER_STAR
+  icon-tex: bow_evasive_shot
+  description:
+  - 뒤로 높이 물러나며 공중에서 화살 3번을 쏴요.
+  mythic-skill: CHJ_bow_evasive_shot
+  coefficient: 450
+  upgrade-damage: 14
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: bow_rapid_arrows
+  name: 속사 연격
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 9
+  icon: NETHER_STAR
+  icon-tex: bow_rapid_arrows
+  description:
+  - 뒤로 밀리며 화살 5발을 연사하고, 기를 모아 관통 화살 3발로 적을 밀어내요.
+  mythic-skill: CHJ_bow_rapid_arrows
+  coefficient: 600
+  upgrade-damage: 18
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: bow_volley_of_arrows
+  name: 화살 일제사격
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 10
+  icon: NETHER_STAR
+  icon-tex: bow_volley_of_arrows
+  description:
+  - 앞을 쏴 적을 밀고, 기를 모아 부채꼴 화살 5발로 맞은 적을 기절시켜요. (레이드 보스는 기절 안 해요)
+  mythic-skill: CHJ_bow_volley_of_arrows
+  coefficient: 650
+  upgrade-damage: 20
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: bow_piercing_skyfall
+  name: 하늘 꿰뚫기
+  kind: 일반
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 13
+  icon: NETHER_STAR
+  icon-tex: bow_piercing_skyfall
+  description:
+  - 화살 여러 발을 하늘로 쏜 뒤, 앞으로 꿰뚫는 화살과 함께 쏟아져 내려요.
+  mythic-skill: CHJ_bow_piercing_skyfall
+  coefficient: 850
+  upgrade-damage: 26
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: bow_shot_of_destruction
+  name: 파멸의 화살
+  kind: 궁극기
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 35
+  icon: NETHER_STAR
+  icon-tex: bow_shot_of_destruction
+  description:
+  - 1.5초 기를 모아 땅을 가르는 거대한 화살을 쏴요. 지나간 자리에 바위가 솟아요.
+  mythic-skill: CHJ_bow_shot_of_destruction
+  coefficient: 2950
+  upgrade-damage: 88
+  upgrade-cooldown: 1
+  trigger: ''
+  rev: 3
+- id: bow_ambush
+  name: 매복
+  kind: 패시브
+  scaling: 무기
+  jobs:
+  - 활
+  base-damage: 0
+  cooldown: 0
+  icon: NETHER_STAR
+  icon-tex: bow_ambush
+  description:
+  - 각성 궁수 스킬(폭발 연사 · 회피 사격 · 속사 연격 · 화살 일제사격 · 하늘 꿰뚫기 · 파멸의 화살)로 30초 안에 처음 맞히는 적에게
+    1.5배 피해를 줘요.
+  mythic-skill: Ambush
+  coefficient: 0
+  upgrade-damage: 0
+  upgrade-cooldown: 0
+  trigger: timer:1
+  rev: 3
 removed:
 - sword_smokebomb
