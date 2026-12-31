@@ -209,6 +209,7 @@ public final class ClientState {
                 case "zone" -> ZoneBanner.handle(p);
                 case "raid_msg" -> RaidEntryScreen.message(p);
                 case "raid_result" -> RaidResultScreen.show(p);
+                case "lottery_spin" -> LotteryScreen.show(p);
                 case "raid_close" -> RaidEntryScreen.closeNow();
                 case "raid_hud", "raid_end" -> RaidHud.handle(p);
                 case "party_hud" -> RaidHud.handleParty(p);
