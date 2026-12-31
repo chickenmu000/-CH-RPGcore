@@ -67,6 +67,11 @@ public final class SocialService implements Listener, TabExecutor {
             this.id = id;
             this.display = display;
         }
+
+        /** 보여줄 때: 앞뒤 &f (그림 칭호 · 색 번짐 막기) */
+        public String shown() {
+            return display == null || display.isEmpty() ? "" : "&f" + display + "&f";
+        }
     }
 
     public static final class Data {
@@ -144,8 +149,8 @@ public final class SocialService implements Listener, TabExecutor {
         Title t = titles.get(d.title);
         if (t == null) return "";
         Player on = Bukkit.getPlayer(id);
-        if (on != null) return owns(on, t) ? t.display : "";
-        return t.everyone || d.owned.contains(t.id) ? t.display : "";
+        if (on != null) return owns(on, t) ? t.shown() : "";
+        return t.everyone || d.owned.contains(t.id) ? t.shown() : "";
     }
 
     /** 별명 → UUID (없으면 null) */
@@ -162,7 +167,7 @@ public final class SocialService implements Listener, TabExecutor {
 
     public String titleText(Player p) {
         Title t = title(p);
-        return t == null ? "" : t.display;
+        return t == null ? "" : t.shown();
     }
 
     /** 다른 플러그인(업적 등)에서 칭호 주기. 칭호가 없으면 만들어요. 새로 얻었으면 true */
@@ -179,7 +184,7 @@ public final class SocialService implements Listener, TabExecutor {
         save();
         Player p = Bukkit.getPlayer(id);
         if (fresh && p != null) {
-            msg(p, "&a새 칭호를 얻었어요: " + t.display + " &7(/칭호 에서 달 수 있어요)");
+            msg(p, "&a새 칭호를 얻었어요: " + t.shown() + " &7(/칭호 에서 달 수 있어요)");
             sendDiscord("🏆 " + md(displayName(p)) + " 칭호 획득: " + md(strip(t.display)), "title");
         }
         return fresh;
@@ -213,12 +218,12 @@ public final class SocialService implements Listener, TabExecutor {
                 .append(nick.isEmpty() ? Component.empty() : AMP.deserialize("&7(" + p.getName() + ")"));
         List<String> hover = new ArrayList<>();
         hover.add("&f" + (nick.isEmpty() ? p.getName() : nick + " &7(" + p.getName() + ")"));
-        if (t != null) hover.add("&7칭호: " + t.display + (t.desc.isEmpty() ? "" : " &8- " + t.desc));
+        if (t != null) hover.add("&7칭호: " + t.shown() + (t.desc.isEmpty() ? "" : " &8- " + t.desc));
         Component hv = Component.empty();
         for (int i = 0; i < hover.size(); i++) hv = hv.append(AMP.deserialize((i > 0 ? "\n" : "") + hover.get(i)));
         name = name.hoverEvent(HoverEvent.showText(hv));
 
-        Component prefix = t == null ? Component.empty() : AMP.deserialize(t.display).append(Component.text(" "));
+        Component prefix = t == null ? Component.empty() : AMP.deserialize(t.shown()).append(Component.text(" "));
         Component line = prefix.append(name).append(AMP.deserialize(sep));
         e.renderer((source, displayName, message, viewer) -> line.append(message.colorIfAbsent(NamedTextColor.WHITE)));
 
@@ -253,7 +258,7 @@ public final class SocialService implements Listener, TabExecutor {
         if (!cfg("chat").getBoolean("tab-list", true)) return;
         Title t = title(p);
         String nick = nick(p.getUniqueId());
-        p.playerListName(AMP.deserialize((t == null ? "" : t.display + " ") + "&f" + (nick.isEmpty() ? p.getName() : nick + "&7(" + p.getName() + ")")));
+        p.playerListName(AMP.deserialize((t == null ? "" : t.shown() + " ") + "&f" + (nick.isEmpty() ? p.getName() : nick + "&7(" + p.getName() + ")")));
     }
 
     // ------------------------------------------------------------------ 디스코드
@@ -446,7 +451,7 @@ public final class SocialService implements Listener, TabExecutor {
                 Title t = titles.computeIfAbsent(a[1], k -> new Title(k, ""));
                 t.display = String.join(" ", Arrays.copyOfRange(a, 2, a.length));
                 saveTitles();
-                msg(s, "&a칭호 " + a[1] + " = " + t.display);
+                msg(s, "&a칭호 " + a[1] + " = " + t.shown());
             }
             case "설명" -> {
                 Title t = a.length >= 3 ? titles.get(a[1]) : null;
@@ -485,11 +490,11 @@ public final class SocialService implements Listener, TabExecutor {
                 if (on != null) {
                     applyListName(on);
                     if (sub.equals("지급")) {
-                        msg(on, "&a새 칭호를 얻었어요: " + t.display + " &7(/칭호)");
+                        msg(on, "&a새 칭호를 얻었어요: " + t.shown() + " &7(/칭호)");
                         on.playSound(on.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.2f);
                     }
                 }
-                msg(s, "&a" + a[1] + " 에게 " + t.display + " &a" + sub);
+                msg(s, "&a" + a[1] + " 에게 " + t.shown() + " &a" + sub);
                 sendDiscord("🏷️ " + md(a[1]) + " 칭호 " + sub + ": " + md(strip(t.display)), "title");
             }
             case "모두" -> {
@@ -500,10 +505,10 @@ public final class SocialService implements Listener, TabExecutor {
                 }
                 t.everyone = !t.everyone;
                 saveTitles();
-                msg(s, t.display + " &7모두에게: " + (t.everyone ? "&a켜짐" : "&c꺼짐"));
+                msg(s, t.shown() + " &7모두에게: " + (t.everyone ? "&a켜짐" : "&c꺼짐"));
             }
             case "목록" -> {
-                for (Title t : titles.values()) msg(s, "&7" + t.id + " &f" + t.display + (t.everyone ? " &8(모두)" : "") + (t.hidden ? " &8(숨김)" : ""));
+                for (Title t : titles.values()) msg(s, "&7" + t.id + " &f" + t.shown() + (t.everyone ? " &8(모두)" : "") + (t.hidden ? " &8(숨김)" : ""));
             }
             case "리로드" -> {
                 load();
@@ -582,13 +587,13 @@ public final class SocialService implements Listener, TabExecutor {
                 if (!t.desc.isEmpty()) lore.add("&7" + t.desc);
                 lore.add("");
                 lore.add(on ? "&a달고 있어요 &7(클릭: 떼기)" : has ? "&e클릭: 달기" : "&8아직 없는 칭호예요");
-                inv.setItem(i, item(has ? t.icon : Material.GRAY_DYE, has ? t.display : "&8" + strip(t.display), lore, on));
+                inv.setItem(i, item(has ? t.icon : Material.GRAY_DYE, has ? t.shown() : "&8" + strip(t.display), lore, on));
                 if (has) actions.put(i, () -> {
                     d.title = on ? "" : t.id;
                     save();
                     applyListName(viewer);
                     if (plugin.nametags() != null) plugin.nametags().refresh(viewer);
-                    msg(viewer, on ? "&7칭호를 뗐어요." : "&a칭호 " + t.display + " &a을(를) 달았어요!");
+                    msg(viewer, on ? "&7칭호를 뗐어요." : "&a칭호 " + t.shown() + " &a을(를) 달았어요!");
                     viewer.playSound(viewer.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.3f);
                     sendDiscord("🏷️ " + md(displayName(viewer)) + " 칭호 " + (on ? "뗌" : "→ " + md(strip(t.display))), "title");
                 });
@@ -597,9 +602,9 @@ public final class SocialService implements Listener, TabExecutor {
             for (int i = 45; i < 54; i++) inv.setItem(i, line);
             Title cur = title(viewer);
             String nick = nick(viewer.getUniqueId());
-            inv.setItem(49, item(Material.NAME_TAG, "&f지금: " + (cur == null ? "&7칭호 없음" : cur.display), List.of(
+            inv.setItem(49, item(Material.NAME_TAG, "&f지금: " + (cur == null ? "&7칭호 없음" : cur.shown()), List.of(
                     "&7채팅에 이렇게 보여요:",
-                    (cur == null ? "" : cur.display + " ") + "&f" + (nick.isEmpty() ? viewer.getName() : nick + "&7(" + viewer.getName() + ")") + " &7: &f안녕하세요!",
+                    (cur == null ? "" : cur.shown() + " ") + "&f" + (nick.isEmpty() ? viewer.getName() : nick + "&7(" + viewer.getName() + ")") + " &7: &f안녕하세요!",
                     "", "&7별명은 &f/별명 <한글>&7 로 바꿔요"), false));
             if (page > 0) {
                 inv.setItem(45, item(Material.ARROW, "&e◀ 이전", List.of(), false));
