@@ -267,9 +267,10 @@ public final class RaidEntryScreen extends Screen {
 
         // 안내
         int footY = y + H - 44;
-        String info = "제한 " + (timeLimit / 60) + "분 · 오늘 클리어 " + today + "/" + dailyMax;
+        String info = "제한 " + (timeLimit / 60) + "분" + (dailyMax > 0 ? " · 오늘 클리어 " + today + "/" + dailyMax : "");
         small(g, info, rx + rw / 2, footY - 10, FAINT, true);
-        if (!note.isEmpty()) small(g, clip(note, (rw - 8) * 2), rx + rw / 2, footY - 2, RED, true);
+        boolean queueNote = note.contains("대기열");
+        if (!note.isEmpty()) small(g, clip(note, (rw - 8) * 2), rx + rw / 2, footY - 2, queueNote ? GOLD : RED, true);
 
         // 입장 버튼
         bx = rx + 6;
@@ -281,7 +282,8 @@ public final class RaidEntryScreen extends Screen {
         int top = on ? (hover ? 0xFFE0B86A : 0xFFC99A48) : 0xFF3A3640, bot = on ? (hover ? 0xFFA87830 : 0xFF8A6024) : 0xFF26232C;
         g.fillGradient(bx, by, bx + bw, by + bh, top, bot);
         border(g, bx, by, bw, bh, on ? 0xFFF2D08A : 0xFF4A4654);
-        String label = locked ? "🔒 잠김" : sent ? "입장 중..." : leader ? "입장하기" : "파티장만 입장";
+        String label = locked ? "🔒 잠김" : sent ? "입장 중..." : !leader ? "파티장만 입장"
+                : note.startsWith("대기열:") ? "곧 입장" : note.startsWith("대기열 ") ? "대기 중" : note.contains("대기열에 등록") ? "대기열 등록" : "입장하기";
         g.drawString(font, label, bx + bw / 2 - font.width(label) / 2, by + 9, on ? 0xFF2A1A08 : GRAY, false);
 
         // 알림
