@@ -16,7 +16,8 @@
     "SelfTagPosMixin",
     "EffectRenderMixin",
     "EffectPacketMixin",
-    "EffectSpawnMixin"
+    "EffectSpawnMixin",
+    "PauseMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1
