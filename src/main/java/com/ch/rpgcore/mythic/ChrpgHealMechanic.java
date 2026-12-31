@@ -77,7 +77,9 @@ public class ChrpgHealMechanic extends SkillMechanic implements ITargetedEntityS
             org.bukkit.attribute.AttributeInstance a = t.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
             double max = a == null ? 20 : a.getValue();
             double real = amount / Math.max(1e-6, core.stats().hpScale(t)); // RPG 체력 → 실제 체력
+            double before = t.getHealth();
             t.setHealth(Math.min(max, t.getHealth() + Math.max(0, real)));
+            com.ch.rpgcore.api.HealHook.healed(caster, t, (t.getHealth() - before) * core.stats().hpScale(t));
             t.getWorld().spawnParticle(org.bukkit.Particle.HEART, t.getLocation().add(0, t.getHeight() + 0.3, 0), 2, 0.3, 0.1, 0.3, 0);
         };
         if (Bukkit.isPrimaryThread()) heal.run();

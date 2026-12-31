@@ -11,6 +11,22 @@ import java.util.function.BiFunction;
 public final class HealHook {
     public static volatile BiFunction<Player, Player, Double> multiplier;
 
+    /** 실제로 찬 치유량 알림 (힐 주는 사람, 받는 사람, RPG 체력 기준 양) */
+    public interface Healed {
+        void accept(Player caster, Player target, double amount);
+    }
+
+    public static volatile Healed onHealed;
+
+    public static void healed(Player caster, Player target, double amount) {
+        Healed h = onHealed;
+        if (h == null || amount <= 0) return;
+        try {
+            h.accept(caster, target, amount);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private HealHook() {
     }
 
