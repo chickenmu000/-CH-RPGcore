@@ -232,7 +232,7 @@ public final class StatManager {
         AttributeInstance sp = p.getAttribute(Attribute.MOVEMENT_SPEED);
         if (sp != null) {
             sp.removeModifier(speedKey);
-            double pct = t.getOrDefault(Stat.SPEED, 0.0);
+            double pct = com.ch.rpgcore.api.Suppress.on(p) ? 0 : t.getOrDefault(Stat.SPEED, 0.0);
             if (pct != 0) {
                 sp.addModifier(new AttributeModifier(speedKey, pct / 100.0,
                         AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));

@@ -57,6 +57,7 @@ public final class CHRPGCore extends JavaPlugin {
 
         equipment = new EquipmentStore(this);
         stats = new StatManager(this, equipment);
+        com.ch.rpgcore.api.Suppress.refresher = pl -> { if (pl.isOnline()) stats.recalc(pl); };
         stats.loadConfig();
         templates = new ItemTemplates(this);
         templates.load();

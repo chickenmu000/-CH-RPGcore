@@ -101,6 +101,10 @@ public final class SkillEngine {
     /** 칸 번호 0~7 (SkillKind 주석 참고). */
     public void cast(Player p, int slot) {
         if (slot < 0 || slot >= SkillManager.SLOTS || !p.isOnline() || p.isDead()) return;
+        if (com.ch.rpgcore.api.Suppress.on(p)) {
+            plugin.actionBar(p, "&7지금은 스킬을 쓸 수 없어요.");
+            return;
+        }
         SkillManager.Data d = plugin.skills().data(p);
         Skill s = plugin.skills().slotSkill(d, slot);
         if (s == null) {
